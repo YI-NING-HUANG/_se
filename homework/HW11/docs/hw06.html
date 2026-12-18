@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HW6 原始 README · HW6 Docker 微服務系統 · 現代軟體工程作品總覽</title>
+  <meta name="description" content="homework/HW06/README.md 的完整內容（由 HW11 展示站自動渲染）。">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <script>(function(){var t='light';try{var s=localStorage.getItem('hw11-theme');if(s==='dark'||s==='light'){t=s;}else if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}}catch(e){}document.documentElement.setAttribute('data-theme',t);document.documentElement.classList.add('js');})();</script>
+  <link rel="stylesheet" href="../assets/base.css">
+  <link rel="stylesheet" href="../assets/labs.css">
+  <style>:root { --accent: #0369a1; }</style>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳至主要內容</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
+        <span class="brand-text">
+          <strong>現代軟體工程 · 作品總覽</strong>
+          <small>HW1–HW11 · 互動展示</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="主要導覽">
+        <a href="../index.html#catalog">作品目錄</a>
+        <a class="nav-secondary" href="../index.html#run">本機啟動</a>
+        <a class="nav-secondary" href="../index.html#stack">技術棧</a>
+        <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="切換深色／淺色主題" title="切換主題">
+          <span class="sun" aria-hidden="true">☀</span>
+          <span class="moon" aria-hidden="true">☾</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+  <div class="offline-banner" role="note">目前以 <code>file://</code> 直接開啟檔案：頁面與文件可以閱讀，但互動實驗、iframe 展示與 API 需要本機伺服器。請在 <code>homework/HW11</code> 執行 <code>python server.py</code>，再開 <code>http://127.0.0.1:8011/</code>。</div>
+  <main id="main">
+    <section class="work-hero">
+      <div class="container">
+        <nav class="crumbs" aria-label="麵包屑"><a href="../index.html">首頁</a><span aria-hidden="true">/</span><a href="../index.html#catalog">作品目錄</a><span aria-hidden="true">/</span><a href="../works/hw06.html">HW6 展示</a><span aria-hidden="true">/</span><span>原始 README</span></nav>
+        <div class="work-kicker"><span class="week-badge">HW06 · HW06</span><span class="pill">原始 README</span></div>
+        <h1>HW6 Docker 微服務系統</h1>
+        <p class="lede">這是 <code>homework/HW06/README.md</code> 的完整原始內容，連結與路徑已自動改寫成本站可開啟的位置；原始碼檔案由伺服器的 <code>/source/</code> 路由提供。</p>
+        <div class="work-actions"><a class="btn btn-primary" href="../works/hw06.html">← 回 HW6 互動展示</a><a class="btn btn-ghost" href="../source/HW06/">看原始碼資料夾 ↗</a><a class="btn btn-ghost" href="homework.html">作業索引文件</a></div>
+      </div>
+    </section>
+
+    <section class="work-body">
+      <div class="container">
+        <article class="prose doc-body" aria-label="原始文件內容">
+          <p>以 Docker Compose 建置的迷你微服務系統：<strong>nginx 統一入口 + Node.js + Python + Rust + PostgreSQL</strong>，附一個可直接操作的 Web 介面，用來展示服務狀態、資料庫 CRUD 與各後端服務。</p>
+<hr>
+<h2 id="doc-1-學習目標與-docker-核心概念">1. 學習目標與 Docker 核心概念</h2>
+<div class="table-wrap"><table><thead><tr><th>概念</th><th>說明</th><th>本專案對應</th></tr></thead><tbody><tr><td>Image（映像）</td><td>唯讀的執行環境模板，由 Dockerfile 建置</td><td><code>hw6-backend-node</code>、<code>hw6-backend-rust</code> 等</td></tr><tr><td>Container（容器）</td><td>由映像啟動的執行實體，彼此隔離</td><td><code>hw6-node</code>、<code>hw6-db</code>、<code>hw6-nginx</code> …</td></tr><tr><td>Volume（資料卷）</td><td>容器外的持久化儲存</td><td><code>pgdata</code> → <code>/var/lib/postgresql/data</code></td></tr><tr><td>Bind Mount</td><td>把主機檔案掛進容器</td><td><code>./db/init.sql</code> → <code>docker-entrypoint-initdb.d/</code></td></tr><tr><td>Network（網路）</td><td>容器間的通訊網路，可用服務名稱當 DNS</td><td>Compose 預設網路，<code>db</code>、<code>backend-python</code>…</td></tr><tr><td>Dockerfile</td><td>描述如何建置映像的指令檔</td><td>4 個自建映像 + 1 個官方映像</td></tr><tr><td>Docker Compose</td><td>用 YAML 編排多容器系統</td><td><code>docker-compose.yml</code>（5 個服務）</td></tr><tr><td>Reverse Proxy</td><td>反向代理，統一對外入口並轉發請求</td><td>nginx 依路徑轉發到三個後端</td></tr><tr><td>Multi-stage Build</td><td>多階段建置，只保留執行期需要的產物</td><td>Rust 以 <code>rust:1.82</code> 編譯、<code>debian</code> 執行</td></tr></tbody></table></div>
+<hr>
+<h2 id="doc-2-系統架構">2. 系統架構</h2>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-1" data-copy-msg="已複製 text 程式碼">複製</button></div><pre><code id="doc-code-1">                     Browser
+                        │  http://localhost:8080
+                        ▼
+              ┌──────────────────┐
+              │      nginx       │  web server + reverse proxy
+              │   (nginx:alpine) │
+              └────────┬─────────┘
+                       │ Compose 內部網路（服務名稱即 DNS）
+       ┌───────────────┼────────────────┬─────────────────┐
+       │               │                │                 │
+       ▼               ▼                ▼                 ▼
+   / 靜態頁面      /api/*           /python/*          /rust/*
+ frontend/      backend-node       backend-python     backend-rust
+ index.html        :3000              :5000              :8000
+                    │                                     │
+                    ▼                                     │
+              ┌───────────┐                               │
+              │    db     │  PostgreSQL 16                │
+              │  :5432    │  services / notes             │
+              └───────────┘                               │
+                    ▲                                     │
+                    └──── backend-node 聚合查詢各服務 ────┘</code></pre></div>
+<p>對外只開放 nginx 的 <code>8080</code>，其餘服務僅在 Compose 內部網路互通。</p>
+<hr>
+<h2 id="doc-3-專案結構">3. 專案結構</h2>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-2" data-copy-msg="已複製 text 程式碼">複製</button></div><pre><code id="doc-code-2">HW06/
+├── docker-compose.yml          # 5 個服務的編排定義
+├── README.md                   # 本文件（學習與操作記錄）
+├── .dockerignore               # 避免把不必要的檔案送進 build context
+├── db/
+│   └── init.sql                # 資料庫初始化：services、notes 兩張表 + 種子資料
+├── nginx/
+│   ├── Dockerfile              # 打包 nginx.conf 與前端靜態頁
+│   └── nginx.conf              # 靜態網頁 + 反向代理設定
+├── frontend/
+│   └── index.html              # 簡易 Web 展示介面（純 HTML/JS）
+├── backend-node/
+│   ├── Dockerfile
+│   ├── package.json
+│   └── server.js               # 主 API：health/status、notes CRUD、services
+├── backend-python/
+│   ├── Dockerfile
+│   ├── requirements.txt
+│   └── app.py                  # Flask：health/info/compute（factorial、fibonacci）
+└── backend-rust/
+    ├── Dockerfile              # 多階段建置
+    ├── Cargo.toml
+    └── src/main.rs             # Axum：health/hello/fib</code></pre></div>
+<hr>
+<h2 id="doc-4-服務一覽">4. 服務一覽</h2>
+<div class="table-wrap"><table><thead><tr><th>服務</th><th>映像 / 語言</th><th>功能</th><th>對外路徑</th></tr></thead><tbody><tr><td>nginx</td><td><code>nginx:alpine</code>（自建 Dockerfile）</td><td>Web server + Reverse Proxy</td><td><code>http://localhost:8080/</code></td></tr><tr><td>backend-node</td><td><code>node:20-alpine</code>（自建）</td><td>主 API、聚合狀態、Notes CRUD</td><td><code>/api/health</code>、<code>/api/status</code>、<code>/api/notes</code>、<code>/api/services</code></td></tr><tr><td>backend-python</td><td><code>python:3.12-slim</code>（自建）</td><td>Flask 運算服務</td><td><code>/python/api/health</code>、<code>/python/api/info</code>、<code>/python/api/compute</code></td></tr><tr><td>backend-rust</td><td><code>rust:1.82-slim-bookworm</code> → <code>debian:bookworm-slim</code>（自建、多階段）</td><td>Axum 高效能 fib 服務</td><td><code>/rust/api/health</code>、<code>/rust/api/hello</code>、<code>/rust/api/fib?n=30</code></td></tr><tr><td>db</td><td><code>postgres:16-alpine</code>（官方）</td><td>關聯式資料庫</td><td>僅內部 <code>db:5432</code></td></tr></tbody></table></div>
+<hr>
+<h2 id="doc-5-dockerfile-重點說明">5. Dockerfile 重點說明</h2>
+<h3 id="doc-backend-node">backend-node</h3>
+<div class="code-block"><div class="code-head"><span>dockerfile</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-3" data-copy-msg="已複製 dockerfile 程式碼">複製</button></div><pre><code id="doc-code-3">FROM node:20-alpine
+WORKDIR /app
+COPY package.json ./
+RUN npm install --production
+COPY server.js ./
+EXPOSE 3000
+CMD [&quot;node&quot;, &quot;server.js&quot;]</code></pre></div>
+<p>先複製 <code>package.json</code> 再安裝依賴，最後才複製程式碼，可有效利用 <strong>layer cache</strong>：只改程式碼時不會重跑 <code>npm install</code>。</p>
+<h3 id="doc-backend-python">backend-python</h3>
+<div class="code-block"><div class="code-head"><span>dockerfile</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-4" data-copy-msg="已複製 dockerfile 程式碼">複製</button></div><pre><code id="doc-code-4">FROM python:3.12-slim
+WORKDIR /app
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
+COPY app.py ./
+EXPOSE 5000
+CMD [&quot;python&quot;, &quot;app.py&quot;]</code></pre></div>
+<p><code>--no-cache-dir</code> 可縮小映像；同樣把依賴安裝與程式碼分層。</p>
+<h3 id="doc-backend-rustmulti-stage-build">backend-rust（Multi-stage Build）</h3>
+<div class="code-block"><div class="code-head"><span>dockerfile</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-5" data-copy-msg="已複製 dockerfile 程式碼">複製</button></div><pre><code id="doc-code-5">FROM rust:1.82-slim-bookworm AS builder
+WORKDIR /app
+COPY Cargo.toml ./
+COPY src ./src
+RUN cargo build --release
+
+FROM debian:bookworm-slim
+WORKDIR /app
+RUN apt-get update &amp;&amp; apt-get install -y ca-certificates &amp;&amp; rm -rf /var/lib/apt/lists/*
+COPY --from=builder /app/target/release/hw6-backend-rust /app/server
+EXPOSE 8000
+CMD [&quot;/app/server&quot;]</code></pre></div>
+<p>第一階段用完整 Rust 工具鏈編譯；第二階段只複製 release binary，執行映像不需要編譯器，體積大幅縮小。</p>
+<h3 id="doc-nginx">nginx</h3>
+<div class="code-block"><div class="code-head"><span>dockerfile</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-6" data-copy-msg="已複製 dockerfile 程式碼">複製</button></div><pre><code id="doc-code-6">FROM nginx:alpine
+COPY nginx/nginx.conf /etc/nginx/nginx.conf
+COPY frontend /usr/share/nginx/html
+EXPOSE 80</code></pre></div>
+<p>把反向代理設定與靜態前端一起打包進映像。</p>
+<h3 id="doc-nginx-反向代理關鍵設定">Nginx 反向代理關鍵設定</h3>
+<div class="code-block"><div class="code-head"><span>nginx</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-7" data-copy-msg="已複製 nginx 程式碼">複製</button></div><pre><code id="doc-code-7">location /api/    { proxy_pass http://node_api/api/; }
+location /python/ { proxy_pass http://python_api/; }
+location /rust/   { proxy_pass http://rust_api/; }</code></pre></div>
+<ul><li><code>proxy_pass</code> 結尾有 <code>/</code> 時會<strong>去掉 location 前綴</strong>，所以 <code>/python/api/health</code> → 後端收到 <code>/api/health</code>。</li><li>Node 的 <code>proxy_pass http://node_api/api/;</code> 會保留 <code>/api</code> 前綴。</li><li><code>upstream</code> 直接使用 Compose 服務名稱（<code>backend-node</code>、<code>backend-python</code>、<code>backend-rust</code>），由 Docker 內部 DNS 解析。</li></ul>
+<hr>
+<h2 id="doc-6-docker-composeyml-重點說明">6. docker-compose.yml 重點說明</h2>
+<ul><li><strong>services</strong>：<code>db</code>、<code>backend-node</code>、<code>backend-python</code>、<code>backend-rust</code>、<code>nginx</code> 共 5 個。</li><li><strong>build</strong>：四個服務各自用目錄下的 Dockerfile 建置；nginx 的 context 是專案根目錄，才能同時複製 <code>nginx/</code> 與 <code>frontend/</code>。</li><li><strong>ports</strong>：只有 nginx 映射 <code>8080:80</code>（host:container）；其他服務用 <code>expose</code> 僅對內部網路開放。</li><li><strong>depends_on + condition</strong>：Node 會等 PostgreSQL 的 <code>healthcheck</code> 通過後才啟動：<div class="code-block"><div class="code-head"><span>yaml</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-8" data-copy-msg="已複製 yaml 程式碼">複製</button></div><pre><code id="doc-code-8">depends_on:
+  db:
+    condition: service_healthy</code></pre></div></li><li><strong>healthcheck</strong>：以 <code>pg_isready -U hw6user -d hw6db</code> 判斷資料庫是否就緒。</li><li><strong>volumes</strong>：<ul><li><code>pgdata</code>（named volume）：資料庫資料持久化，<code>docker compose down</code> 不會刪除。</li><li><code>./db/init.sql</code>（bind mount）：第一次建立資料庫時自動執行初始化 SQL。</li></ul></li><li><strong>環境變數</strong>：Node 透過 <code>DB_HOST=db</code> 等變數連線；服務名稱就是主機名稱。</li></ul>
+<blockquote><p>注意：<code>init.sql</code> 只會在 <strong><code>pgdata</code> 首次初始化</strong> 時執行。若修改 SQL，需 <code>docker compose down -v</code> 清掉資料卷後重建。</p></blockquote>
+<hr>
+<h2 id="doc-7-操作記錄實際執行過的指令">7. 操作記錄（實際執行過的指令）</h2>
+<h3 id="doc-71-環境檢查">7.1 環境檢查</h3>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-9" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="doc-code-9">docker --version
+# Docker version 29.8.2
+
+docker compose version
+# Docker Compose version v5.6.0</code></pre></div>
+<p>Windows 上需先啟動 Docker Desktop，daemon 沒起來時會出現：<code>failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine</code></p>
+<h3 id="doc-72-建置與啟動">7.2 建置與啟動</h3>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-10" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="doc-code-10">docker compose up -d --build</code></pre></div>
+<p>首次建置會下載基底映像並編譯 Rust（最久）。完成後：</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-11" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="doc-code-11">docker compose ps</code></pre></div>
+<p>實際結果：</p>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-12" data-copy-msg="已複製 text 程式碼">複製</button></div><pre><code id="doc-code-12">NAME         SERVICE          STATUS                    PORTS
+hw6-db       db               Up (healthy)              5432/tcp
+hw6-nginx    nginx            Up                        0.0.0.0:8080-&gt;80/tcp
+hw6-node     backend-node     Up                        3000/tcp
+hw6-python   backend-python   Up                        5000/tcp
+hw6-rust     backend-rust     Up                        8000/tcp</code></pre></div>
+<h3 id="doc-73-驗證-api實際輸出">7.3 驗證 API（實際輸出）</h3>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-13" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="doc-code-13">curl http://localhost:8080/nginx-health
+# nginx ok
+
+curl http://localhost:8080/api/status
+# {&quot;service&quot;:&quot;node&quot;,&quot;status&quot;:&quot;ok&quot;,
+#  &quot;dependencies&quot;:{&quot;postgres&quot;:&quot;ok&quot;,&quot;python&quot;:&quot;ok&quot;,&quot;rust&quot;:&quot;ok&quot;}}
+
+curl http://localhost:8080/python/api/health
+# {&quot;service&quot;:&quot;python&quot;,&quot;status&quot;:&quot;ok&quot;,...}
+
+curl http://localhost:8080/rust/api/health
+# {&quot;service&quot;:&quot;rust&quot;,&quot;status&quot;:&quot;ok&quot;,...}</code></pre></div>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-14" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="doc-code-14">curl -X POST http://localhost:8080/api/notes \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{&quot;content&quot;:&quot;docker compose verification&quot;,&quot;author&quot;:&quot;tester&quot;}&#x27;
+# {&quot;id&quot;:3,&quot;content&quot;:&quot;docker compose verification&quot;,&quot;author&quot;:&quot;tester&quot;,...}
+
+curl -X POST http://localhost:8080/python/api/compute \
+  -H &quot;Content-Type: application/json&quot; -d &#x27;{&quot;n&quot;:10}&#x27;
+# {&quot;factorial&quot;:&quot;3628800&quot;,&quot;fibonacci&quot;:55,&quot;n&quot;:10,&quot;service&quot;:&quot;python&quot;}
+
+curl &quot;http://localhost:8080/rust/api/fib?n=30&quot;
+# {&quot;service&quot;:&quot;rust&quot;,&quot;n&quot;:30,&quot;fibonacci&quot;:832040,&quot;time_ms&quot;:0}
+
+curl -X DELETE http://localhost:8080/api/notes/3
+# {&quot;deleted&quot;:&quot;3&quot;}</code></pre></div>
+<h3 id="doc-74-常用維運指令">7.4 常用維運指令</h3>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-15" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="doc-code-15">docker compose logs -f              # 追蹤所有服務日誌
+docker compose logs -f backend-node # 只看 Node 日誌
+docker compose restart nginx        # 重啟單一服務
+docker compose exec db psql -U hw6user -d hw6db -c &quot;SELECT * FROM notes;&quot;
+docker compose exec backend-node sh # 進入容器
+docker compose down                 # 停止並移除容器（保留資料）
+docker compose down -v              # 連同 pgdata 資料卷一起刪除
+docker compose images               # 查看本專案建置的映像
+docker image prune -f               # 清理未使用的映像層</code></pre></div>
+<hr>
+<h2 id="doc-8-web-展示介面">8. Web 展示介面</h2>
+<p>開啟 <a href="http://localhost:8080/" target="_blank" rel="noopener">http://localhost:8080/</a> 可以看到：</p>
+<ul><li>系統架構圖</li><li>各服務即時健康狀態（nginx / node / python / rust），資料由 <code>/api/status</code> 聚合</li><li>PostgreSQL 留言板：新增、刪除留言（經 Node API 寫入 DB）</li><li>Python 運算：factorial + fibonacci</li><li>Rust 高速 fib 計算</li><li>服務清單（從 <code>services</code> 資料表讀取）</li></ul>
+<p>整頁只透過 nginx 的 <code>8080</code> 對外，前端 fetch 的相对路徑會自動被反向代理到對應微服務。</p>
+<hr>
+<h2 id="doc-9-遇到的問題與解決記錄">9. 遇到的問題與解決記錄</h2>
+<div class="table-wrap"><table><thead><tr><th>問題</th><th>原因</th><th>解決方式</th></tr></thead><tbody><tr><td><code>failed to connect to the docker API ...</code></td><td>Docker Desktop daemon 未啟動</td><td>先啟動 Docker Desktop，等 <code>docker info</code> 有回應</td></tr><tr><td><code>net/http: timeout awaiting response headers</code>（建置時）</td><td>Docker Hub 連線慢／逾時</td><td>先個別 <code>docker pull</code> 基底映像，再重跑 <code>docker compose up --build</code></td></tr><tr><td><code>short read: expected ... bytes but got ...: unexpected EOF</code></td><td>拉取 <code>rust:1.82-slim-bookworm</code> 網路中斷</td><td>重新 <code>docker pull</code>，成功後再建置</td></tr><tr><td>Rust 建置很久</td><td>首次需下載 crates 並完整編譯</td><td>多階段建置縮小執行映像；後續可善用 layer cache</td></tr><tr><td>修改 <code>db/init.sql</code> 後沒生效</td><td>PostgreSQL 只在資料卷第一次初始化時執行 init script</td><td><code>docker compose down -v</code> 後重新啟動</td></tr><tr><td><code>proxy_pass</code> 路徑前綴不符</td><td>結尾有無 <code>/</code> 會改變轉發路徑</td><td><code>/python/</code>、<code>/rust/</code> 結尾加 <code>/</code> 去掉前綴；<code>/api/</code> 保留前綴</td></tr><tr><td>8080 連接埠被占用</td><td>主機已有其他程式使用</td><td>修改 compose 的 <code>&quot;8080:80&quot;</code> 為其他埠，例如 <code>&quot;8090:80&quot;</code></td></tr></tbody></table></div>
+<hr>
+<h2 id="doc-10-學習心得">10. 學習心得</h2>
+<ol><li><strong>Dockerfile 的分層順序會直接影響建置速度</strong>：把變動頻率低的依賴安裝放前面、程式碼放後面，才能吃到 cache。</li><li><strong>Compose 讓多容器協作變得可宣告、可重現</strong>：服務名稱即 DNS、<code>depends_on</code> + healthcheck 解決啟動順序、named volume 解決資料持久化。</li><li><strong>反向代理是微服務對外的統一窗口</strong>：瀏覽器只需要知道一個位址，內部服務完全不需暴露到主機，安全性與管理都更好。</li><li><strong>多階段建置對編譯型語言非常重要</strong>：Rust 映像從「完整工具鏈」縮減為「執行檔 + 最小基底」，部署更輕量。</li><li><strong>容器是拋棄式的，資料要放在 volume</strong>：重建容器不會影響 <code>pgdata</code>，但這也代表初始化 SQL 只跑一次，除錯時要記得資料卷的存在。</li></ol>
+<hr>
+<h2 id="doc-11-繳交內容檢查清單">11. 繳交內容檢查清單</h2>
+<ul><li>[x] <code>docker-compose.yml</code>：nginx、PostgreSQL、Node.js、Python、Rust 共 5 個服務</li><li>[x] 各服務 <code>Dockerfile</code>（Node / Python / Rust / nginx）</li><li>[x] nginx 作為 web server 與 reverse proxy</li><li>[x] PostgreSQL 資料庫與初始化 SQL</li><li>[x] Node.js、Python、Rust 三種開發執行環境</li><li>[x] 簡易 Web 介面展示整體系統</li><li>[x] README.md：架構、操作指令、驗證結果與學習記錄</li></ul>
+        </article>
+        <aside class="toc" aria-label="文件目錄">
+          <p class="toc-title">文件目錄</p>
+          <ul><li class="toc-top"><a href="#doc-1-學習目標與-docker-核心概念">1. 學習目標與 Docker 核心概念</a></li><li class="toc-top"><a href="#doc-2-系統架構">2. 系統架構</a></li><li class="toc-top"><a href="#doc-3-專案結構">3. 專案結構</a></li><li class="toc-top"><a href="#doc-4-服務一覽">4. 服務一覽</a></li><li class="toc-top"><a href="#doc-5-dockerfile-重點說明">5. Dockerfile 重點說明</a></li><li class="toc-sub"><a href="#doc-backend-node">backend-node</a></li><li class="toc-sub"><a href="#doc-backend-python">backend-python</a></li><li class="toc-sub"><a href="#doc-backend-rustmulti-stage-build">backend-rust（Multi-stage Build）</a></li><li class="toc-sub"><a href="#doc-nginx">nginx</a></li><li class="toc-sub"><a href="#doc-nginx-反向代理關鍵設定">Nginx 反向代理關鍵設定</a></li><li class="toc-top"><a href="#doc-6-docker-composeyml-重點說明">6. docker-compose.yml 重點說明</a></li><li class="toc-top"><a href="#doc-7-操作記錄實際執行過的指令">7. 操作記錄（實際執行過的指令）</a></li><li class="toc-sub"><a href="#doc-71-環境檢查">7.1 環境檢查</a></li><li class="toc-sub"><a href="#doc-72-建置與啟動">7.2 建置與啟動</a></li><li class="toc-sub"><a href="#doc-73-驗證-api實際輸出">7.3 驗證 API（實際輸出）</a></li><li class="toc-sub"><a href="#doc-74-常用維運指令">7.4 常用維運指令</a></li><li class="toc-top"><a href="#doc-8-web-展示介面">8. Web 展示介面</a></li><li class="toc-top"><a href="#doc-9-遇到的問題與解決記錄">9. 遇到的問題與解決記錄</a></li><li class="toc-top"><a href="#doc-10-學習心得">10. 學習心得</a></li><li class="toc-top"><a href="#doc-11-繳交內容檢查清單">11. 繳交內容檢查清單</a></li></ul>
+          <div class="toc-links"><a href="../works/hw06.html">回 HW6 互動展示 →</a><a href="../source/HW06/">原始碼資料夾 →</a><a href="homework.html">作業索引文件 →</a><a href="../index.html#catalog">回作品目錄 →</a></div>
+        </aside>
+      </div>
+    </section>
+
+    <div class="container">
+      <nav class="prev-next" aria-label="前後週導覽"><a class="" href="../works/hw05.html"><span class="pn-label">← 上一週 · HW5</span><span class="pn-title">第五週未提供</span></a><a class="is-next" href="hw07.html"><span class="pn-label">下一週 → · HW7</span><span class="pn-title">DINO RUN 離線小恐龍 PWA</span></a></nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© <span data-year>2026</span> 現代軟體工程作業總覽 · HW11 · 所有資料取自 repo 內的原始 README 與程式。</p>
+      <div class="footer-links">
+        <a href="../index.html#catalog">作品目錄</a>
+        <a href="../docs/hw11.html">HW11 原始文件</a>
+        <a href="../index.html#run">本機啟動</a>
+        <a href="https://pypi.org/project/cafeteria-sim/" target="_blank" rel="noopener">PyPI cafeteria-sim ↗</a>
+      </div>
+    </div>
+  </footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

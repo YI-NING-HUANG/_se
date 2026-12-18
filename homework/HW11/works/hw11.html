@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HW11 · 作業總覽、PyPI 發佈與 AI 使用說明 · 現代軟體工程作品總覽</title>
+  <meta name="description" content="HW11（HW11）這份互動總覽網站、cafeteria-sim 的 PyPI 發佈流程紀錄，以及給 AI 助手使用的提示詞與協作規則。">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <script>(function(){var t='light';try{var s=localStorage.getItem('hw11-theme');if(s==='dark'||s==='light'){t=s;}else if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}}catch(e){}document.documentElement.setAttribute('data-theme',t);document.documentElement.classList.add('js');})();</script>
+  <link rel="stylesheet" href="../assets/base.css">
+  <link rel="stylesheet" href="../assets/labs.css">
+  <style>:root { --accent: #0d9488; }</style>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳至主要內容</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
+        <span class="brand-text">
+          <strong>現代軟體工程 · 作品總覽</strong>
+          <small>HW1–HW11 · 互動展示</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="主要導覽">
+        <a href="../index.html#catalog">作品目錄</a>
+        <a class="nav-secondary" href="../index.html#run">本機啟動</a>
+        <a class="nav-secondary" href="../index.html#stack">技術棧</a>
+        <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="切換深色／淺色主題" title="切換主題">
+          <span class="sun" aria-hidden="true">☀</span>
+          <span class="moon" aria-hidden="true">☾</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+  <div class="offline-banner" role="note">目前以 <code>file://</code> 直接開啟檔案：頁面與文件可以閱讀，但互動實驗、iframe 展示與 API 需要本機伺服器。請在 <code>homework/HW11</code> 執行 <code>python server.py</code>，再開 <code>http://127.0.0.1:8011/</code>。</div>
+  <main id="main">
+    <section class="work-hero">
+      <div class="container">
+        <nav class="crumbs" aria-label="麵包屑">
+          <a href="../index.html">首頁</a><span aria-hidden="true">/</span>
+          <a href="../index.html#catalog">作品目錄</a><span aria-hidden="true">/</span>
+          <span>HW11 · HW11</span>
+        </nav>
+        <div class="work-hero-grid">
+          <div>
+            <div class="work-kicker">
+              <span class="week-badge">WEEK 11 · HW11</span>
+              <span class="pill">總覽 · PyPI · AI</span>
+              <span class="pill">互動展示</span>
+            </div>
+            <h1>作業總覽、PyPI 發佈與 AI 使用說明</h1>
+            <p class="lede">這份互動總覽網站、cafeteria-sim 的 PyPI 發佈流程紀錄，以及給 AI 助手使用的提示詞與協作規則。</p>
+            <div class="meta-chips"><span class="meta-chip"><b>主題</b>將 HW1–HW10 整理成獨立可讀的總覽，並完成套件發佈與 AI 使用說明</span><span class="meta-chip"><b>技術</b>Markdown、Git、PyPI、twine</span><span class="meta-chip"><b>成果</b>本文件；<code>cafeteria-sim</code> 0.1.1 已發佈，PyPI 頁面含 AI 使用說明</span></div>
+            <div class="work-actions">
+              <a class="btn btn-primary" href="../docs/hw11.html">讀完整原始 README</a>
+              <a class="btn btn-ghost" href="../source/HW11/">看原始碼資料夾 ↗</a>
+              <a class="btn btn-ghost" href="#lab">跳到互動展示 ↓</a>
+              <a class="btn btn-ghost" href="#overview">跳到重點整理 ↓</a>
+            </div>
+          </div>
+          <aside class="work-side-card" aria-label="週次導覽與快速連結">
+            <h2>切換週次</h2>
+            <div class="week-switcher" aria-label="切換週次"><a href="hw01.html">W01</a><a href="hw02.html">W02</a><a href="hw03.html">W03</a><a href="hw04.html">W04</a><a class="is-empty" href="hw05.html" title="HW5 未提供">W05</a><a href="hw06.html">W06</a><a href="hw07.html">W07</a><a href="hw08.html">W08</a><a href="hw09.html">W09</a><a href="hw10.html">W10</a><a class="is-current" href="hw11.html" aria-current="page">W11</a></div>
+            <h2>快速連結</h2>
+            <div class="side-links"><a href="../docs/hw11.html">完整原始 README <span>↗</span></a><a href="../source/HW11/">原始碼資料夾 <span>↗</span></a><a href="../index.html#catalog">回作品目錄 <span>→</span></a></div>
+            <h2 style="margin-top:16px">本機啟動</h2>
+            <pre class="terminal-pre" id="snippet-doc">cd homework/HW11
+python server.py
+# 開 http://127.0.0.1:8011/works/hw11.html</pre>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    
+<section class="interactive-section" id="lab" aria-labelledby="lab-title">
+  <div class="container">
+    <div class="interactive-head">
+      <p class="eyebrow">互動實驗室 · HW11 · AI 協作與發佈流程</p>
+      <h2 id="lab-title">產生你的 AI 提示詞，並重播 PyPI 0.1.1 的發佈步驟</h2>
+      <p>左邊把「問題 + 合作規則 + 完成標準」即時組成提示詞；右邊是 <code>cafeteria-sim</code> 從測試到上傳 PyPI 的七個步驟。</p>
+    </div>
+    
+    <div class="lab-grid lab-grid-wide">
+      <div class="panel">
+        <div class="panel-head">
+          <h3>AI 提示詞產生器</h3>
+          <span class="status-dot" id="prompt-status">即時產生</span>
+        </div>
+        <p class="hint" style="margin-top:0">選擇任務類型、填入問題，勾選你希望 AI 遵守的合作規則，下方會即時組出可直接貼上的提示詞。這正是 HW11 要示範的：把 AI 當協作夥伴，先講清楚限制與驗證方式。</p>
+        <div class="preset-row" style="margin-top:12px" role="group" aria-label="提示詞範例">
+          <button class="chip is-active" type="button" data-prompt-preset="feature">新增功能</button>
+          <button class="chip" type="button" data-prompt-preset="bugfix">修 bug</button>
+          <button class="chip" type="button" data-prompt-preset="refactor">重構</button>
+          <button class="chip" type="button" data-prompt-preset="test">補測試</button>
+          <button class="chip" type="button" data-prompt-preset="review">程式碼審查</button>
+          <button class="chip" type="button" data-prompt-preset="release">發佈套件</button>
+        </div>
+        <form id="prompt-form" class="lab-form" novalidate>
+          <div class="field-row">
+            <label class="field field-sm">任務類型
+              <select id="prompt-scenario">
+                <option value="feature">新增功能</option>
+                <option value="bugfix">修 bug</option>
+                <option value="refactor">重構</option>
+                <option value="test">補測試</option>
+                <option value="review">程式碼審查</option>
+                <option value="release">發佈套件</option>
+              </select>
+            </label>
+            <label class="field field-sm">規則呈現方式
+              <select id="prompt-style">
+                <option value="bullets">條列（-）</option>
+                <option value="numbered">編號（1.）</option>
+              </select>
+            </label>
+          </div>
+          <label class="field" style="margin-top:12px">問題與需求
+            <textarea id="prompt-problem" rows="5" placeholder="例：校園二手書交換系統，需要刊登、搜尋與預約…"></textarea>
+          </label>
+          <label class="field" style="margin-top:12px">背景與限制（選填）
+            <textarea id="prompt-context" rows="2" placeholder="例：只能使用 Python 標準庫；不能改動既有測試。"></textarea>
+          </label>
+          <h4>合作規則</h4>
+          <div class="check-grid"><label class="check"><input type="checkbox" data-prompt-rule="role" checked> 先用資深工程師角色整理需求、限制與風險</label><label class="check"><input type="checkbox" data-prompt-rule="scope" checked> 只改必要檔案，不動無關程式碼</label><label class="check"><input type="checkbox" data-prompt-rule="tests" checked> 先說明驗證方式，完成後實際執行測試</label><label class="check"><input type="checkbox" data-prompt-rule="security" checked> 不確定 API／版本時先查證，不憑空假設</label><label class="check"><input type="checkbox" data-prompt-rule="explain" checked> 用繁體中文解釋取捨與已知限制</label><label class="check"><input type="checkbox" data-prompt-rule="incremental"> 分成可獨立驗證的小步驟實作</label><label class="check"><input type="checkbox" data-prompt-rule="git"> 提供建議 commit 訊息與重現指令</label><label class="check"><input type="checkbox" data-prompt-rule="docs"> 同步更新 README 與使用範例</label></div>
+          <div class="lab-actions">
+            <button class="btn btn-primary" type="submit">產生提示詞</button>
+            <button class="btn btn-ghost" type="button" id="prompt-copy">複製提示詞</button>
+          </div>
+        </form>
+      </div>
+
+      <div>
+        <div class="panel" style="margin-bottom:18px">
+          <div class="panel-head">
+            <h3>產生的提示詞</h3>
+            <span class="hint" style="margin:0" id="prompt-length">0 字</span>
+          </div>
+          <pre class="terminal-pre" id="prompt-output" style="max-height:360px"></pre>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>PyPI 發佈流程：cafeteria-sim 0.1.1</h3>
+            <span class="hint" style="margin:0" id="release-progress">步驟 1 / 7</span>
+          </div>
+          <ol class="release-steps" id="release-steps"></ol>
+          <div class="git-controls" style="margin-bottom:12px">
+            <button class="btn btn-ghost btn-sm" type="button" data-release-action="prev">← 上一步</button>
+            <button class="btn btn-primary btn-sm" type="button" data-release-action="next">下一步 →</button>
+            <button class="btn btn-ghost btn-sm" type="button" data-release-action="reset">重設</button>
+          </div>
+          <div class="release-detail" id="release-detail" aria-live="polite"></div>
+          <h4>累積的終端機指令</h4>
+          <pre class="terminal-pre" id="release-terminal"></pre>
+          <p class="hint">流程取自 HW10 README 的「測試、打包與發佈」：test.sh PASS=14 FAIL=0、35 個 unittest 通過、build 與 twine check 成功、已發佈至 PyPI 0.1.1。</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+    <section class="work-body" id="overview">
+      <div class="container">
+        <article class="prose" aria-label="本週重點整理">
+          <h3 id="ov-本作業內容">本作業內容</h3>
+<ol><li><strong>作業總覽</strong>：把 HW1–HW10 整理成這份 <code>README.md</code>。每個作業都有獨立的章節與完整小節，包含簡介、功能、快速開始、測試結果與限制，可以單獨閱讀，不需要先讀其他作業。</li><li><strong>PyPI 發佈</strong>：完成 <code>cafeteria-sim</code> 的建置、<code>twine check</code>、TestPyPI 驗證與正式發佈，目前版本為 0.1.1。</li><li><strong>AI 使用說明</strong>：在 <code>cafeteria-sim</code> 的 README 與 PyPI 專案頁加入給 AI 助手使用的「AI 使用說明」，內容包含套件定位、參數單位、建議工作流程、prompt 範例、回答時應遵守的規則與驗證方式。</li></ol>
+<h3 id="ov-成果連結">成果連結</h3>
+<ul><li>PyPI 套件頁：<a href="https://pypi.org/project/cafeteria-sim/" target="_blank" rel="noopener">https://pypi.org/project/cafeteria-sim/</a></li><li>HW10 原始碼與完整 AI 說明：<a href="../docs/hw10.html">HW10/README.md</a></li><li>作業索引：<a href="../docs/homework.html">homework/README.md</a></li></ul>
+<h3 id="ov-備註">備註</h3>
+<ul><li>本文件只整理 HW1–HW10 的內容與連結，各作業的原始碼與完整文件仍保留在各自的資料夾。</li><li>repo 中沒有 HW5 資料夾，因此目錄依實際存在的作業編號排列。</li></ul>
+        </article>
+        <aside class="toc" aria-label="本頁目錄">
+          <p class="toc-title">本頁目錄</p>
+          <ul><li class="toc-sub"><a href="#ov-本作業內容">本作業內容</a></li><li class="toc-sub"><a href="#ov-成果連結">成果連結</a></li><li class="toc-sub"><a href="#ov-備註">備註</a></li></ul>
+          <div class="toc-links"><a href="../docs/hw11.html">完整原始 README →</a><a href="../source/HW11/">原始碼資料夾 →</a><a href="../index.html#catalog">回作品目錄 →</a></div>
+        </aside>
+      </div>
+    </section>
+
+    <div class="container">
+      <nav class="prev-next" aria-label="前後週導覽"><a class="" href="hw10.html"><span class="pn-label">← 上一週 · HW10</span><span class="pn-title">cafeteria-sim 排隊模擬套件</span></a><a class="is-empty" href="#main" tabindex="-1" aria-hidden="true"></a></nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© <span data-year>2026</span> 現代軟體工程作業總覽 · HW11 · 所有資料取自 repo 內的原始 README 與程式。</p>
+      <div class="footer-links">
+        <a href="../index.html#catalog">作品目錄</a>
+        <a href="../docs/hw11.html">HW11 原始文件</a>
+        <a href="../index.html#run">本機啟動</a>
+        <a href="https://pypi.org/project/cafeteria-sim/" target="_blank" rel="noopener">PyPI cafeteria-sim ↗</a>
+      </div>
+    </div>
+  </footer>
+  <script src="../assets/app.js"></script>
+  <script src="../assets/hw11.js"></script>
+</body>
+</html>

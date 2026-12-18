@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HW2 · 校務系統 Web 應用（三個版本） · 現代軟體工程作品總覽</title>
+  <meta name="description" content="HW2（HW02）從 v1.0 到 v1.2 的校務系統：選課、擋修、成績與 GPA、老師登分、管理員開課，三個版本各自有完整測試。">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <script>(function(){var t='light';try{var s=localStorage.getItem('hw11-theme');if(s==='dark'||s==='light'){t=s;}else if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}}catch(e){}document.documentElement.setAttribute('data-theme',t);document.documentElement.classList.add('js');})();</script>
+  <link rel="stylesheet" href="../assets/base.css">
+  <link rel="stylesheet" href="../assets/labs.css">
+  <style>:root { --accent: #1d4ed8; }</style>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳至主要內容</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
+        <span class="brand-text">
+          <strong>現代軟體工程 · 作品總覽</strong>
+          <small>HW1–HW11 · 互動展示</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="主要導覽">
+        <a href="../index.html#catalog">作品目錄</a>
+        <a class="nav-secondary" href="../index.html#run">本機啟動</a>
+        <a class="nav-secondary" href="../index.html#stack">技術棧</a>
+        <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="切換深色／淺色主題" title="切換主題">
+          <span class="sun" aria-hidden="true">☀</span>
+          <span class="moon" aria-hidden="true">☾</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+  <div class="offline-banner" role="note">目前以 <code>file://</code> 直接開啟檔案：頁面與文件可以閱讀，但互動實驗、iframe 展示與 API 需要本機伺服器。請在 <code>homework/HW11</code> 執行 <code>python server.py</code>，再開 <code>http://127.0.0.1:8011/</code>。</div>
+  <main id="main">
+    <section class="work-hero">
+      <div class="container">
+        <nav class="crumbs" aria-label="麵包屑">
+          <a href="../index.html">首頁</a><span aria-hidden="true">/</span>
+          <a href="../index.html#catalog">作品目錄</a><span aria-hidden="true">/</span>
+          <span>HW2 · HW02</span>
+        </nav>
+        <div class="work-hero-grid">
+          <div>
+            <div class="work-kicker">
+              <span class="week-badge">WEEK 02 · HW02</span>
+              <span class="pill">三版皆 PASS=13</span>
+              <span class="pill">互動展示</span>
+            </div>
+            <h1>校務系統 Web 應用（三個版本）</h1>
+            <p class="lede">從 v1.0 到 v1.2 的校務系統：選課、擋修、成績與 GPA、老師登分、管理員開課，三個版本各自有完整測試。</p>
+            <div class="meta-chips"><span class="meta-chip"><b>主題</b>類似金門大學校務系統的選課 Web 應用</span><span class="meta-chip"><b>技術</b>Python 標準庫、<code>sqlite3</code>、HTML/CSS/JS、Bash</span><span class="meta-chip"><b>測試</b>三個版本皆 PASS=13 FAIL=0</span><span class="meta-chip"><b>進入點</b><code>homework/HW02/app1/app.py</code>、<code>app2/</code>、<code>app3/</code></span></div>
+            <div class="work-actions">
+              <a class="btn btn-primary" href="../docs/hw02.html">讀完整原始 README</a>
+              <a class="btn btn-ghost" href="../source/HW02/">看原始碼資料夾 ↗</a>
+              <a class="btn btn-ghost" href="#lab">跳到互動展示 ↓</a>
+              <a class="btn btn-ghost" href="#overview">跳到重點整理 ↓</a>
+            </div>
+          </div>
+          <aside class="work-side-card" aria-label="週次導覽與快速連結">
+            <h2>切換週次</h2>
+            <div class="week-switcher" aria-label="切換週次"><a href="hw01.html">W01</a><a class="is-current" href="hw02.html" aria-current="page">W02</a><a href="hw03.html">W03</a><a href="hw04.html">W04</a><a class="is-empty" href="hw05.html" title="HW5 未提供">W05</a><a href="hw06.html">W06</a><a href="hw07.html">W07</a><a href="hw08.html">W08</a><a href="hw09.html">W09</a><a href="hw10.html">W10</a><a href="hw11.html">W11</a></div>
+            <h2>快速連結</h2>
+            <div class="side-links"><a href="../docs/hw02.html">完整原始 README <span>↗</span></a><a href="../source/HW02/">原始碼資料夾 <span>↗</span></a><a href="../index.html#catalog">回作品目錄 <span>→</span></a></div>
+            <h2 style="margin-top:16px">本機啟動</h2>
+            <pre class="terminal-pre" id="snippet-doc">cd homework/HW11
+python server.py
+# 開 http://127.0.0.1:8011/works/hw02.html</pre>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    
+<section class="interactive-section" id="lab" aria-labelledby="lab-title">
+  <div class="container">
+    <div class="interactive-head">
+      <p class="eyebrow">互動實驗室 · HW02 · 真實後端邏輯</p>
+      <h2 id="lab-title">校務系統 v1.2：選課、擋修、登分、開課都在這裡操作</h2>
+      <p>三個角色共用同一份 SQLite 種子資料：學生選課與看成績、老師登分、管理員開課。每個按鈕背後都是真的 Python 函式呼叫。</p>
+    </div>
+    
+    <div data-school-app>
+      <div class="school-top" style="margin-bottom:14px">
+        <div class="role-switch" role="group" aria-label="角色切換">
+          <button class="role-btn is-active" type="button" data-role="student" aria-pressed="true">學生</button>
+          <button class="role-btn" type="button" data-role="teacher" aria-pressed="false">老師</button>
+          <button class="role-btn" type="button" data-role="admin" aria-pressed="false">管理員</button>
+        </div>
+        <div class="account-switch">
+          <label class="inline-field">帳號 <select id="school-account" aria-label="選擇帳號"></select></label>
+          <span class="status-dot" id="school-status">連線中…</span>
+          <button class="btn-mini" type="button" id="school-reset">還原種子資料</button>
+        </div>
+      </div>
+      <div class="school-banner">
+        <strong id="school-name">—</strong>
+        <span id="school-role-label"></span>
+        <span class="badge">Python 標準庫 + SQLite</span>
+      </div>
+      <div class="school-layout">
+        <div class="panel" data-role-panel="student">
+          <div class="panel-head">
+            <h3>課程目錄</h3>
+            <span class="hint" style="margin:0">GET /api/hw02/courses</span>
+          </div>
+          <div class="school-toolbar">
+            <label class="field">關鍵字
+              <input id="school-kw" type="search" placeholder="課號、課名或老師" autocomplete="off">
+            </label>
+            <label class="field">科系
+              <select id="school-dept"><option value="">全部科系</option></select>
+            </label>
+            <button class="btn btn-ghost btn-sm" type="button" id="school-clear">清除篩選</button>
+          </div>
+          <div class="school-table-wrap">
+            <table class="school-table">
+              <thead>
+                <tr><th>課號</th><th>課程</th><th>時間</th><th>學分</th><th>人數</th><th>狀態</th><th>動作</th></tr>
+              </thead>
+              <tbody id="school-courses">
+                <tr><td colspan="7" class="loading-row">載入中…</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="hint">擋修規則直接來自 <code>school.py</code>：重複加選、額滿、衝堂、超過 25 學分上限都會被擋下並回傳原因。試試用 s001 加選 CS101 後再選 CS201（衝堂），或連按兩次 CS101（額滿）。</p>
+        </div>
+
+        <div class="student-side" data-role-panel="student">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>我的課表</h3>
+              <span class="badge" id="school-credits">—</span>
+            </div>
+            <ul class="side-list" id="school-schedule"></ul>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>我的成績</h3></div>
+            <div class="grade-summary">
+              <div class="gpa-box"><strong id="school-gpa">—</strong><span>加權 GPA（4.0 制）</span></div>
+              <div class="gpa-box"><strong id="school-avg">—</strong><span>加權平均（百分制）</span></div>
+            </div>
+            <p class="hint" id="school-graded" style="margin:0 0 10px">—</p>
+            <div class="school-table-wrap">
+              <table class="school-table" style="min-width:0">
+                <thead><tr><th>課號</th><th>課程</th><th>學分</th><th>分數</th></tr></thead>
+                <tbody id="school-grades"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" data-role-panel="teacher" hidden>
+          <div class="panel-head">
+            <h3>任教課程與登分</h3>
+            <span class="hint" style="margin:0" id="teacher-meta">—</span>
+          </div>
+          <div class="school-toolbar">
+            <label class="field">選擇課程 <select id="teacher-course"></select></label>
+          </div>
+          <div class="school-table-wrap">
+            <table class="school-table" style="min-width:0">
+              <thead><tr><th>學號</th><th>姓名</th><th>分數（0–100）</th><th>動作</th></tr></thead>
+              <tbody id="teacher-roster">
+                <tr><td colspan="4" class="loading-row">載入中…</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="hint">老師 t001 任教 CS101 / CS201，t002 任教 BA201。登分後切到「學生」分頁選 s001 / s002 / s003，就能看到 GPA 與加權平均跟著更新。</p>
+        </div>
+
+        <div class="panel" data-role-panel="admin" hidden>
+          <div class="panel-head">
+            <h3>新增課程</h3>
+            <span class="hint" style="margin:0">POST /api/hw02/course</span>
+          </div>
+          <form id="admin-form" class="lab-form" novalidate>
+            <div class="form-grid">
+              <label class="field">課號 <input name="cid" placeholder="CS401" required></label>
+              <label class="field">科系 <input name="dept" placeholder="資訊工程系" required></label>
+              <label class="field">課名 <input name="name" placeholder="軟體工程" required></label>
+              <label class="field">老師 <input name="teacher" placeholder="高志遠" required></label>
+              <label class="field">學分 <input name="credits" type="number" min="1" max="6" value="3" required></label>
+              <label class="field">人數上限 <input name="capacity" type="number" min="1" max="200" value="30" required></label>
+              <label class="field">時間（星期 + 節次） <input name="time_slot" placeholder="四34" required></label>
+            </div>
+            <div class="lab-actions">
+              <button class="btn btn-primary" type="submit">開課</button>
+            </div>
+          </form>
+          <h4>目前課程清單</h4>
+          <div class="school-table-wrap">
+            <table class="school-table" style="min-width:0">
+              <thead><tr><th>課號</th><th>課名</th><th>老師</th><th>時間</th><th>學分</th><th>人數</th></tr></thead>
+              <tbody id="admin-list"><tr><td colspan="6" class="loading-row">載入中…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <p class="hint">這個展示直接呼叫 HW02 的 <code>app3/school.py</code>，操作的是複製到 <code>HW11/.data/hw02_school.db</code> 的 SQLite 資料庫，不會改到原作業的 <code>school.db</code>；按「還原種子資料」可重建。</p>
+    </div>
+
+  </div>
+</section>
+
+
+    <section class="work-body" id="overview">
+      <div class="container">
+        <article class="prose" aria-label="本週重點整理">
+          <h3 id="ov-專案簡介">專案簡介</h3>
+<p>以 Python 標準庫 + SQLite 實作選課系統，不需要 <code>pip install</code>。專案採版本演進：每一版都有獨立資料夾、獨立測試與前一版回歸測試，確保新增功能不會破壞選課核心。</p>
+<blockquote><p>個資聲明：本專案所有人名皆為虛構假名，與現實人物無關；<br>課程橫跨多系所，取材自綜合型大學常見開課。</p></blockquote>
+<h3 id="ov-版本對照">版本對照</h3>
+<div class="table-wrap"><table><thead><tr><th>版</th><th>資料夾</th><th>測試入口</th><th>內容</th><th>結果</th></tr></thead><tbody><tr><td>v1.0</td><td><code>app1/</code></td><td><code>test/test.sh</code></td><td>選課核心：登入、課程查詢/搜尋、加選/退選、擋修（額滿/衝堂/學分上限/重複）、我的課表</td><td>PASS=13 FAIL=0</td></tr><tr><td>v1.1</td><td><code>app2/</code></td><td><code>test/test2.sh</code></td><td>v1.0 + 我的成績（分數/等第/加權平均/GPA）+ <code>/api/grades</code>，含 v1.0 回歸</td><td>PASS=13 FAIL=0</td></tr><tr><td>v1.2</td><td><code>app3/</code></td><td><code>test/test3.sh</code></td><td>v1.1 + 老師登分/改分 + 管理員開課，導覽按角色顯示，含回歸</td><td>PASS=13 FAIL=0</td></tr><tr><td>展示</td><td><code>docs/</code></td><td>—</td><td>靜態展示頁；<code>python docs/build.py</code> 可重建</td><td>已產生</td></tr></tbody></table></div>
+<h3 id="ov-快速開始">快速開始</h3>
+<p>在 repo 根目錄執行（以 v1.0 為例）：</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#ov-code-1" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="ov-code-1">python homework/HW02/app1/app.py --initdb
+python homework/HW02/app1/app.py --serve 8080
+# 開 http://127.0.0.1:8080/
+# 帳號 s001、密碼 1234</code></pre></div>
+<p>免跑 server 也能看：雙擊 <code>homework/HW02/app1/index.html</code>。</p>
+<p>一次跑完三個版本的回歸測試：</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#ov-code-2" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="ov-code-2">bash homework/HW02/test/test-all.sh</code></pre></div>
+<h3 id="ov-版本門檻">版本門檻</h3>
+<ol><li>每一版資料夾內都有自己的 <code>test.sh</code> + <code>test-report.txt</code>。</li><li>該版 <code>bash test.sh</code> 出現 <code>ALL CHECKS PASSED</code> 才能凍結、複製開下一版。</li><li>下一版 <code>test.sh</code> 必須包含上一版的回歸測試。</li></ol>
+<h3 id="ov-專案結構">專案結構</h3>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#ov-code-3" data-copy-msg="已複製 text 程式碼">複製</button></div><pre><code id="ov-code-3">homework/HW02/
+  app1/       # v1.0 選課核心
+  app2/       # v1.1 成績與 GPA
+  app3/       # v1.2 老師登分與管理員開課
+  docs/       # 靜態展示頁（非版本）
+  test/       # test.sh、test2.sh、test3.sh、test-all.sh</code></pre></div>
+<h3 id="ov-測試與成果">測試與成果</h3>
+<p>三個版本皆為 <strong>PASS=13 FAIL=0，ALL CHECKS PASSED</strong>。測試分門別類收在 <code>test/</code>，<code>test-all.sh</code> 可一次全跑，詳見 <code>test/README.md</code>。</p>
+<h3 id="ov-限制與備註">限制與備註</h3>
+<ul><li>以教學與展示為目的，沒有正式的身分驗證、密碼雜湊或權限控管。</li><li>資料庫為本機 SQLite 檔案，不適合直接當成正式校務系統部署。</li></ul>
+        </article>
+        <aside class="toc" aria-label="本頁目錄">
+          <p class="toc-title">本頁目錄</p>
+          <ul><li class="toc-sub"><a href="#ov-專案簡介">專案簡介</a></li><li class="toc-sub"><a href="#ov-版本對照">版本對照</a></li><li class="toc-sub"><a href="#ov-快速開始">快速開始</a></li><li class="toc-sub"><a href="#ov-版本門檻">版本門檻</a></li><li class="toc-sub"><a href="#ov-專案結構">專案結構</a></li><li class="toc-sub"><a href="#ov-測試與成果">測試與成果</a></li><li class="toc-sub"><a href="#ov-限制與備註">限制與備註</a></li></ul>
+          <div class="toc-links"><a href="../docs/hw02.html">完整原始 README →</a><a href="../source/HW02/">原始碼資料夾 →</a><a href="../index.html#catalog">回作品目錄 →</a></div>
+        </aside>
+      </div>
+    </section>
+
+    <div class="container">
+      <nav class="prev-next" aria-label="前後週導覽"><a class="" href="hw01.html"><span class="pn-label">← 上一週 · HW1</span><span class="pn-title">mycurl — 類 curl 的 CLI</span></a><a class="is-next" href="hw03.html"><span class="pn-label">下一週 → · HW3</span><span class="pn-title">ForumKeep 公開論壇離線保存</span></a></nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© <span data-year>2026</span> 現代軟體工程作業總覽 · HW11 · 所有資料取自 repo 內的原始 README 與程式。</p>
+      <div class="footer-links">
+        <a href="../index.html#catalog">作品目錄</a>
+        <a href="../docs/hw11.html">HW11 原始文件</a>
+        <a href="../index.html#run">本機啟動</a>
+        <a href="https://pypi.org/project/cafeteria-sim/" target="_blank" rel="noopener">PyPI cafeteria-sim ↗</a>
+      </div>
+    </div>
+  </footer>
+  <script src="../assets/app.js"></script>
+  <script src="../assets/hw02.js"></script>
+</body>
+</html>

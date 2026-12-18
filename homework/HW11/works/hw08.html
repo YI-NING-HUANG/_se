@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HW8 · xfrescue XenForo 論壇備份 · 現代軟體工程作品總覽</title>
+  <meta name="description" content="HW8（HW08）XenForo 公開論壇備份工具：BFS 抓取討論串與會員、下載素材、SQLite 索引並產生可離線瀏覽的靜態站，另附 273 篇貼文的展示站。">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <script>(function(){var t='light';try{var s=localStorage.getItem('hw11-theme');if(s==='dark'||s==='light'){t=s;}else if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}}catch(e){}document.documentElement.setAttribute('data-theme',t);document.documentElement.classList.add('js');})();</script>
+  <link rel="stylesheet" href="../assets/base.css">
+  <link rel="stylesheet" href="../assets/labs.css">
+  <style>:root { --accent: #b45309; }</style>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳至主要內容</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
+        <span class="brand-text">
+          <strong>現代軟體工程 · 作品總覽</strong>
+          <small>HW1–HW11 · 互動展示</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="主要導覽">
+        <a href="../index.html#catalog">作品目錄</a>
+        <a class="nav-secondary" href="../index.html#run">本機啟動</a>
+        <a class="nav-secondary" href="../index.html#stack">技術棧</a>
+        <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="切換深色／淺色主題" title="切換主題">
+          <span class="sun" aria-hidden="true">☀</span>
+          <span class="moon" aria-hidden="true">☾</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+  <div class="offline-banner" role="note">目前以 <code>file://</code> 直接開啟檔案：頁面與文件可以閱讀，但互動實驗、iframe 展示與 API 需要本機伺服器。請在 <code>homework/HW11</code> 執行 <code>python server.py</code>，再開 <code>http://127.0.0.1:8011/</code>。</div>
+  <main id="main">
+    <section class="work-hero">
+      <div class="container">
+        <nav class="crumbs" aria-label="麵包屑">
+          <a href="../index.html">首頁</a><span aria-hidden="true">/</span>
+          <a href="../index.html#catalog">作品目錄</a><span aria-hidden="true">/</span>
+          <span>HW8 · HW08</span>
+        </nav>
+        <div class="work-hero-grid">
+          <div>
+            <div class="work-kicker">
+              <span class="week-badge">WEEK 08 · HW08</span>
+              <span class="pill">27 tests · 273 posts</span>
+              <span class="pill">互動展示</span>
+            </div>
+            <h1>xfrescue XenForo 論壇備份</h1>
+            <p class="lede">XenForo 公開論壇備份工具：BFS 抓取討論串與會員、下載素材、SQLite 索引並產生可離線瀏覽的靜態站，另附 273 篇貼文的展示站。</p>
+            <div class="meta-chips"><span class="meta-chip"><b>主題</b>XenForo 論壇（RPG Maker Web）關站前公開內容備份</span><span class="meta-chip"><b>技術</b>Python 3.11+ 標準庫、SQLite、HTML 解析、Docker</span><span class="meta-chip"><b>測試</b>27 個 unittest，全部使用本機 mock server</span><span class="meta-chip"><b>進入點</b><code>python -m xfrescue</code>（在 HW8 資料夾執行）</span></div>
+            <div class="work-actions">
+              <a class="btn btn-primary" href="../docs/hw08.html">讀完整原始 README</a>
+              <a class="btn btn-ghost" href="../source/HW08/">看原始碼資料夾 ↗</a>
+              <a class="btn btn-ghost" href="#lab">跳到互動展示 ↓</a>
+              <a class="btn btn-ghost" href="#overview">跳到重點整理 ↓</a>
+            </div>
+          </div>
+          <aside class="work-side-card" aria-label="週次導覽與快速連結">
+            <h2>切換週次</h2>
+            <div class="week-switcher" aria-label="切換週次"><a href="hw01.html">W01</a><a href="hw02.html">W02</a><a href="hw03.html">W03</a><a href="hw04.html">W04</a><a class="is-empty" href="hw05.html" title="HW5 未提供">W05</a><a href="hw06.html">W06</a><a href="hw07.html">W07</a><a class="is-current" href="hw08.html" aria-current="page">W08</a><a href="hw09.html">W09</a><a href="hw10.html">W10</a><a href="hw11.html">W11</a></div>
+            <h2>快速連結</h2>
+            <div class="side-links"><a href="../docs/hw08.html">完整原始 README <span>↗</span></a><a href="../source/HW08/">原始碼資料夾 <span>↗</span></a><a href="../index.html#catalog">回作品目錄 <span>→</span></a></div>
+            <h2 style="margin-top:16px">本機啟動</h2>
+            <pre class="terminal-pre" id="snippet-doc">cd homework/HW11
+python server.py
+# 開 http://127.0.0.1:8011/works/hw08.html</pre>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    
+<section class="interactive-section" id="lab" aria-labelledby="lab-title">
+  <div class="container">
+    <div class="interactive-head">
+      <p class="eyebrow">原始展示 · HW08 · 273 篇貼文的離線論壇</p>
+      <h2 id="lab-title">xfrescue 備份成果：直接試用與搜尋</h2>
+      <p>把 HW08 產生的離線網站掛進展示頁；可用工具列另開分頁或全螢幕，框內可直接切換討論區與搜尋。</p>
+    </div>
+    
+    <div class="demo-frame-lab" data-demo>
+      
+      <div class="demo-toolbar">
+        <div>
+          <strong>xfrescue：XenForo 論壇備份</strong>
+          <span class="muted">HW08 真實備份成果 · 273 篇貼文、27 個 unittest 的離線展示站</span>
+        </div>
+        <div class="demo-actions">
+          <button class="btn btn-ghost btn-sm" type="button" data-demo-action="reload">重新載入</button>
+          <button class="btn btn-ghost btn-sm" type="button" data-demo-action="newtab">另開分頁 ↗</button>
+          <button class="btn btn-ghost btn-sm" type="button" data-demo-action="fullscreen">全螢幕</button>
+        </div>
+      </div>
+
+      <iframe class="demo-frame" src="../demos/hw08/" data-default-src="../demos/hw08/" title="HW08 xfrescue XenForo 論壇備份展示" loading="lazy"></iframe>
+      <div class="frame-links"><span>快速跳轉：</span><button class="chip is-active" type="button" data-demo-src="../demos/hw08/" aria-pressed="true">首頁</button><button class="chip" type="button" data-demo-src="../demos/hw08/forums.html" aria-pressed="false">討論區</button><button class="chip" type="button" data-demo-src="../demos/hw08/search.html" aria-pressed="false">搜尋</button><button class="chip" type="button" data-demo-src="../demos/hw08/assets.html" aria-pressed="false">素材</button></div>
+      <p class="frame-note">嵌入的是 <code>homework/HW08/demo/site/</code>：由 xfrescue 備份的 RPG Maker Web 公開論壇，包含論壇總覽、各討論區、273 篇貼文、素材清單與站內搜尋（<code>search.json</code>）。與 HW03 的差異是針對 XenForo 的頁面結構、附件與會員資料，並附帶 SQLite 索引。</p>
+    </div>
+
+  </div>
+</section>
+
+
+    <section class="work-body" id="overview">
+      <div class="container">
+        <article class="prose" aria-label="本週重點整理">
+          <h3 id="ov-專案簡介">專案簡介</h3>
+<p><code>xfrescue</code> 是一套用 Python 標準庫寫成的 XenForo 論壇備份工具，目標是保存 RPG Maker Web 論壇（<code>forums.rpgmakerweb.com</code>）在唯讀與關站前的公開內容。它會抓取討論串、文章、作者、時間、原始 HTML、附件與外部檔案，最後產生可離線瀏覽的靜態網站。所有進度都存在 SQLite，中斷後重跑同一道命令即可續傳。</p>
+<p>官方論壇的 <code>robots.txt</code> 對一般爬蟲全面 <code>Disallow: /</code>，因此工具預設 <code>--robots respect</code>會拒絕下載被 disallow 的 URL；此限制沒有被繞過。HW8 改用混合來源：</p>
+<ol><li>社群 archive API（<code>rpgmakerchat.com</code>）取得文章文字、作者、時間與 asset URL。</li><li>官方論壇 live HTML（可選）取得原始頁面與 archive API 未收錄的內容。</li><li>下載器負責附件、圖片、壓縮檔、GitHub raw 等檔案，含 rate limit、重試、SHA-256 去重與續傳。</li><li>靜態網站產生器把資料變成離線 HTML。</li></ol>
+<h3 id="ov-核心功能">核心功能</h3>
+<ul><li><strong>討論串與文章</strong>：記錄作者、樓層、時間、原始 HTML、純文字與 URL。</li><li><strong>附件與外部檔案</strong>：XenForo 附件優先，GitHub <code>blob</code> 自動改寫成 <code>raw</code>；區分「檔案主機頁」與 CDN 直連檔，避免把 HTML 存成假 ZIP。</li><li><strong>續傳</strong>：所有進度存在 SQLite，中斷後重跑同一道命令即可接續。</li><li><strong>去重與驗證</strong>：同一份內容只存一次（SHA-256），<code>verify</code> 可檢查檔案雜湊。</li><li><strong>離線網站</strong>：重建討論串分頁（50 篇/頁）、forum 頁、素材 CSV 與 manifest。</li><li><strong>全文搜尋</strong>：<code>search.json</code> 同時索引 thread 與 post，post 結果直接跳到 <code>#post-ID</code>。</li><li><strong>Docker</strong>：內建 <code>Dockerfile</code> 與 <code>docker-compose.yml</code>。</li></ul>
+<h3 id="ov-快速開始">快速開始</h3>
+<p>在 <code>homework/HW08</code> 資料夾執行：</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#ov-code-1" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="ov-code-1">python -m xfrescue --out archive init
+python -m xfrescue --out archive discover --thread 183984
+python -m xfrescue --out archive download --kind attachment
+python -m xfrescue --out archive build</code></pre></div>
+<p>開啟 <code>archive/site/index.html</code>。</p>
+<p>備份插件與資源 forum：</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#ov-code-2" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="ov-code-2">python -m xfrescue --out archive discover --preset plugins --with-posts
+python -m xfrescue --out archive --robots warn download
+python -m xfrescue --out archive build</code></pre></div>
+<p>Docker：</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#ov-code-3" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="ov-code-3">docker build -t xfrescue .
+docker run --rm -v &quot;%cd%/archive:/data&quot; xfrescue --out /data/archive init</code></pre></div>
+<h3 id="ov-指令一覽">指令一覽</h3>
+<div class="table-wrap"><table><thead><tr><th>指令</th><th>用途</th></tr></thead><tbody><tr><td><code>init</code></td><td>建立 archive 目錄與 SQLite</td></tr><tr><td><code>list-forums</code></td><td>列出已知 forum；<code>--refresh</code> 重新抓取</td></tr><tr><td><code>discover</code></td><td>探索 thread/forum、文章與 asset URL</td></tr><tr><td><code>download</code></td><td>下載 pending asset；可限 kind/host/數量</td></tr><tr><td><code>build</code></td><td>產生離線靜態網站</td></tr><tr><td><code>status</code></td><td>顯示 counts、bytes、錯誤</td></tr><tr><td><code>verify</code></td><td>檢查檔案 hash；<code>--fix</code> 把壞檔重設為 pending</td></tr><tr><td><code>export</code></td><td>匯出 forums/threads/posts/assets 為 JSONL 或 CSV</td></tr></tbody></table></div>
+<h3 id="ov-已完成範例">已完成範例</h3>
+<p><code>demo/</code> 是目標公告串的實際備份：</p>
+<ul><li>273 posts，全部進入離線全文搜尋索引</li><li>18/26 assets 已下載（1.8 MB）</li><li>7 個外部圖片仍為 pending</li><li>1 個 link-only 外部頁面</li><li>已產生 <code>demo/site/index.html</code> 與討論串頁面</li></ul>
+<p>另以 forum 28（General Resources）實測：3 個討論串、817 篇文章、260 個 asset 參照，成功下載 2 個論壇附件與 2 個 Flickr 圖片，SHA-256 驗證 4/4 通過。</p>
+<h3 id="ov-專案結構">專案結構</h3>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#ov-code-4" data-copy-msg="已複製 text 程式碼">複製</button></div><pre><code id="ov-code-4">xfrescue/
+  cli.py          # argparse 入口
+  db.py           # SQLite schema 與 Store
+  net.py          # HTTP、rate limit、robots、重試
+  classify.py     # URL/asset 分類、GitHub blob -&gt; raw
+  archive_api.py  # rpgmakerchat API
+  live.py         # XenForo HTML parser
+  download.py     # 下載、hash、去重、verify
+  build.py        # 靜態網站產生器
+  extract.py      # HTML link/asset 抽取與改寫
+  tests/          # unittest + mock server
+  Dockerfile
+  docker-compose.yml</code></pre></div>
+<h3 id="ov-測試與成果">測試與成果</h3>
+<p>在 <code>homework/HW08</code> 執行：</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#ov-code-5" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="ov-code-5">python -m unittest discover -s tests -v</code></pre></div>
+<p>目前 27 個測試，涵蓋分類、HTML parser、archive API、下載、robots 阻擋、SQLite、builder 與全文搜尋索引，全部使用本機 mock server，不需要網路。</p>
+<p>驗證已下載檔案：</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#ov-code-6" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="ov-code-6">python -m xfrescue --out archive verify
+python -m xfrescue --out archive verify --fix</code></pre></div>
+<h3 id="ov-與-hw3-的差異">與 HW3 的差異</h3>
+<div class="table-wrap"><table><thead><tr><th>面向</th><th>HW3 ForumKeep</th><th>HW8 xfrescue</th></tr></thead><tbody><tr><td>入口</td><td>任意 seed URL，沿站內連結 BFS</td><td>forum/thread ID、preset（plugins/resources/assets/everything）</td></tr><tr><td>主要來源</td><td>live HTML 爬取</td><td>社群 archive JSON API；live XenForo HTML 可選</td></tr><tr><td>資料單位</td><td>page / queue / link / alias</td><td>forum / thread / post</td></tr><tr><td>資源判定</td><td>通用副檔名＋CSS 依賴</td><td>XenForo 附件優先、GitHub blob→raw、檔案主機頁 vs CDN 直連</td></tr><tr><td>離線輸出</td><td>重寫原始頁面</td><td>重建討論串分頁、forum 頁、素材 CSV</td></tr><tr><td>搜尋</td><td>頁面級</td><td>thread＋post 級，直接跳到 <code>#post-ID</code></td></tr><tr><td>交付</td><td>mini_forum＋test.sh E2E</td><td>真實 273 篇 demo＋forum 28 實測＋Docker</td></tr></tbody></table></div>
+<h3 id="ov-限制與備註">限制與備註</h3>
+<ul><li>Live HTML parser 只針對目前 XenForo 版型，站方改版可能需要更新 selector。</li><li>JS-only 嵌入（例如部分 itch.io/YouTube 預覽）只保留連結，不保證可離線播放。</li><li>不是 WARC；這是「可閱讀的靜態備份」，不是像素級完整 replay。</li><li>需要登入才看得到的附件不會被下載；這是刻意設計。</li><li>全站 crawl 規模很大，建議先從 <code>--preset plugins</code> 或單一 forum 開始。</li></ul>
+        </article>
+        <aside class="toc" aria-label="本頁目錄">
+          <p class="toc-title">本頁目錄</p>
+          <ul><li class="toc-sub"><a href="#ov-專案簡介">專案簡介</a></li><li class="toc-sub"><a href="#ov-核心功能">核心功能</a></li><li class="toc-sub"><a href="#ov-快速開始">快速開始</a></li><li class="toc-sub"><a href="#ov-指令一覽">指令一覽</a></li><li class="toc-sub"><a href="#ov-已完成範例">已完成範例</a></li><li class="toc-sub"><a href="#ov-專案結構">專案結構</a></li><li class="toc-sub"><a href="#ov-測試與成果">測試與成果</a></li><li class="toc-sub"><a href="#ov-與-hw3-的差異">與 HW3 的差異</a></li><li class="toc-sub"><a href="#ov-限制與備註">限制與備註</a></li></ul>
+          <div class="toc-links"><a href="../docs/hw08.html">完整原始 README →</a><a href="../source/HW08/">原始碼資料夾 →</a><a href="../index.html#catalog">回作品目錄 →</a></div>
+        </aside>
+      </div>
+    </section>
+
+    <div class="container">
+      <nav class="prev-next" aria-label="前後週導覽"><a class="" href="hw07.html"><span class="pn-label">← 上一週 · HW7</span><span class="pn-title">DINO RUN 離線小恐龍 PWA</span></a><a class="is-next" href="hw09.html"><span class="pn-label">下一週 → · HW9</span><span class="pn-title">DINO RUN on Cloudflare + D1</span></a></nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© <span data-year>2026</span> 現代軟體工程作業總覽 · HW11 · 所有資料取自 repo 內的原始 README 與程式。</p>
+      <div class="footer-links">
+        <a href="../index.html#catalog">作品目錄</a>
+        <a href="../docs/hw11.html">HW11 原始文件</a>
+        <a href="../index.html#run">本機啟動</a>
+        <a href="https://pypi.org/project/cafeteria-sim/" target="_blank" rel="noopener">PyPI cafeteria-sim ↗</a>
+      </div>
+    </div>
+  </footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

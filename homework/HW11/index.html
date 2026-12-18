@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>現代軟體工程作品總覽（HW1–HW11）</title>
+  <meta name="description" content="HW1–HW11 現代軟體工程作品總覽：互動展示 mycurl、校務系統、ForumKeep、Git flow、Docker 微服務、DINO RUN、排隊模擬套件與 PyPI 發佈。">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <script>(function(){var t='light';try{var s=localStorage.getItem('hw11-theme');if(s==='dark'||s==='light'){t=s;}else if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}}catch(e){}document.documentElement.setAttribute('data-theme',t);document.documentElement.classList.add('js');})();</script>
+  <link rel="stylesheet" href="assets/base.css">
+  <link rel="stylesheet" href="assets/labs.css">
+  <style>:root { --accent: #0d9488; }</style>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳至主要內容</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
+        <span class="brand-text">
+          <strong>現代軟體工程 · 作品總覽</strong>
+          <small>HW1–HW11 · 互動展示</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="主要導覽">
+        <a href="index.html#catalog">作品目錄</a>
+        <a class="nav-secondary" href="index.html#run">本機啟動</a>
+        <a class="nav-secondary" href="index.html#stack">技術棧</a>
+        <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="切換深色／淺色主題" title="切換主題">
+          <span class="sun" aria-hidden="true">☀</span>
+          <span class="moon" aria-hidden="true">☾</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+  <div class="offline-banner" role="note">目前以 <code>file://</code> 直接開啟檔案：頁面與文件可以閱讀，但互動實驗、iframe 展示與 API 需要本機伺服器。請在 <code>homework/HW11</code> 執行 <code>python server.py</code>，再開 <code>http://127.0.0.1:8011/</code>。</div>
+  <main id="main">
+    <section class="hero">
+      <div class="container hero-inner">
+        <div>
+          <p class="eyebrow">Software Engineering · HW1–HW11 Portfolio</p>
+          <h1>把十一個禮拜的<br><span class="grad">軟體工程實作</span>收進一個地方</h1>
+          <p class="lede">從手寫 HTTP 客戶端、校務系統、離線論壇典藏、Git 協作、微服務、小恐龍遊戲，到排隊模擬套件——每一週都有可操作的互動展示：點開就能真的跑一次、玩一場、拉動參數看結果。</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#catalog">瀏覽作品目錄</a>
+            <a class="btn btn-ghost" href="#run">在本機／區網啟動</a>
+            <a class="btn btn-ghost" href="#stack">技術棧與快速連結</a>
+          </div>
+          <div class="hero-stats">
+            <div><strong>11</strong><span>週次目錄（含 HW5 空缺）</span></div>
+            <div><strong>6</strong><span>即時互動實驗室</span></div>
+            <div><strong>4</strong><span>原站 iframe 展示</span></div>
+            <div><strong>0</strong><span>外部框架依賴</span></div>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="glow glow-a"></div>
+          <div class="glow glow-b"></div>
+          <div class="preview-card" aria-hidden="true">
+            <div class="preview-bar"><span></span><span></span><span></span><em>~/homework/HW11</em></div>
+            <div class="preview-body">
+              <div class="preview-cmd"><span>$</span>python server.py --port 8011</div>
+              <div class="preview-urls">
+                <span>本機</span><code>http://127.0.0.1:8011/</code>
+                <span>區網</span><code>http://&lt;你的 IP&gt;:8011/</code>
+                <span>靜態</span><code>index.html / works / docs</code>
+              </div>
+              <div class="preview-weeks"><span class="pw">W01</span><span class="pw">W02</span><span class="pw">W03</span><span class="pw">W04</span><span class="pw">W05</span><span class="pw">W06</span><span class="pw">W07</span><span class="pw">W08</span><span class="pw">W09</span><span class="pw">W10</span><span class="pw">W11</span></div>
+              <div class="preview-note">每一張作品卡都通往一個展示頁：上方是可操作的互動環境，下方是該週 README 的重點整理。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="catalog" aria-labelledby="catalog-title">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">作品目錄</p>
+          <h2 id="catalog-title">選一張卡片，直接進入該週的互動展示</h2>
+          <p>第一眼看到的就是每一週的作品。卡片可搜尋、可依標籤篩選；點進去先操作互動環境，再往下讀完整重點。</p>
+        </div>
+        <div class="catalog-tools">
+          <label class="search-box">
+            <span class="sr-only">搜尋作品</span>
+            <input type="search" placeholder="搜尋主題、技術或關鍵字，例如 docker、sqlite、git、pypi…" data-catalog-search autocomplete="off">
+          </label>
+          <div class="filter-chips" role="group" aria-label="依類型篩選">
+            <button class="chip is-active" type="button" data-filter="all" aria-pressed="true">全部</button>
+            <button class="chip" type="button" data-filter="python" aria-pressed="false">Python</button>
+            <button class="chip" type="button" data-filter="web" aria-pressed="false">Web / 前端</button>
+            <button class="chip" type="button" data-filter="devops" aria-pressed="false">DevOps / 雲端</button>
+            <button class="chip" type="button" data-filter="interactive" aria-pressed="false">可互動</button>
+          </div>
+        </div>
+        <p class="catalog-count" data-catalog-count>顯示 11 / 11 週</p>
+        <div class="week-grid">
+      <a class="week-card reveal" style="--accent:#0f766e" href="works/hw01.html"
+         data-week-card data-tags="python interactive" data-keywords="curl http cli urllib 命令列 python api 請求 echo mycurl argparse ssl">
+        <div class="week-card-top">
+          <span class="week-num">W01</span>
+          <span class="week-status">PASS=14 FAIL=0</span>
+        </div>
+        <h3>mycurl — 類 curl 的 CLI</h3>
+        <p>用純 Python 標準庫實作 mycurl：GET/POST、自訂標頭、JSON、存檔、重新導向與 --fail 結束碼，附 mycurl2 網頁版。</p>
+        <div class="tag-row"><span class="tag">python</span><span class="tag">interactive</span></div>
+        <div class="week-card-foot">
+          <span class="card-cta">進入互動展示 <span>→</span></span>
+          <span class="mini-hint">原始 README</span>
+        </div>
+      </a>
+      <a class="week-card reveal" style="--accent:#1d4ed8" href="works/hw02.html"
+         data-week-card data-tags="python web interactive" data-keywords="校務系統 選課 加選 退選 擋修 衝堂 成績 gpa 老師 登分 管理員 開課 sqlite flask">
+        <div class="week-card-top">
+          <span class="week-num">W02</span>
+          <span class="week-status">三版皆 PASS=13</span>
+        </div>
+        <h3>校務系統 Web 應用（三個版本）</h3>
+        <p>從 v1.0 到 v1.2 的校務系統：選課、擋修、成績與 GPA、老師登分、管理員開課，三個版本各自有完整測試。</p>
+        <div class="tag-row"><span class="tag">python</span><span class="tag">web</span><span class="tag">interactive</span></div>
+        <div class="week-card-foot">
+          <span class="card-cta">進入互動展示 <span>→</span></span>
+          <span class="mini-hint">原始 README</span>
+        </div>
+      </a>
+      <a class="week-card reveal" style="--accent:#6d28d9" href="works/hw03.html"
+         data-week-card data-tags="python web interactive" data-keywords="forumkeep 論壇 離線 封存 爬蟲 bfs sqlite 戰國策 下載 公開內容">
+        <div class="week-card-top">
+          <span class="week-num">W03</span>
+          <span class="week-status">36 tests · PASS=10</span>
+        </div>
+        <h3>ForumKeep 公開論壇離線保存</h3>
+        <p>把公開、唯讀的論壇爬成可離線閱讀的靜態網站，含 SQLite 索引、素材下載與站點驗證，另附離線展示站。</p>
+        <div class="tag-row"><span class="tag">python</span><span class="tag">web</span><span class="tag">interactive</span></div>
+        <div class="week-card-foot">
+          <span class="card-cta">進入互動展示 <span>→</span></span>
+          <span class="mini-hint">原始 README</span>
+        </div>
+      </a>
+      <a class="week-card reveal" style="--accent:#c2410c" href="works/hw04.html"
+         data-week-card data-tags="devops interactive" data-keywords="git github fork pull request pr branch merge fast-forward reflog 版本控制">
+        <div class="week-card-top">
+          <span class="week-num">W04</span>
+          <span class="week-status">PR #1 Open</span>
+        </div>
+        <h3>Git flow / GitHub flow 與 Pull Request</h3>
+        <p>Forking Workflow 實作紀錄：開分支 developGitBranch、commit 004c1a0、merge 回 fork 的 main，最後發出 PR #1。</p>
+        <div class="tag-row"><span class="tag">devops</span><span class="tag">interactive</span></div>
+        <div class="week-card-foot">
+          <span class="card-cta">進入互動展示 <span>→</span></span>
+          <span class="mini-hint">原始 README</span>
+        </div>
+      </a>
+      <a class="week-card reveal is-muted" style="--accent:#475569" href="works/hw05.html"
+         data-week-card data-tags="" data-keywords="hw5 未提供 缺漏 時間軸">
+        <div class="week-card-top">
+          <span class="week-num">W05</span>
+          <span class="week-status">未提供</span>
+        </div>
+        <h3>第五週未提供</h3>
+        <p>repo 中沒有 HW05 資料夾；目錄保留週次空缺，這一頁用時間軸帶你快速跳到前後其他作品。</p>
+        <div class="tag-row"></div>
+        <div class="week-card-foot">
+          <span class="card-cta">查看週次說明 <span>→</span></span>
+          <span class="mini-hint">空白週次 · 查看說明</span>
+        </div>
+      </a>
+      <a class="week-card reveal" style="--accent:#0369a1" href="works/hw06.html"
+         data-week-card data-tags="devops web interactive" data-keywords="docker compose 微服務 nginx node express python flask rust axum postgresql postgres 容器 reverse proxy">
+        <div class="week-card-top">
+          <span class="week-num">W06</span>
+          <span class="week-status">5 服務 · CRUD</span>
+        </div>
+        <h3>Docker Compose 微服務系統</h3>
+        <p>nginx 逆代理 + Node.js、Flask、Rust Axum 與 PostgreSQL 的 5 服務系統：留言板 CRUD、跨服務健康檢查與運算 API。</p>
+        <div class="tag-row"><span class="tag">devops</span><span class="tag">web</span><span class="tag">interactive</span></div>
+        <div class="week-card-foot">
+          <span class="card-cta">進入互動展示 <span>→</span></span>
+          <span class="mini-hint">原始 README</span>
+        </div>
+      </a>
+      <a class="week-card reveal" style="--accent:#15803d" href="works/hw07.html"
+         data-week-card data-tags="web interactive" data-keywords="dino run 小恐龍 遊戲 canvas pwa service worker sqlite 排行榜 playwright 離線">
+        <div class="week-card-top">
+          <span class="week-num">W07</span>
+          <span class="week-status">43 tests</span>
+        </div>
+        <h3>DINO RUN 離線小恐龍 PWA</h3>
+        <p>純原生 Canvas 無限跑酷：跳躍與蹲下、翼龍、日夜變化、Web Audio 音效，加上 SQLite 排行榜與 Service Worker 離線遊玩。</p>
+        <div class="tag-row"><span class="tag">web</span><span class="tag">interactive</span></div>
+        <div class="week-card-foot">
+          <span class="card-cta">進入互動展示 <span>→</span></span>
+          <span class="mini-hint">原始 README</span>
+        </div>
+      </a>
+      <a class="week-card reveal" style="--accent:#b45309" href="works/hw08.html"
+         data-week-card data-tags="python web interactive" data-keywords="xfrescue xenforo 論壇 備份 rpg maker 爬蟲 sqlite 離線 靜態網站">
+        <div class="week-card-top">
+          <span class="week-num">W08</span>
+          <span class="week-status">27 tests · 273 posts</span>
+        </div>
+        <h3>xfrescue XenForo 論壇備份</h3>
+        <p>XenForo 公開論壇備份工具：BFS 抓取討論串與會員、下載素材、SQLite 索引並產生可離線瀏覽的靜態站，另附 273 篇貼文的展示站。</p>
+        <div class="tag-row"><span class="tag">python</span><span class="tag">web</span><span class="tag">interactive</span></div>
+        <div class="week-card-foot">
+          <span class="card-cta">進入互動展示 <span>→</span></span>
+          <span class="mini-hint">原始 README</span>
+        </div>
+      </a>
+      <a class="week-card reveal" style="--accent:#be123c" href="works/hw09.html"
+         data-week-card data-tags="web devops interactive" data-keywords="dino run 小恐龍 cloudflare workers d1 wrangler 靜態 assets 部署 排行榜 serverless">
+        <div class="week-card-top">
+          <span class="week-num">W09</span>
+          <span class="week-status">22 tests PASS=22</span>
+        </div>
+        <h3>DINO RUN on Cloudflare + D1</h3>
+        <p>把 HW7 的小恐龍搬到 Cloudflare：Static Assets 前端 + Workers 排行榜 API + D1 資料庫，並提供單檔 HTML 分享版。</p>
+        <div class="tag-row"><span class="tag">web</span><span class="tag">devops</span><span class="tag">interactive</span></div>
+        <div class="week-card-foot">
+          <span class="card-cta">進入互動展示 <span>→</span></span>
+          <span class="mini-hint">原始 README</span>
+        </div>
+      </a>
+      <a class="week-card reveal" style="--accent:#4338ca" href="works/hw10.html"
+         data-week-card data-tags="python interactive" data-keywords="cafeteria sim 排隊 模擬 simpy 離散事件 最佳化 optimize pypi pyproject twine 餐廳 學餐">
+        <div class="week-card-top">
+          <span class="week-num">W10</span>
+          <span class="week-status">35 tests · PyPI 0.1.1</span>
+        </div>
+        <h3>cafeteria-sim 排隊模擬套件</h3>
+        <p>SimPy 離散事件模擬：調整點餐窗口與取餐台、重播顧客動線、比較窗口數、用 optimize_staffing 找最低成本方案，已發佈 PyPI 0.1.1。</p>
+        <div class="tag-row"><span class="tag">python</span><span class="tag">interactive</span></div>
+        <div class="week-card-foot">
+          <span class="card-cta">進入互動展示 <span>→</span></span>
+          <span class="mini-hint">原始 README</span>
+        </div>
+      </a>
+      <a class="week-card reveal" style="--accent:#0d9488" href="works/hw11.html"
+         data-week-card data-tags="devops interactive" data-keywords="總覽 pypi 發佈 twine ai 提示詞 prompt 說明 markdown 首頁">
+        <div class="week-card-top">
+          <span class="week-num">W11</span>
+          <span class="week-status">總覽 · PyPI · AI</span>
+        </div>
+        <h3>作業總覽、PyPI 發佈與 AI 使用說明</h3>
+        <p>這份互動總覽網站、cafeteria-sim 的 PyPI 發佈流程紀錄，以及給 AI 助手使用的提示詞與協作規則。</p>
+        <div class="tag-row"><span class="tag">devops</span><span class="tag">interactive</span></div>
+        <div class="week-card-foot">
+          <span class="card-cta">進入互動展示 <span>→</span></span>
+          <span class="mini-hint">原始 README</span>
+        </div>
+      </a>
+        </div>
+        <p class="empty-state" data-catalog-empty hidden>找不到符合的作業，試試其他關鍵字或切換到「全部」。</p>
+      </div>
+    </section>
+
+    <section class="section" id="run" aria-labelledby="run-title">
+      <div class="container">
+        <div class="run-card reveal">
+          <div>
+            <p class="eyebrow">本機與區域網路啟動</p>
+            <h2 id="run-title">一個指令，把整套展示連同後端跑起來</h2>
+            <p>互動實驗室需要伺服器：HW01 會真的執行 mycurl、HW02 操作 SQLite 複本、HW10 呼叫 SimPy、HW7／HW9 的排行榜共用同一個 API。伺服器預設監聽 <code>0.0.0.0:8011</code>，啟動時會印出本機與區域網路 URL，同 Wi-Fi 的手機／平板也能打開。</p>
+            <p class="mini-hint" style="text-align:left;margin-top:12px">也可以雙擊 <code>start.bat</code>（Windows）或執行 <code>bash start.sh</code>。若只需要靜態頁面，直接開 <code>index.html</code> 也能瀏覽目錄與文件。</p>
+          </div>
+          <div>
+            <div class="code-block">
+              <div class="code-head">
+                <span>terminal · homework/HW11</span>
+                <button class="copy-btn" type="button" data-copy="cd homework/HW11&#10;python server.py">複製</button>
+              </div>
+              <pre><code>cd homework/HW11
+python server.py
+# 自訂埠號或只聽本機：
+# python server.py --port 8011 --host 0.0.0.0
+# python server.py --host 127.0.0.1 --no-open</code></pre>
+            </div>
+            <p class="hint">常用選項：<code>--port</code> 換埠號、<code>--host 127.0.0.1</code> 僅本機、<code>--open</code> 自動開瀏覽器（Windows 預設會開）、<code>--build</code> 先重新產生靜態頁。防火牆第一次詢問時請允許私人網路存取。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="stack" aria-labelledby="stack-title">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">跨作業技術棧</p>
+          <h2 id="stack-title">十週作品用到了哪些技術？</h2>
+          <p>橫跨 Python、JavaScript、Rust、SQL 與 Bash，從命令列工具、Web 應用、離線典藏、容器化微服務到雲端部署與套件發佈。</p>
+        </div>
+        <div class="stack-grid">
+      <article class="stack-item reveal">
+        <h3>程式語言</h3>
+        <p>Python、JavaScript、Rust、SQL、Bash</p>
+        <div class="tag-row"><span class="tag">HW1–HW10</span></div>
+      </article>
+      <article class="stack-item reveal">
+        <h3>後端</h3>
+        <p>Python 標準庫、Flask、Node.js、Axum、Cloudflare Workers</p>
+        <div class="tag-row"><span class="tag">HW2、HW6、HW7、HW9</span></div>
+      </article>
+      <article class="stack-item reveal">
+        <h3>前端</h3>
+        <p>HTML/CSS/JavaScript、Canvas、PWA、Service Worker</p>
+        <div class="tag-row"><span class="tag">HW1、HW2、HW7、HW9</span></div>
+      </article>
+      <article class="stack-item reveal">
+        <h3>資料庫</h3>
+        <p>SQLite、PostgreSQL、Cloudflare D1</p>
+        <div class="tag-row"><span class="tag">HW2、HW3、HW6、HW7、HW8、HW9</span></div>
+      </article>
+      <article class="stack-item reveal">
+        <h3>容器與部署</h3>
+        <p>Docker、Docker Compose、nginx、Wrangler</p>
+        <div class="tag-row"><span class="tag">HW6、HW9</span></div>
+      </article>
+      <article class="stack-item reveal">
+        <h3>測試</h3>
+        <p>unittest、Playwright、Bash test.sh</p>
+        <div class="tag-row"><span class="tag">HW1、HW2、HW3、HW7、HW10</span></div>
+      </article>
+      <article class="stack-item reveal">
+        <h3>套件與發佈</h3>
+        <p>pyproject.toml、build、twine、PyPI</p>
+        <div class="tag-row"><span class="tag">HW10、HW11</span></div>
+      </article>
+      <article class="stack-item reveal">
+        <h3>版本控制</h3>
+        <p>Git、GitHub Flow、Pull Request</p>
+        <div class="tag-row"><span class="tag">全部作業</span></div>
+      </article>
+        </div>
+        <div class="panel reveal" style="margin-top:26px;padding:26px 28px">
+          <div class="prose"><h2 id="快速連結">快速連結</h2>
+<div class="table-wrap"><table><thead><tr><th>作業</th><th>原始文件</th><th>展示／套件</th></tr></thead><tbody><tr><td>HW1</td><td><a href="docs/hw01.html">HW01/README.md</a></td><td><a href="https://yi-ning-huang.github.io/_se/homework/HW01/mycurl/" target="_blank" rel="noopener">mycurl 線上展示</a></td></tr><tr><td>HW2</td><td><a href="docs/hw02.html">HW02/README.md</a></td><td><a href="https://yi-ning-huang.github.io/_se/homework/HW02/docs/" target="_blank" rel="noopener">校務系統展示</a></td></tr><tr><td>HW3</td><td><a href="docs/hw03.html">HW03/README.md</a></td><td>本機 <code>archive/site/index.html</code></td></tr><tr><td>HW4</td><td><a href="docs/hw04.html">HW04/README.md</a></td><td><a href="https://github.com/YI-NING-HUANG/se_example/pull/1" target="_blank" rel="noopener">PR #1</a></td></tr><tr><td>HW6</td><td><a href="docs/hw06.html">HW06/README.md</a></td><td>本機 <a href="http://localhost:8080/" target="_blank" rel="noopener">http://localhost:8080/</a></td></tr><tr><td>HW7</td><td><a href="docs/hw07.html">HW07/README.md</a></td><td>本機 <a href="http://127.0.0.1:8787/" target="_blank" rel="noopener">http://127.0.0.1:8787/</a></td></tr><tr><td>HW8</td><td><a href="docs/hw08.html">HW08/README.md</a></td><td>本機 <code>archive/site/index.html</code></td></tr><tr><td>HW9</td><td><a href="docs/hw09.html">HW09/README.md</a></td><td><a href="https://yi-ning-huang.github.io/_se/homework/HW09/" target="_blank" rel="noopener">GitHub Pages 單檔版</a></td></tr><tr><td>HW10</td><td><a href="docs/hw10.html">HW10/README.md</a></td><td><a href="https://pypi.org/project/cafeteria-sim/" target="_blank" rel="noopener">PyPI</a></td></tr><tr><td>HW11</td><td><a href="docs/hw11.html">本頁</a></td><td>—</td></tr></tbody></table></div>
+<h2 id="授權與資料權利">授權與資料權利</h2>
+<p>各作業的授權依其資料夾內的 <code>LICENSE</code> 或 README 說明為準。論壇文章、圖片、插件與其他檔案的著作權屬於原作者；HW3 與 HW8 只協助保存公開內容，不改變原授權，也不應被用來大量再散布他人的作品。</p></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© <span data-year>2026</span> 現代軟體工程作業總覽 · HW11 · 所有資料取自 repo 內的原始 README 與程式。</p>
+      <div class="footer-links">
+        <a href="index.html#catalog">作品目錄</a>
+        <a href="docs/hw11.html">HW11 原始文件</a>
+        <a href="index.html#run">本機啟動</a>
+        <a href="https://pypi.org/project/cafeteria-sim/" target="_blank" rel="noopener">PyPI cafeteria-sim ↗</a>
+      </div>
+    </div>
+  </footer>
+  <script src="assets/app.js"></script>
+</body>
+</html>

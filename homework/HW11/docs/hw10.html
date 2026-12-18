@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HW10 原始 README · cafeteria-sim · 現代軟體工程作品總覽</title>
+  <meta name="description" content="homework/HW10/README.md 的完整內容（由 HW11 展示站自動渲染）。">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <script>(function(){var t='light';try{var s=localStorage.getItem('hw11-theme');if(s==='dark'||s==='light'){t=s;}else if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}}catch(e){}document.documentElement.setAttribute('data-theme',t);document.documentElement.classList.add('js');})();</script>
+  <link rel="stylesheet" href="../assets/base.css">
+  <link rel="stylesheet" href="../assets/labs.css">
+  <style>:root { --accent: #4338ca; }</style>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳至主要內容</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
+        <span class="brand-text">
+          <strong>現代軟體工程 · 作品總覽</strong>
+          <small>HW1–HW11 · 互動展示</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="主要導覽">
+        <a href="../index.html#catalog">作品目錄</a>
+        <a class="nav-secondary" href="../index.html#run">本機啟動</a>
+        <a class="nav-secondary" href="../index.html#stack">技術棧</a>
+        <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="切換深色／淺色主題" title="切換主題">
+          <span class="sun" aria-hidden="true">☀</span>
+          <span class="moon" aria-hidden="true">☾</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+  <div class="offline-banner" role="note">目前以 <code>file://</code> 直接開啟檔案：頁面與文件可以閱讀，但互動實驗、iframe 展示與 API 需要本機伺服器。請在 <code>homework/HW11</code> 執行 <code>python server.py</code>，再開 <code>http://127.0.0.1:8011/</code>。</div>
+  <main id="main">
+    <section class="work-hero">
+      <div class="container">
+        <nav class="crumbs" aria-label="麵包屑"><a href="../index.html">首頁</a><span aria-hidden="true">/</span><a href="../index.html#catalog">作品目錄</a><span aria-hidden="true">/</span><a href="../works/hw10.html">HW10 展示</a><span aria-hidden="true">/</span><span>原始 README</span></nav>
+        <div class="work-kicker"><span class="week-badge">HW10 · HW10</span><span class="pill">原始 README</span></div>
+        <h1>cafeteria-sim</h1>
+        <p class="lede">這是 <code>homework/HW10/README.md</code> 的完整原始內容，連結與路徑已自動改寫成本站可開啟的位置；原始碼檔案由伺服器的 <code>/source/</code> 路由提供。</p>
+        <div class="work-actions"><a class="btn btn-primary" href="../works/hw10.html">← 回 HW10 互動展示</a><a class="btn btn-ghost" href="../source/HW10/">看原始碼資料夾 ↗</a><a class="btn btn-ghost" href="homework.html">作業索引文件</a></div>
+      </div>
+    </section>
+
+    <section class="work-body">
+      <div class="container">
+        <article class="prose doc-body" aria-label="原始文件內容">
+          <p>用 <strong>SimPy</strong> 建立的學餐排隊 <strong>離散事件模擬（Discrete Event Simulation, DES）</strong> 套件。它模擬尖峰時段的多個點餐窗口、共用或分開的取餐動線、顧客不耐煩離開，並用模擬結果比較「多開一個窗口」能減少多少等候時間，最後在等候目標下找出最低成本的人力配置。</p>
+<ul><li>套件名稱：<code>cafeteria-sim</code></li><li>Python 模組：<code>cafeteria_sim</code></li><li>執行環境：Python 3.10+</li><li>執行期依賴：<code>simpy&gt;=4.1,&lt;5</code></li><li>授權：MIT</li></ul>
+<h2 id="doc-1-主題與動機">1. 主題與動機</h2>
+<p>學校餐廳在中午尖峰常同時出現：</p>
+<ul><li>多個點餐窗口，每個窗口排队速度不同（菜色、刷卡、找零）。</li><li>點完餐後可能有<strong>共用取餐區</strong>，也可能每個窗口有<strong>自己的取餐動線</strong>。</li><li>顧客看到隊伍太長會直接離開（balking），排太久也會放棄（reneging）。</li><li>窗口與取餐人力是成本，等候時間是體驗，兩者需要取捨。</li></ul>
+<p>當系統有多個服務站、不同動線與放棄行為時，單一 M/M/c 公式很難完整描述。因此本套件採用 DES：把每位顧客、每個窗口、每個取餐檯都建成 SimPy 資源，逐步推進事件時間，最後統計等候時間、排隊長度、使用率與吞吐量。</p>
+<p>這個套件對應課程「階段三：作業研究與排隊模擬」的主題，並把課堂提到的兩個方向都做成可執行的工具：</p>
+<div class="table-wrap"><table><thead><tr><th>課堂方向</th><th>本套件的做法</th></tr></thead><tbody><tr><td>SimPy 排隊模擬</td><td>核心引擎，支援多窗口、共用／獨立取餐線、balk、renege、暖機</td></tr><tr><td>PuLP／SciPy 最佳化</td><td>以<strong>模擬式整數搜尋</strong>在有限人力組合中找最低成本方案；不需要把非線性的等候限制硬塞進線性規劃</td></tr></tbody></table></div>
+<h2 id="doc-2-安裝">2. 安裝</h2>
+<p>從 PyPI 安裝：</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-1" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="doc-code-1">pip install cafeteria-sim</code></pre></div>
+<p>專案頁面：<a href="https://pypi.org/project/cafeteria-sim/" target="_blank" rel="noopener">https://pypi.org/project/cafeteria-sim/</a></p>
+<p>從原始碼安裝：</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-2" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="doc-code-2">git clone https://github.com/yi-ning-huang/_se.git
+cd _se/homework/HW10
+python -m venv .venv
+.venv/Scripts/python -m pip install -e &quot;.[dev]&quot;   # Windows
+# source .venv/bin/activate &amp;&amp; pip install -e &quot;.[dev]&quot;   # macOS / Linux</code></pre></div>
+<h2 id="doc-3-快速驗證">3. 快速驗證</h2>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-3" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="doc-code-3">cafeteria-sim demo</code></pre></div>
+<p><code>demo</code> 會跑一個內建的午餐尖峰情境：每小時 120 人到達、3 個點餐窗口、點餐平均 75 秒、共用 2 個取餐檯、取餐平均 45 秒，模擬 2 小時並暖機 10 分鐘。它會同時示範「加開窗口」與「最低成本人力」兩個功能。</p>
+<p>執行完整測試（單元測試＋CLI＋建置＋wheel 安裝）：</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-4" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="doc-code-4">bash tash.sh/test.sh
+# 或在 HW10 根目錄
+bash test.sh</code></pre></div>
+<p>報告會寫到 <code>tash.sh/test-report.txt</code>，詳細輸出在 <code>tash.sh/artifacts/</code>。目前 <code>tash.sh</code> 的結果為 <strong>PASS=14 FAIL=0</strong>，其中包含 <strong>35 個 unittest</strong>，涵蓋設定驗證、四種服務時間分布、balk／renege、暖機排除、重現性、共用／獨立取餐、情境比較、成本最佳化、JSON 輸出與 CLI 錯誤處理。</p>
+<h2 id="doc-4-命令列用法">4. 命令列用法</h2>
+<h3 id="doc-41-單一情境">4.1 單一情境</h3>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-5" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="doc-code-5">cafeteria-sim run \
+  --arrival-rate 120 \
+  --duration 120 \
+  --warmup 10 \
+  --order-windows 3 \
+  --order-mean 75 \
+  --pickup-mode shared \
+  --pickup-servers 2 \
+  --pickup-mean 45 \
+  --seed 42</code></pre></div>
+<p>加上 <code>--replications 5 --json</code> 可以跑 5 次獨立模擬並輸出機器可讀的 JSON。</p>
+<h3 id="doc-42-比較加開窗口">4.2 比較加開窗口</h3>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-6" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="doc-code-6">cafeteria-sim compare \
+  --arrival-rate 120 \
+  --order-mean 75 \
+  --pickup-mode shared \
+  --pickup-servers 2 \
+  --pickup-mean 45 \
+  --windows 1,2,3,4,5 \
+  --replications 3</code></pre></div>
+<p>本範例的實際輸出（節錄）：</p>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-7" data-copy-msg="已複製 text 程式碼">複製</button></div><pre><code id="doc-code-7"> Win    Mean(s)     P95(s)    Done%   PerHour    Order%   Pickup%   MaxQ
+------------------------------------------------------------------------
+   1    5,727.5   10,074.0   100.0%      46.5    100.0%     28.4%       162
+   2      775.9    1,844.6   100.0%      97.6     97.8%     60.3%        29
+   3      165.3      444.0   100.0%     117.5     82.5%     72.3%         6
+   4      109.6      351.4   100.0%     116.5     62.2%     71.2%         2
+   5       89.7      303.8   100.0%     117.8     47.0%     73.1%         2</code></pre></div>
+<p>重點解讀：</p>
+<ul><li>只有 1 個窗口時，點餐容量約 48 人/小時，遠低於 120 人的到達率，排隊幾乎無上限，平均等候超過 1.5 小時。</li><li>3 個窗口時容量已足夠，平均總等候降到約 165 秒；但取餐區固定 2 人，取餐使用率約 72%，成為下一個瓶頸。</li><li>4、5 個窗口的邊際效益快速下降：等候變短，但點餐窗口使用率掉到 62%、47%。</li></ul>
+<h3 id="doc-43-最低成本人力配置">4.3 最低成本人力配置</h3>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-8" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="doc-code-8">cafeteria-sim optimize \
+  --arrival-rate 120 \
+  --order-mean 75 \
+  --pickup-mean 45 \
+  --target-mean-wait 180 \
+  --target-p95-wait 450 \
+  --max-order-windows 6 \
+  --max-pickup-servers 4 \
+  --order-cost 150 \
+  --pickup-cost 100 \
+  --replications 3</code></pre></div>
+<p>實際輸出（節錄）：</p>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-9" data-copy-msg="已複製 text 程式碼">複製</button></div><pre><code id="doc-code-9">目標：平均總等候 &lt;= 180 秒、P95 總等候 &lt;= 450 秒
+最佳方案：點餐窗口 3 個、取餐檯 2 個，成本 650 元/小時
+  平均總等候 165.3 秒、P95 444.0 秒、完成率 100.0%
+
+ Win  Pickup     Cost/h    Mean(s)     P95(s)    Done%
+------------------------------------------------------
+   3      2        650      165.3      444.0   100.0%
+   4      2        800      109.6      351.4   100.0%
+   3      4        850      101.3      355.6   100.0%</code></pre></div>
+<p>最佳解不是等候最短的方案，而是在<strong>滿足等候目標</strong>的前提下成本最低的方案。若目標太嚴苛、超過搜尋上限，指令會回傳非零結束碼並列出等候最短的候選方案。</p>
+<p><code>--json</code> 可輸出所有候選方案與其完整指標，方便進一步畫圖或寫報告。</p>
+<h2 id="doc-5-python-api">5. Python API</h2>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-10" data-copy-msg="已複製 python 程式碼">複製</button></div><pre><code id="doc-code-10">from cafeteria_sim import SimulationConfig, compare_windows, run_simulation
+
+config = SimulationConfig(
+    arrival_rate_per_hour=120,
+    duration_minutes=120,
+    warmup_minutes=10,
+    order_windows=3,
+    order_mean_s=75,
+    pickup_mode=&quot;shared&quot;,
+    pickup_servers=2,
+    pickup_mean_s=45,
+    seed=42,
+)
+
+result = run_simulation(config)
+print(result.metrics[&quot;total_wait_mean_s&quot;])
+print(result.metrics[&quot;total_wait_p95_s&quot;])
+
+for scenario in compare_windows(config, [2, 3, 4], replications=3):
+    print(scenario.label, scenario.metrics[&quot;total_wait_mean_s&quot;])</code></pre></div>
+<p>也可以直接使用最佳化：</p>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-11" data-copy-msg="已複製 python 程式碼">複製</button></div><pre><code id="doc-code-11">from cafeteria_sim import SimulationConfig, optimize_staffing
+
+plan = optimize_staffing(
+    SimulationConfig(arrival_rate_per_hour=120, order_mean_s=75, pickup_mean_s=45),
+    max_order_windows=6,
+    max_pickup_servers=4,
+    order_window_cost=150,
+    pickup_server_cost=100,
+    target_mean_wait_s=180,
+    target_p95_wait_s=450,
+    replications=3,
+)
+print(plan.best.order_windows, plan.best.pickup_servers, plan.best.hourly_cost)</code></pre></div>
+<p>完整範例見 <code>examples/quickstart.py</code>。</p>
+<h2 id="doc-6-模型與指標">6. 模型與指標</h2>
+<h3 id="doc-61-模型假設">6.1 模型假設</h3>
+<ul><li>顧客以 Poisson 過程到達（指數分布間隔），到達率以「人/小時」設定。</li><li>點餐與取餐服務時間可選：<ul><li><code>exponential</code>：指數分布，平均值為設定值。</li><li><code>deterministic</code>：固定時間。</li><li><code>uniform</code>：均勻分布於平均值的 0.5 到 1.5 倍。</li><li><code>triangular</code>：三角分布，下限／眾數／上限為平均值的 0.5／1.0／1.5 倍。</li></ul></li><li>點餐窗口：每個窗口 capacity 1，顧客加入最短的窗口隊伍。</li><li>取餐模式：<ul><li><code>shared</code>：所有窗口共用一個取餐區，取餐檯數量由 <code>pickup_servers</code> 決定。</li><li><code>per_window</code>：每個點餐窗口有自己的一條取餐線，capacity 1。</li><li><code>none</code>：點完餐就離開（用於只看點餐瓶頸）。</li></ul></li><li>排隊上限：<code>max_order_queue</code>、<code>max_pickup_queue</code> 可模擬看到太長就離開（balk）。</li><li>耐心：<code>order_patience</code>、<code>pickup_patience</code> 可模擬排太久放棄（renege），耐心時間採指數分布。</li><li>暖機：<code>warmup</code> 分鐘內的顧客仍會影響系統狀態，但不列入統計，避免餐廳一開門空系統造成等候時間被低估。</li><li>每次模擬使用固定 seed；多次 replication 使用 <code>seed, seed+1, ...</code>。</li><li>情境比較對所有窗口數使用同一組 seeds（common random numbers），降低不同情境之間的隨機差異。</li></ul>
+<h3 id="doc-62-指標定義">6.2 指標定義</h3>
+<div class="table-wrap"><table><thead><tr><th>指標</th><th>定義</th></tr></thead><tbody><tr><td><code>arrivals</code></td><td>觀察期間內到達的顧客數</td></tr><tr><td><code>served</code></td><td>觀察期間內到達且最終完成點餐＋取餐的顧客數</td></tr><tr><td><code>departures</code></td><td>觀察期間內完成並離開的顧客數（用於吞吐量）</td></tr><tr><td><code>abandoned</code></td><td>觀察期間內到達但未完成的顧客數</td></tr><tr><td><code>balked</code> / <code>balked_pickup</code></td><td>看到點餐／取餐隊伍太長而直接離開</td></tr><tr><td><code>reneged_order</code> / <code>reneged_pickup</code></td><td>排隊超過耐心而放棄</td></tr><tr><td><code>completion_rate</code></td><td><code>served / arrivals</code></td></tr><tr><td><code>throughput_per_hour</code></td><td>觀察期間內離開人數 ÷ 觀察時數</td></tr><tr><td><code>total_wait_*</code></td><td>點餐排隊＋取餐排隊時間（不含服務時間）</td></tr><tr><td><code>system_time_*</code></td><td>從到達至離開的總時間（含服務時間）</td></tr><tr><td><code>*_utilization</code></td><td>服務中時間 ÷（服務檯數 × 觀察時數）</td></tr><tr><td><code>avg_*_queue</code></td><td>時間加權的平均排隊人數（含正在等待的人）</td></tr><tr><td><code>max_*_queue</code></td><td>觀察期間內最大排隊人數</td></tr><tr><td><code>p95</code></td><td>最近秩百分位（nearest-rank）</td></tr></tbody></table></div>
+<p><code>run --json</code> 與 <code>compare --json</code> 會輸出所有指標，方便寫報告或畫圖。</p>
+<h2 id="doc-7-為什麼用模擬式最佳化而不是直接丟給-pulp">7. 為什麼用模擬式最佳化，而不是直接丟給 PuLP？</h2>
+<p>課堂投影片提到可加入 PuLP／<code>SciPy.optimize</code> 做「最低成本排班」。這個套件保留了成本最小化的目標，但採用<strong>整數枚舉＋DES 評估</strong>，原因是：</p>
+<ol><li>等候時間對人力數量的關係是<strong>非線性</strong>的，而且有隨機性；直接寫成線性規劃會失真。</li><li>點餐窗口與取餐檯是<strong>整數</strong>決策，且兩者會互相成為瓶頸。</li><li><code>shared</code>／<code>per_window</code> 動線、balk、renege、非指數服務時間都不容易用單一 M/M/c 公式表示。</li><li>本套件的搜尋空間很小（例如 6 個窗口 × 4 個取餐檯 = 24 個方案），對每個方案跑 DES 反而直接、可解釋，也能輸出所有候選方案。</li></ol>
+<p>如果未來要加入更大的排班問題（例如不同時段、不同技能、加班費），可以再把線性規劃或混合整數規劃接到 <code>optimize_staffing</code> 的候選產生器，用 DES 做最後驗證。</p>
+<h2 id="doc-8-驗證與打包">8. 驗證與打包</h2>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-12" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="doc-code-12"># 一鍵測試（單元測試、CLI、建置、twine check、wheel 安裝）
+bash tash.sh/test.sh
+
+# 只跑單元測試
+python -m unittest discover -s tests -v
+
+# 建置 sdist + wheel
+python -m build
+
+# 檢查套件中介資料與 README
+python -m twine check dist/*
+
+# 在乾淨環境安裝 wheel 並執行
+python -m venv .venv-check
+
+# Windows
+.venv-check\Scripts\pip install dist\cafeteria_sim-0.1.1-py3-none-any.whl
+.venv-check\Scripts\cafeteria-sim demo
+
+# macOS / Linux
+.venv-check/bin/pip install dist/cafeteria_sim-0.1.1-py3-none-any.whl
+.venv-check/bin/cafeteria-sim demo</code></pre></div>
+<p>目前已驗證：</p>
+<ul><li><code>bash tash.sh/test.sh</code>：<strong>PASS=14 FAIL=0</strong>，報告在 <code>tash.sh/test-report.txt</code>。</li><li>35 個 unittest 全數通過。</li><li><code>python -m build</code> 成功產生 <code>cafeteria_sim-0.1.1.tar.gz</code> 與<code>cafeteria_sim-0.1.1-py3-none-any.whl</code>。</li><li><code>twine check</code> 通過。</li><li>wheel 安裝到暫存目錄後可匯入，並可執行 <code>python -m cafeteria_sim run</code>。</li><li>在乾淨虛擬環境以 wheel 安裝後，<code>cafeteria-sim demo</code> 可正常執行。</li></ul>
+<h2 id="doc-9-發布到公開套件庫">9. 發布到公開套件庫</h2>
+<p>本套件以 PyPI 為公開套件庫。發布指令如下（token 請放在環境變數，不要寫進 repo）：</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-13" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="doc-code-13">python -m build
+python -m twine check dist/*
+
+# 先上 TestPyPI 驗證
+TWINE_USERNAME=__token__ \
+TWINE_PASSWORD=pypi-你的-testpypi-token \
+python -m twine upload --repository testpypi dist/*
+
+# 確認 TestPyPI 可安裝後，再上正式 PyPI
+TWINE_USERNAME=__token__ \
+TWINE_PASSWORD=pypi-你的-pypi-token \
+python -m twine upload dist/*</code></pre></div>
+<p>Windows PowerShell 版本：</p>
+<div class="code-block"><div class="code-head"><span>powershell</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-14" data-copy-msg="已複製 powershell 程式碼">複製</button></div><pre><code id="doc-code-14">$env:TWINE_USERNAME = &quot;__token__&quot;
+$env:TWINE_PASSWORD = &quot;pypi-你的-pypi-token&quot;
+python -m twine upload dist/*</code></pre></div>
+<p>發布後即可用 <code>pip install cafeteria-sim</code> 安裝，專案頁面為 <a href="https://pypi.org/project/cafeteria-sim/" target="_blank" rel="noopener">https://pypi.org/project/cafeteria-sim/</a>。</p>
+<h2 id="doc-10-專案結構">10. 專案結構</h2>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-15" data-copy-msg="已複製 text 程式碼">複製</button></div><pre><code id="doc-code-15">homework/HW10/
+├── cafeteria_sim/
+│   ├── __init__.py
+│   ├── __main__.py
+│   ├── cli.py              # run / compare / optimize / demo
+│   ├── config.py           # 設定驗證與單位轉換
+│   ├── distributions.py    # 四種服務時間分布
+│   ├── metrics.py          # 百分位、排隊面積、最大重疊
+│   ├── optimization.py     # 模擬式整數人力搜尋
+│   ├── simulation.py       # SimPy 模型、顧客紀錄、統計
+│   └── py.typed
+├── examples/
+│   └── quickstart.py
+├── tests/
+│   ├── test_cli.py
+│   ├── test_config.py
+│   ├── test_distributions.py
+│   ├── test_metrics.py
+│   ├── test_optimization.py
+│   └── test_simulation.py
+├── tash.sh/
+│   ├── test.sh             # 一鍵測試入口
+│   ├── test-report.txt     # 測試報告
+│   ├── README.md
+│   └── artifacts/          # unittest / CLI / build / wheel 紀錄
+├── LICENSE
+├── pyproject.toml
+├── test.sh                 # 根目錄入口，轉呼叫 tash.sh/test.sh
+└── README.md</code></pre></div>
+<h2 id="doc-11-限制">11. 限制</h2>
+<ul><li>菜單只有一種服務時間分布，沒有區分不同餐點的差異。</li><li>顧客以最短隊伍選擇窗口，沒有考慮品牌偏好或熟客動線。</li><li>耐心時間固定用指數分布，尚未支援常數或歷史資料擬合。</li><li>假設人力在模擬期間固定，不處理輪班、休息與跨時段人力調整。</li><li>模擬結果為隨機估計；正式決策建議增加 <code>replications</code> 並報告信賴區間（目前輸出平均值與百分位，未提供信賴區間）。</li></ul>
+<h2 id="doc-12-ai-使用說明給-ai-助手與-llm">12. AI 使用說明（給 AI 助手與 LLM）</h2>
+<p>本節可以直接貼給 AI 助手（ChatGPT、Claude、opencode 等），讓它在回答 <code>cafeteria-sim</code> 相關問題時使用正確的參數、單位與指標。本節同步顯示於 PyPI 專案頁面。</p>
+<h3 id="doc-121-套件定位">12.1 套件定位</h3>
+<ul><li><code>cafeteria-sim</code> 是<strong>離散事件模擬</strong>套件，不是 M/M/c 解析公式，也不是最佳化求解器的替代品；輸出是帶隨機性的模擬估計。</li><li>適合回答：「多開一個窗口能減少多少等候？」「在等候目標下，最少需要幾個人？」</li><li>不支援：多種餐點服務時間、輪班與休息、跨時段人力、信賴區間估計。</li></ul>
+<h3 id="doc-122-安裝與匯入">12.2 安裝與匯入</h3>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-16" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="doc-code-16">pip install cafeteria-sim
+cafeteria-sim demo</code></pre></div>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-17" data-copy-msg="已複製 python 程式碼">複製</button></div><pre><code id="doc-code-17">from cafeteria_sim import (
+    SimulationConfig,
+    compare_windows,
+    optimize_staffing,
+    run_simulation,
+)</code></pre></div>
+<h3 id="doc-123-常用參數與單位">12.3 常用參數與單位</h3>
+<div class="table-wrap"><table><thead><tr><th>參數</th><th>單位／可選值</th><th>說明</th></tr></thead><tbody><tr><td><code>arrival_rate_per_hour</code></td><td>人/小時</td><td>Poisson 到達率</td></tr><tr><td><code>duration_minutes</code></td><td>分鐘</td><td>模擬長度</td></tr><tr><td><code>warmup_minutes</code></td><td>分鐘</td><td>暖機期間，不列入統計</td></tr><tr><td><code>order_windows</code></td><td>整數</td><td>點餐窗口數</td></tr><tr><td><code>order_mean_s</code></td><td>秒</td><td>平均點餐時間</td></tr><tr><td><code>order_dist</code></td><td><code>exponential</code>、<code>deterministic</code>、<code>uniform</code>、<code>triangular</code></td><td>點餐時間分布</td></tr><tr><td><code>pickup_mode</code></td><td><code>shared</code>、<code>per_window</code>、<code>none</code></td><td>取餐動線</td></tr><tr><td><code>pickup_servers</code></td><td>整數</td><td><code>shared</code> 模式的取餐檯數</td></tr><tr><td><code>pickup_mean_s</code></td><td>秒</td><td>平均取餐時間</td></tr><tr><td><code>max_order_queue</code> / <code>max_pickup_queue</code></td><td>人</td><td>隊伍上限，超過即 balk</td></tr><tr><td><code>order_patience_mean_s</code> / <code>pickup_patience_mean_s</code></td><td>秒</td><td>耐心上限，超過即 renege</td></tr><tr><td><code>seed</code></td><td>整數</td><td>隨機種子；重現結果必填</td></tr></tbody></table></div>
+<h3 id="doc-124-建議的-ai-工作流程">12.4 建議的 AI 工作流程</h3>
+<ol><li>先跑 <code>cafeteria-sim demo</code> 或 <code>run_simulation</code> 建立基準情境。</li><li>用 <code>compare_windows(config, [n - 1, n, n + 1], replications=3)</code> 比較相鄰窗口數。</li><li>用 <code>optimize_staffing(...)</code> 在等候目標下找最低成本配置。</li><li>報告結果時附上完整參數、<code>seed</code>、<code>replications</code> 與指令，讓結果可重現。</li></ol>
+<h3 id="doc-125-可貼給-ai-的-prompt-範例">12.5 可貼給 AI 的 prompt 範例</h3>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-18" data-copy-msg="已複製 text 程式碼">複製</button></div><pre><code id="doc-code-18">請使用 Python 套件 cafeteria-sim 回答我的學餐人力問題。
+情境：每小時 120 人到達、3 個點餐窗口、平均點餐 75 秒、
+共用 2 個取餐檯、平均取餐 45 秒，模擬 120 分鐘、暖機 10 分鐘。
+請：
+1. 用 SimulationConfig + run_simulation 算出平均與 P95 總等候時間。
+2. 用 compare_windows 比較 2、3、4 個窗口，replications=3、seed=42。
+3. 用 optimize_staffing 在平均等候 &lt;= 180 秒、P95 &lt;= 450 秒下找最低成本。
+4. 附上完整可執行程式與參數，並說明完成率是否為 100%。</code></pre></div>
+<h3 id="doc-126-ai-回答時應遵守">12.6 AI 回答時應遵守</h3>
+<ul><li>先確認每個參數的單位（到達率是人/小時，服務時間是秒，模擬長度是分鐘）。</li><li>等候指標是 <code>total_wait_*</code>（只含排隊，不含服務時間）；<code>system_time_*</code> 才是從到達至離開的總時間。</li><li>常用指標鍵：<code>arrivals</code>、<code>served</code>、<code>completion_rate</code>、<code>throughput_per_hour</code>、<code>total_wait_mean_s</code>、<code>total_wait_p95_s</code>、<code>*_utilization</code>、<code>avg_*_queue</code>、<code>max_*_queue</code>。</li><li>若 <code>completion_rate &lt; 1</code>，要說明是 balk（<code>balked</code>、<code>balked_pickup</code>）還是 renege（<code>reneged_order</code>、<code>reneged_pickup</code>）造成。</li><li>不要捏造套件未提供的參數或指標；需要新功能時，明確說「目前不支援」。</li><li>變更窗口數或人力時，提醒使用者使用相同 seed（common random numbers）以降低比較噪聲。</li><li>單次模擬僅供快速檢查；正式結論建議 <code>replications &gt;= 3</code>（或更多）並報告變異。</li></ul>
+<h3 id="doc-127-驗證-ai-產生的程式">12.7 驗證 AI 產生的程式</h3>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-19" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="doc-code-19">python -m unittest discover -s tests -v
+python -m cafeteria_sim run --json --seed 42</code></pre></div>
+<p>AI 產生的程式若無法重現，先檢查 seed、單位與 <code>replications</code>，再用 <code>compare_windows</code> 或 <code>optimize_staffing</code> 交叉驗證。</p>
+        </article>
+        <aside class="toc" aria-label="文件目錄">
+          <p class="toc-title">文件目錄</p>
+          <ul><li class="toc-top"><a href="#doc-1-主題與動機">1. 主題與動機</a></li><li class="toc-top"><a href="#doc-2-安裝">2. 安裝</a></li><li class="toc-top"><a href="#doc-3-快速驗證">3. 快速驗證</a></li><li class="toc-top"><a href="#doc-4-命令列用法">4. 命令列用法</a></li><li class="toc-sub"><a href="#doc-41-單一情境">4.1 單一情境</a></li><li class="toc-sub"><a href="#doc-42-比較加開窗口">4.2 比較加開窗口</a></li><li class="toc-sub"><a href="#doc-43-最低成本人力配置">4.3 最低成本人力配置</a></li><li class="toc-top"><a href="#doc-5-python-api">5. Python API</a></li><li class="toc-top"><a href="#doc-6-模型與指標">6. 模型與指標</a></li><li class="toc-sub"><a href="#doc-61-模型假設">6.1 模型假設</a></li><li class="toc-sub"><a href="#doc-62-指標定義">6.2 指標定義</a></li><li class="toc-top"><a href="#doc-7-為什麼用模擬式最佳化而不是直接丟給-pulp">7. 為什麼用模擬式最佳化，而不是直接丟給 PuLP？</a></li><li class="toc-top"><a href="#doc-8-驗證與打包">8. 驗證與打包</a></li><li class="toc-top"><a href="#doc-9-發布到公開套件庫">9. 發布到公開套件庫</a></li><li class="toc-top"><a href="#doc-10-專案結構">10. 專案結構</a></li><li class="toc-top"><a href="#doc-11-限制">11. 限制</a></li><li class="toc-top"><a href="#doc-12-ai-使用說明給-ai-助手與-llm">12. AI 使用說明（給 AI 助手與 LLM）</a></li><li class="toc-sub"><a href="#doc-121-套件定位">12.1 套件定位</a></li><li class="toc-sub"><a href="#doc-122-安裝與匯入">12.2 安裝與匯入</a></li><li class="toc-sub"><a href="#doc-123-常用參數與單位">12.3 常用參數與單位</a></li><li class="toc-sub"><a href="#doc-124-建議的-ai-工作流程">12.4 建議的 AI 工作流程</a></li><li class="toc-sub"><a href="#doc-125-可貼給-ai-的-prompt-範例">12.5 可貼給 AI 的 prompt 範例</a></li><li class="toc-sub"><a href="#doc-126-ai-回答時應遵守">12.6 AI 回答時應遵守</a></li><li class="toc-sub"><a href="#doc-127-驗證-ai-產生的程式">12.7 驗證 AI 產生的程式</a></li></ul>
+          <div class="toc-links"><a href="../works/hw10.html">回 HW10 互動展示 →</a><a href="../source/HW10/">原始碼資料夾 →</a><a href="homework.html">作業索引文件 →</a><a href="../index.html#catalog">回作品目錄 →</a></div>
+        </aside>
+      </div>
+    </section>
+
+    <div class="container">
+      <nav class="prev-next" aria-label="前後週導覽"><a class="" href="hw09.html"><span class="pn-label">← 上一週 · HW9</span><span class="pn-title">DINO RUN on Cloudflare + D1</span></a><a class="is-next" href="hw11.html"><span class="pn-label">下一週 → · HW11</span><span class="pn-title">作業總覽、PyPI 發佈與 AI 使用說明</span></a></nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© <span data-year>2026</span> 現代軟體工程作業總覽 · HW11 · 所有資料取自 repo 內的原始 README 與程式。</p>
+      <div class="footer-links">
+        <a href="../index.html#catalog">作品目錄</a>
+        <a href="../docs/hw11.html">HW11 原始文件</a>
+        <a href="../index.html#run">本機啟動</a>
+        <a href="https://pypi.org/project/cafeteria-sim/" target="_blank" rel="noopener">PyPI cafeteria-sim ↗</a>
+      </div>
+    </div>
+  </footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

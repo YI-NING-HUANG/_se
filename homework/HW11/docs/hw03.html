@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HW3 原始 README · ForumKeep · 現代軟體工程作品總覽</title>
+  <meta name="description" content="homework/HW03/README.md 的完整內容（由 HW11 展示站自動渲染）。">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <script>(function(){var t='light';try{var s=localStorage.getItem('hw11-theme');if(s==='dark'||s==='light'){t=s;}else if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}}catch(e){}document.documentElement.setAttribute('data-theme',t);document.documentElement.classList.add('js');})();</script>
+  <link rel="stylesheet" href="../assets/base.css">
+  <link rel="stylesheet" href="../assets/labs.css">
+  <style>:root { --accent: #6d28d9; }</style>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳至主要內容</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
+        <span class="brand-text">
+          <strong>現代軟體工程 · 作品總覽</strong>
+          <small>HW1–HW11 · 互動展示</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="主要導覽">
+        <a href="../index.html#catalog">作品目錄</a>
+        <a class="nav-secondary" href="../index.html#run">本機啟動</a>
+        <a class="nav-secondary" href="../index.html#stack">技術棧</a>
+        <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="切換深色／淺色主題" title="切換主題">
+          <span class="sun" aria-hidden="true">☀</span>
+          <span class="moon" aria-hidden="true">☾</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+  <div class="offline-banner" role="note">目前以 <code>file://</code> 直接開啟檔案：頁面與文件可以閱讀，但互動實驗、iframe 展示與 API 需要本機伺服器。請在 <code>homework/HW11</code> 執行 <code>python server.py</code>，再開 <code>http://127.0.0.1:8011/</code>。</div>
+  <main id="main">
+    <section class="work-hero">
+      <div class="container">
+        <nav class="crumbs" aria-label="麵包屑"><a href="../index.html">首頁</a><span aria-hidden="true">/</span><a href="../index.html#catalog">作品目錄</a><span aria-hidden="true">/</span><a href="../works/hw03.html">HW3 展示</a><span aria-hidden="true">/</span><span>原始 README</span></nav>
+        <div class="work-kicker"><span class="week-badge">HW03 · HW03</span><span class="pill">原始 README</span></div>
+        <h1>ForumKeep</h1>
+        <p class="lede">這是 <code>homework/HW03/README.md</code> 的完整原始內容，連結與路徑已自動改寫成本站可開啟的位置；原始碼檔案由伺服器的 <code>/source/</code> 路由提供。</p>
+        <div class="work-actions"><a class="btn btn-primary" href="../works/hw03.html">← 回 HW3 互動展示</a><a class="btn btn-ghost" href="../source/HW03/">看原始碼資料夾 ↗</a><a class="btn btn-ghost" href="homework.html">作業索引文件</a></div>
+      </div>
+    </section>
+
+    <section class="work-body">
+      <div class="container">
+        <article class="prose doc-body" aria-label="原始文件內容">
+          <p>ForumKeep 是一套用 Python 標準庫寫成的<strong>公開、唯讀論壇離線保存工具</strong>。它會沿著站內連結抓取公開頁面，收集文章中的圖片、附件、CSS、字型等素材，最後產生一個可直接用瀏覽器打開的靜態離線網站，並保留原始 HTML 與素材雜湊。</p>
+<blockquote><p>只適用於公開內容。使用前請確認站方規範、robots.txt 與著作權要求。<br>本工具不登入、不發文、不繞過權限，預設也不會下載會員私訊或需要登入的頁面。</p></blockquote>
+<h2 id="doc-1-動機為什麼要做-forumkeep">1. 動機：為什麼要做 ForumKeep？</h2>
+<p>我長期關注的一些舊論壇，因為主機老化、維護成本、站方生涯規劃等原因陸續決議關站。這些論壇裡不只有討論，還有大量遊戲製作素材、插件、工具、教學與附件；一旦關站，這些東西往往來不及備份，就會從網路上消失。</p>
+<p>因此我開始思考：有沒有一個工具，可以在不造成站方負擔、不繞過權限的前提下，把公開的頁面與素材完整保留下來，而且中斷後還能續傳？最初的構想是做成 VS Code 插件，讓使用者在編輯器裡指定論壇、預覽抓取結果與管理封存。實際往下做之後，發現核心問題是可續傳的爬取、素材下載與離線建站，所以目前先把核心做成不依賴編輯器的 Python CLI；VS Code 仍是開發、檢視 HTML/CSS與測試的主要工具。未來若要做插件，可以直接呼叫這個 CLI 或重用 <code>forumkeep</code> 套件。</p>
+<h3 id="doc-使用價值">使用價值</h3>
+<ul><li>對自己：把關注的遊戲素材、插件與教學從即將關閉的論壇搬到可長期保存的離線封存。</li><li>對社群：讓版主、研究者、創作者在關站前用低成本方式保留公開資產。</li><li>對作品集：展示網路爬蟲、資料庫、檔案系統、靜態網站與測試的整合能力。</li></ul>
+<h3 id="doc-商業價值">商業價值</h3>
+<ul><li>老論壇／遊戲工作室的素材盤點、遷移與離線備份案。</li><li>社群網站關站前的「公開內容保存」顧問與客製化工具。</li><li>目前先以開源工具與作品集驗證需求，尚未商業化；若需求成立，可延伸成付費的託管、驗證與長期保存服務。</li></ul>
+<h2 id="doc-2-目前進度與技術">2. 目前進度與技術</h2>
+<h3 id="doc-目前進度">目前進度</h3>
+<p>目前已完成可運作的核心 MVP：</p>
+<ul><li>可從一個公開論壇首頁開始，沿站內連結抓取頁面。</li><li>可下載文章中的圖片、附件、CSS、字型等素材，並探索 CSS 依賴。</li><li>可中斷後續傳，最後產生可離線瀏覽的靜態網站。</li><li>有 <code>status</code>、<code>verify</code>、<code>export</code> 等維運指令。</li><li>36 個 unittest 全數通過；<code>test.sh</code> 的端到端檢查 <code>PASS=10 FAIL=0</code>。</li><li>附本機範例論壇與展示封存：<code>tast.sh/artifacts/demo/site/index.html</code>。</li></ul>
+<p>尚未完成或暫不在範圍內：</p>
+<ul><li>VS Code 插件的圖形介面（目前是 Python CLI 核心）。</li><li>登入、會員、私訊、發文等需要權限的互動功能。</li><li>純 JavaScript 動態載入的內容。</li><li>WARC 格式輸出與超大規模網站的效能調校。</li></ul>
+<h3 id="doc-已實作功能">已實作功能</h3>
+<ul><li><strong>禮貌爬取</strong>：預設遵守 <code>robots.txt</code>、同一主機限速、可設定重試與逾時。</li><li><strong>可續傳</strong>：所有佇列、頁面、素材與錯誤都存在 SQLite；中斷後重跑會接續。</li><li><strong>只讀保存</strong>：不帶登入 cookie，不送出表單，不執行 JavaScript。</li><li><strong>完整素材</strong>：HTML 頁面、圖片、附件、壓縮檔、文件、CSS、字型、影音。</li><li><strong>CSS 依賴探索</strong>：下載 CSS 後會繼續找 <code>url(...)</code> 與 <code>@import</code> 的圖片/字型。</li><li><strong>SHA-256 命名</strong>：素材以內容雜湊命名，可辨識重複內容；資料庫記錄每個素材的雜湊。</li><li><strong>離線網站</strong>：重寫站內連結與素材路徑，產生首頁、頁面列表、版面列表、討論串列表、素材庫、全文搜尋與 manifest。</li><li><strong>保留原始資料</strong>：原始 HTML 存在 <code>raw/pages/</code>，素材 blob 存在 <code>blobs/</code>。</li><li><strong>驗證與修復</strong>：<code>verify</code> 檢查雜湊與檔案；<code>verify --fix</code> 把損壞項目重新排隊。</li><li><strong>匯出</strong>：可把 pages / assets / links 匯出成 JSONL 或 CSV。</li><li><strong>零第三方依賴</strong>：只需要 Python 3.11+。</li></ul>
+<h3 id="doc-使用語言工具與軟體">使用語言、工具與軟體</h3>
+<ul><li>程式語言：Python 3.11+（以 3.12.10 測試），只使用標準庫，沒有第三方套件。</li><li>測試與自動化：Bash（Git Bash）撰寫 <code>test.sh</code>；沒有使用 PowerShell 實作核心。</li><li>輸出網站：HTML、CSS、JavaScript（離線搜尋索引）。</li><li>資料庫：SQLite（Python 內建 <code>sqlite3</code>），查詢使用 SQL。</li><li>開發工具：VS Code（編輯、檢視 HTML/CSS、除錯）、Git（版本控制）、瀏覽器（檢查離線網站）。</li><li>主要標準庫：<code>urllib.request</code>、<code>html.parser</code>、<code>sqlite3</code>、<code>hashlib</code>、<code>re</code>、<code>json</code>、<code>argparse</code>、<code>pathlib</code>、<code>unittest</code>、<code>http.server</code>。</li></ul>
+<h3 id="doc-使用的資工相關技術">使用的資工相關技術</h3>
+<ul><li>廣度優先搜尋（BFS）與佇列式網路爬蟲。</li><li>URL 正規化、同站範圍判斷、<code>robots.txt</code> 解析與禮貌限速。</li><li>HTTP client：重新導向、gzip、重試、逾時、串流下載。</li><li>HTML 解析、<code>srcset</code> 處理、CSS <code>url()</code> 與 <code>@import</code> 重寫。</li><li>內容定址儲存（content-addressable storage）與 SHA-256 雜湊驗證。</li><li>SQLite 佇列、交易、斷點續傳與錯誤狀態管理。</li><li>靜態網站生成、離線連結重寫、搜尋索引與 manifest。</li><li>單元測試、mock HTTP server、fixture 與端到端整合測試。</li><li>安全與倫理：不登入、不繞過權限、預設遵守 robots.txt，離線頁面移除原始 script 與事件屬性。</li></ul>
+<h2 id="doc-需求">需求</h2>
+<ul><li>Python 3.11 以上（本專案以 Python 3.12.10 測試）</li><li>不需要資料庫伺服器、瀏覽器自動化或任何 pip 套件</li></ul>
+<h2 id="doc-快速開始">快速開始</h2>
+<h3 id="doc-安裝可選">安裝（可選）</h3>
+<p>直接從專案根目錄執行也可以；若想使用 <code>forumkeep</code> 指令，再安裝：</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-1" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="doc-code-1">python -m pip install -e .
+forumkeep --version</code></pre></div>
+<p>不安裝時，所有指令都可用 <code>python -m forumkeep</code>：</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-2" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="doc-code-2">python -m forumkeep --version
+python -m forumkeep --help</code></pre></div>
+<h3 id="doc-保存一個公開論壇">保存一個公開論壇</h3>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-3" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="doc-code-3"># 1. 建立封存並記錄起始網址
+python -m forumkeep init --url https://example.com/forum/ --out archive
+
+# 2. 抓頁面（第一次可先用 --max-pages 50 試跑）
+python -m forumkeep crawl --out archive --delay 1.5 --max-pages 500
+
+# 3. 下載素材
+python -m forumkeep download --out archive
+
+# 4. 產生離線網站
+python -m forumkeep build --out archive
+
+# 5. 驗證
+python -m forumkeep verify --out archive
+
+# 6. 打開
+# archive/site/index.html</code></pre></div>
+<p>也可以一次跑完：</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-4" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="doc-code-4">python -m forumkeep run \
+  --url https://example.com/forum/ \
+  --out archive \
+  --delay 1.5 \
+  --max-pages 500</code></pre></div>
+<h3 id="doc-常用選項">常用選項</h3>
+<div class="table-wrap"><table><thead><tr><th>選項</th><th>說明</th></tr></thead><tbody><tr><td><code>--out DIR</code></td><td>封存資料夾，預設 <code>forum-archive</code></td></tr><tr><td><code>--delay SEC</code></td><td>同一主機請求間隔，預設 <code>1.0</code> 秒</td></tr><tr><td><code>--retries N</code></td><td>失敗重試次數，預設 <code>2</code></td></tr><tr><td><code>--timeout SEC</code></td><td>單一請求逾時，預設 <code>30</code> 秒</td></tr><tr><td>`--robots respect\</td><td>warn\</td></tr><tr><td><code>--url URL</code></td><td>起始網址，可重複</td></tr><tr><td><code>--allow-host HOST</code></td><td>額外允許的網域，可用 <code>*.example.com</code></td></tr><tr><td><code>--path-prefix PATH</code></td><td>只爬取指定路徑前綴，可重複</td></tr><tr><td><code>--include GLOB</code> / <code>--exclude GLOB</code></td><td>自訂納入/排除規則</td></tr><tr><td><code>--no-default-excludes</code></td><td>停用登入、搜尋、管理、回覆等預設排除</td></tr><tr><td>`--external-assets none\</td><td>same-host\</td></tr><tr><td><code>--max-pages N</code></td><td>本次最多抓幾頁</td></tr><tr><td><code>--max-depth N</code></td><td>最大連結深度</td></tr><tr><td><code>--page-mb MB</code> / <code>--asset-mb MB</code></td><td>單頁 / 單素材大小上限</td></tr><tr><td><code>--retry-errors</code></td><td>重試先前失敗或 blocked 的項目</td></tr><tr><td><code>--force</code></td><td>重新抓取已完成頁面</td></tr><tr><td><code>--kind LIST</code></td><td>只下載指定素材類型，例如 <code>image,attachment</code></td></tr><tr><td><code>--host HOST</code></td><td>只下載指定主機的素材</td></tr><tr><td><code>--limit N</code></td><td>本次最多處理幾個素材</td></tr><tr><td><code>--no-css-deps</code></td><td>不從 CSS 探索字型與圖片</td></tr><tr><td><code>--keep-scripts</code></td><td>保留原始 JavaScript（預設移除，不建議）</td></tr><tr><td><code>--no-banner</code></td><td>不插入 ForumKeep 離線橫幅</td></tr><tr><td><code>-v</code> / <code>-q</code></td><td>詳細進度 / 只顯示錯誤</td></tr></tbody></table></div>
+<p><code>status</code>、<code>verify</code> 支援 <code>--json</code>；<code>verify</code> 支援 <code>--fix</code>；<code>export</code> 支援 <code>--format jsonl|csv</code> 與 <code>--what all|pages|assets|links</code>。</p>
+<h2 id="doc-本機範例">本機範例</h2>
+<p>專案附一個可重現的小型論壇：<code>examples/mini_forum/</code>。</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-5" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="doc-code-5"># 另開一個終端機
+python -m http.server 8765 --directory examples/mini_forum
+
+# 回到專案根目錄
+python -m forumkeep run \
+  --url http://127.0.0.1:8765/ \
+  --out demo \
+  --delay 0 \
+  --retries 1</code></pre></div>
+<p>完成後打開 <code>demo/site/index.html</code>。範例的 <code>/private/secret.html</code> 被 <code>robots.txt</code> 阻擋，會保留為原始絕對連結，不會被封存；這可用來確認 robots 與離線重寫行為。</p>
+<p>執行測試也會自動產生一份展示封存：</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-6" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="doc-code-6">bash test.sh
+# 展示：tast.sh/artifacts/demo/site/index.html</code></pre></div>
+<h2 id="doc-輸出結構">輸出結構</h2>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-7" data-copy-msg="已複製 text 程式碼">複製</button></div><pre><code id="doc-code-7">archive/
+├── forumkeep.sqlite3          # 佇列、頁面、素材、連結、錯誤、設定
+├── README.txt                 # 封存說明
+├── raw/
+│   └── pages/                 # 原始 HTML
+├── blobs/
+│   └── ab/                    # SHA-256 命名的素材 blob
+├── site/
+│   ├── index.html             # 離線首頁
+│   ├── pages.html             # 所有頁面
+│   ├── forums.html            # 版面
+│   ├── threads.html           # 討論串
+│   ├── assets.html            # 素材庫
+│   ├── search.html            # 全文搜尋
+│   ├── search-index.js
+│   ├── style.css
+│   ├── manifest.json
+│   ├── pages/&lt;host&gt;/          # 離線頁面
+│   └── assets/&lt;sha-prefix&gt;/   # 離線素材
+└── exports/                   # export 指令的輸出（若有執行）</code></pre></div>
+<h2 id="doc-測試">測試</h2>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-8" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="doc-code-8">bash test.sh</code></pre></div>
+<p>測試腳本會：</p>
+<ol><li><code>compileall</code> 檢查 <code>forumkeep/</code> 與 <code>tests/</code>。</li><li>執行 36 個 unittest（HTML、robots、policy、store、下載、爬取、建站）。</li><li>檢查 CLI <code>--version</code> / <code>--help</code>。</li><li>啟動本機 <code>127.0.0.1</code> 的 <code>examples/mini_forum</code>，實際跑<code>run</code> → <code>status</code> → <code>verify</code>，並檢查頁面/素材數量、robots 阻擋、離線首頁、搜尋頁、素材庫、manifest、未封存連結與 blob 完整性。</li></ol>
+<p>目前結果：</p>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-9" data-copy-msg="已複製 text 程式碼">複製</button></div><pre><code id="doc-code-9">Ran 36 tests ... OK
+結果: PASS=10 FAIL=0
+ALL CHECKS PASSED</code></pre></div>
+<ul><li>測試報告：<code>tast.sh/test-report.txt</code></li><li>測試資料夾說明：<code>tast.sh/README.md</code></li><li>端到端展示：<code>tast.sh/artifacts/demo/site/index.html</code></li></ul>
+<p>測試只連線到本機隨機 port，不需要外部網路。</p>
+<h2 id="doc-設計重點">設計重點</h2>
+<h3 id="doc-1-政策與範圍">1. 政策與範圍</h3>
+<p><code>CrawlPolicy</code> 決定哪些 URL 可以抓：</p>
+<ul><li>只允許種子主機與 <code>--allow-host</code> 指定的主機。</li><li>可用 <code>--path-prefix</code> 限定路徑。</li><li>預設排除登入、註冊、搜尋、管理、回覆、編輯、刪除等動作。</li><li>頁面與素材分開判斷，避免把下載連結當成頁面。</li><li>外部素材預設只允許與種子同主機；要抓 CDN 圖片需 <code>--external-assets all</code>。</li></ul>
+<h3 id="doc-2-爬取與續傳">2. 爬取與續傳</h3>
+<p><code>crawl</code> 使用 SQLite 佇列做廣度優先搜尋：</p>
+<ul><li><code>queue</code> 記錄頁面待抓、完成、錯誤、blocked、skipped。</li><li><code>pages</code> 記錄原始 HTML 路徑、內容類型、編碼、雜湊、標題。</li><li><code>links</code> 記錄來源、目標、錨文字與是否站內。</li><li><code>aliases</code> 記錄重新導向後的最終網址。</li><li>每次啟動會把上次中斷的 <code>working</code> 佇列改回 <code>pending</code>。</li><li><code>--retry-errors</code> 可重試錯誤與 robots blocked 的項目。</li></ul>
+<h3 id="doc-3-素材下載">3. 素材下載</h3>
+<p><code>download</code> 只處理 <code>assets</code> 表中 <code>pending</code> 的項目：</p>
+<ul><li>串流寫入暫存檔，邊下載邊計算 SHA-256 與大小。</li><li>完成後以雜湊命名存入 <code>blobs/</code>；相同內容且相同副檔名會共用 blob。</li><li>支援 <code>Content-Disposition</code> 檔名、重新導向、gzip。</li><li>CSS 下載後會探索 <code>url(...)</code> 與 <code>@import</code>，把依賴排入佇列。</li><li>單一素材有大小上限，預設 200 MB。</li><li>失敗會記錄錯誤與 HTTP 狀態，可用 <code>--retry-errors</code> 重試。</li></ul>
+<h3 id="doc-4-離線建站">4. 離線建站</h3>
+<p><code>build</code> 會：</p>
+<ul><li>把每個已抓取頁面重寫成 <code>site/pages/&lt;host&gt;/&lt;hash&gt;.html</code>。</li><li>把站內連結改成本地相對路徑；未封存的連結保留原始絕對 URL。</li><li>把已下載素材改成本地 <code>site/assets/...</code> 路徑。</li><li>改寫 CSS 內的 <code>url(...)</code> 與 <code>@import</code>。</li><li>移除原始頁面的 <code>&lt;script&gt;</code>（可用 <code>--keep-scripts</code> 保留）與 CSP/integrity 屬性。</li><li>插入離線橫幅與搜尋連結（可用 <code>--no-banner</code> 停用）。</li><li>產生首頁、頁面/版面/討論串列表、素材庫、搜尋索引與 manifest。</li></ul>
+<h3 id="doc-5-驗證">5. 驗證</h3>
+<p><code>verify</code> 會重新計算：</p>
+<ul><li>每個頁面原始 HTML 的 SHA-256。</li><li>每個已完成素材 blob 的 SHA-256 與大小。</li><li>缺少的檔案與資料庫紀錄不一致。</li></ul>
+<p><code>verify --fix</code> 會把損壞頁面/素材重新排入佇列；再跑 <code>crawl</code>/<code>download</code>即可修復。素材修復後會覆蓋損壞 blob，不會誤用舊檔。</p>
+<h2 id="doc-限制">限制</h2>
+<ul><li>不執行 JavaScript，因此純前端動態載入的內容不會被發現。</li><li>不處理登入、會員、私訊、投票、發文等互動功能。</li><li>不繞過付費牆、權限控制或 robots.txt；<code>--robots ignore</code> 僅供你確認自己有權存取的站台，不建議使用。</li><li>CSS 解析是輕量實作，不保證涵蓋所有 CSS 語法。</li><li>預設只抓與種子同主機的素材；跨網域 CDN 需明確設定。</li><li>不是 WARC 工具；原始 HTML 與素材分開保存，離線網站是另外產生的。</li><li>檔名會做 Windows 安全字元處理，極少數原始檔名可能被調整。</li></ul>
+<h2 id="doc-專案結構">專案結構</h2>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-10" data-copy-msg="已複製 text 程式碼">複製</button></div><pre><code id="doc-code-10">HW03/
+├── forumkeep/
+│   ├── __init__.py
+│   ├── __main__.py
+│   ├── build.py          # 離線網站、HTML/CSS 重寫、搜尋、manifest
+│   ├── cli.py            # 命令列入口與 pipeline
+│   ├── crawl.py          # BFS 爬取、頁面解析、素材探索
+│   ├── download.py       # 串流下載、CSS 依賴、blob 命名
+│   ├── htmlx.py          # HTML parser、srcset、CSS url 解析
+│   ├── net.py            # HTTP client、robots、限速、重試、gzip
+│   ├── policy.py         # 網域/路徑/排除/素材政策
+│   ├── store.py          # SQLite schema 與查詢
+│   ├── util.py           # URL、檔名、編碼、雜湊、大小工具
+│   └── verify.py         # 雜湊與檔案驗證
+├── tests/                # 36 個 unittest + mock forum/server
+├── examples/mini_forum/  # 可重現的本機範例論壇
+├── tast.sh/              # 測試入口、報告、端到端展示產物
+├── test.sh               # 根目錄一鍵入口（轉呼叫 tast.sh/test.sh）
+├── pyproject.toml
+├── README.md
+└── LICENSE</code></pre></div>
+<h2 id="doc-授權">授權</h2>
+<p>MIT，詳見 <code>LICENSE</code>。</p>
+<h2 id="doc-附錄實際場域測試rpg-maker-web-論壇">附錄：實際場域測試（RPG Maker Web 論壇）</h2>
+<blockquote><p>測試對象是一個<strong>準備關站、已進入唯讀的公開論壇</strong>，不是本專案的本機範例站。<br>本次只做低量、公開頁面的觀測，沒有登入、沒有繞過 <code>robots.txt</code>、沒有大量下載。</p></blockquote>
+<h3 id="doc-測試對象與背景">測試對象與背景</h3>
+<ul><li>網站：RPG Maker Web Forums</li><li>起始頁面：<code>https://forums.rpgmakerweb.com/threads/welcome-to-rpg-maker-guild.183984/</code></li><li>測試日期：2026-11-06</li><li>性質：公開唯讀的 XenForo 論壇，頁面顯示 <code>data-logged-in=&quot;false&quot;</code>。</li><li>站方公告：2026-06-18 起唯讀，2026-12-11 永久關閉；官方 FAQ 明確表示不提供公開封存或備份，帳號、文章、附件、圖片與私訊都不會轉移，關站後刪除。</li><li>站方規模（公告頁當下）：155,437 個主題、1,417,692 則訊息、211,478 位會員。</li><li>官方 FAQ：<code>https://forums.rpgmakerweb.com/threads/rpg-maker-web-forum-closure-faq.183960/</code></li></ul>
+<h3 id="doc-測試方法">測試方法</h3>
+<ol><li>先讀取 <code>https://forums.rpgmakerweb.com/robots.txt</code>。</li><li>用 ForumKeep 預設的 <code>--robots respect</code> 建立封存，只嘗試 1 頁，並把請求間隔設為 10 秒。</li><li>以 HEAD 請求抽查頁面中的內嵌圖片與附件連結，確認是否需要登入或額外權限。</li><li>對照站方關站 FAQ，確認站方是否提供官方備份。</li></ol>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-11" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="doc-code-11">python -m forumkeep init \
+  --out rmw-check \
+  --url https://forums.rpgmakerweb.com/threads/welcome-to-rpg-maker-guild.183984/ \
+  --delay 10 \
+  --robots respect
+
+python -m forumkeep crawl \
+  --out rmw-check \
+  --max-pages 1 \
+  --delay 10 \
+  --robots respect -v</code></pre></div>
+<h3 id="doc-測試結果">測試結果</h3>
+<p><code>robots.txt</code> 的主要內容：</p>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-12" data-copy-msg="已複製 text 程式碼">複製</button></div><pre><code id="doc-code-12">User-agent: *
+Disallow: /
+Crawl-delay: 10</code></pre></div>
+<p>ForumKeep 的實際輸出：</p>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-13" data-copy-msg="已複製 text 程式碼">複製</button></div><pre><code id="doc-code-13">blocked by robots: https://forums.rpgmakerweb.com/threads/welcome-to-rpg-maker-guild.183984/
+crawl 完成：0 頁、0 個新頁面、0 個錯誤、1 個被 robots 阻擋</code></pre></div>
+<p>附件抽查：</p>
+<div class="table-wrap"><table><thead><tr><th>URL</th><th>結果</th></tr></thead><tbody><tr><td><code>/data/attachments/347/347278-...jpg</code>（文章內嵌圖）</td><td><code>200 image/jpeg</code></td></tr><tr><td><code>/attachments/orionbymah1ro-png.368198/</code></td><td><code>403</code></td></tr><tr><td><code>/attachments/sad-png.367901/</code></td><td><code>200 image/png</code></td></tr></tbody></table></div>
+<h3 id="doc-結果解讀">結果解讀</h3>
+<ul><li><strong>合規模式下無法全站備份</strong>：<code>robots.txt</code> 對 <code>User-agent: *</code> 全面 <code>Disallow: /</code>，ForumKeep 預設會把起始頁標記為 blocked，不會抓取。這是工具預期的正確行為，不是程式錯誤。</li><li><strong>頁面公開，但下載不保證完整</strong>：文章頁可讀，抽查的內嵌圖片可直接取得；但附件頁可能回 <code>403</code>，代表部分附件需要登入、權限或站方限制。因此不能宣稱「所有資源與下載都能備份」。</li><li><strong>全站規模很大</strong>：15 萬主題、141 萬訊息，即使 robots 允許，也需要大量時間、頻寬與儲存空間；還可能包含第三方有著作權的素材，不能任意再散布。</li><li><strong>站方不提供官方備份</strong>：FAQ 明確要求使用者自行保存想留下的內容；社群則有 RPG Refuge、RPG Maker Guild 等替代管道。</li></ul>
+<h3 id="doc-這次運用得到的結論">這次運用得到的結論</h3>
+<p>ForumKeep 適合「站方允許爬取、內容公開、需要離線保存」的論壇；這次對象剛好相反：<strong>它是一個準備關站、已進入唯讀的論壇，且 <code>robots.txt</code> 全面禁止一般爬蟲</strong>。因此本次沒有進行全站備份，也沒有使用 <code>--robots ignore</code> 強行繞過。</p>
+<p>若要在類似情境合規保存，建議：</p>
+<ol><li>先備份自己在登入狀態下可存取的個人文章與附件。</li><li>向站方（<code>support@rpgmakerweb.com</code>）詢問是否允許限速備份或提供資料匯出。</li><li>取得明確許可後，才由站方指定範圍與速率；仍應保留 <code>--delay 10</code> 之類的限速，不應繞過權限。</li><li>若只是要保存社群知識，優先使用官方公告的替代論壇與社群發起的保存計畫。</li></ol>
+        </article>
+        <aside class="toc" aria-label="文件目錄">
+          <p class="toc-title">文件目錄</p>
+          <ul><li class="toc-top"><a href="#doc-1-動機為什麼要做-forumkeep">1. 動機：為什麼要做 ForumKeep？</a></li><li class="toc-sub"><a href="#doc-使用價值">使用價值</a></li><li class="toc-sub"><a href="#doc-商業價值">商業價值</a></li><li class="toc-top"><a href="#doc-2-目前進度與技術">2. 目前進度與技術</a></li><li class="toc-sub"><a href="#doc-目前進度">目前進度</a></li><li class="toc-sub"><a href="#doc-已實作功能">已實作功能</a></li><li class="toc-sub"><a href="#doc-使用語言工具與軟體">使用語言、工具與軟體</a></li><li class="toc-sub"><a href="#doc-使用的資工相關技術">使用的資工相關技術</a></li><li class="toc-top"><a href="#doc-需求">需求</a></li><li class="toc-top"><a href="#doc-快速開始">快速開始</a></li><li class="toc-sub"><a href="#doc-安裝可選">安裝（可選）</a></li><li class="toc-sub"><a href="#doc-保存一個公開論壇">保存一個公開論壇</a></li><li class="toc-sub"><a href="#doc-常用選項">常用選項</a></li><li class="toc-top"><a href="#doc-本機範例">本機範例</a></li><li class="toc-top"><a href="#doc-輸出結構">輸出結構</a></li><li class="toc-top"><a href="#doc-測試">測試</a></li><li class="toc-top"><a href="#doc-設計重點">設計重點</a></li><li class="toc-sub"><a href="#doc-1-政策與範圍">1. 政策與範圍</a></li><li class="toc-sub"><a href="#doc-2-爬取與續傳">2. 爬取與續傳</a></li><li class="toc-sub"><a href="#doc-3-素材下載">3. 素材下載</a></li><li class="toc-sub"><a href="#doc-4-離線建站">4. 離線建站</a></li><li class="toc-sub"><a href="#doc-5-驗證">5. 驗證</a></li><li class="toc-top"><a href="#doc-限制">限制</a></li><li class="toc-top"><a href="#doc-專案結構">專案結構</a></li><li class="toc-top"><a href="#doc-授權">授權</a></li><li class="toc-top"><a href="#doc-附錄實際場域測試rpg-maker-web-論壇">附錄：實際場域測試（RPG Maker Web 論壇）</a></li><li class="toc-sub"><a href="#doc-測試對象與背景">測試對象與背景</a></li><li class="toc-sub"><a href="#doc-測試方法">測試方法</a></li><li class="toc-sub"><a href="#doc-測試結果">測試結果</a></li><li class="toc-sub"><a href="#doc-結果解讀">結果解讀</a></li><li class="toc-sub"><a href="#doc-這次運用得到的結論">這次運用得到的結論</a></li></ul>
+          <div class="toc-links"><a href="../works/hw03.html">回 HW3 互動展示 →</a><a href="../source/HW03/">原始碼資料夾 →</a><a href="homework.html">作業索引文件 →</a><a href="../index.html#catalog">回作品目錄 →</a></div>
+        </aside>
+      </div>
+    </section>
+
+    <div class="container">
+      <nav class="prev-next" aria-label="前後週導覽"><a class="" href="hw02.html"><span class="pn-label">← 上一週 · HW2</span><span class="pn-title">校務系統 Web 應用（三個版本）</span></a><a class="is-next" href="hw04.html"><span class="pn-label">下一週 → · HW4</span><span class="pn-title">Git flow / GitHub flow 與 Pull Request</span></a></nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© <span data-year>2026</span> 現代軟體工程作業總覽 · HW11 · 所有資料取自 repo 內的原始 README 與程式。</p>
+      <div class="footer-links">
+        <a href="../index.html#catalog">作品目錄</a>
+        <a href="../docs/hw11.html">HW11 原始文件</a>
+        <a href="../index.html#run">本機啟動</a>
+        <a href="https://pypi.org/project/cafeteria-sim/" target="_blank" rel="noopener">PyPI cafeteria-sim ↗</a>
+      </div>
+    </div>
+  </footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

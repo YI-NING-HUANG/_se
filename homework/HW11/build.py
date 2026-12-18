@@ -1,0 +1,2211 @@
+#!/usr/bin/env python3
+"""Build the HW11 portfolio site from homework/HW11/README.md and the weekly READMEs.
+
+Run from anywhere:
+
+    python build.py
+
+Outputs:
+    index.html          landing page with catalog, run card and stack overview
+    works/hwNN.html     showcase page for each week (interactive lab + README section)
+    docs/hwNN.html      full rendered README for each week
+    docs/homework.html  rendered homework/README.md index
+"""
+from __future__ import annotations
+
+import html
+import os
+import posixpath
+import re
+from pathlib import Path
+from typing import Iterable
+from urllib.parse import urlparse
+
+SITE = Path(__file__).resolve().parent
+HOMEWORK = SITE.parent
+REPO = HOMEWORK.parent
+README = SITE / "README.md"
+
+# ---------------------------------------------------------------------------
+# Site data
+# ---------------------------------------------------------------------------
+
+WEEKS = [
+    {
+        "n": 1,
+        "folder": "HW01",
+        "title": "mycurl — 類 curl 的 CLI",
+        "desc": "用純 Python 標準庫實作 mycurl：GET/POST、自訂標頭、JSON、存檔、重新導向與 --fail 結束碼，附 mycurl2 網頁版。",
+        "status": "PASS=14 FAIL=0",
+        "accent": "#0f766e",
+        "tags": ["python", "interactive"],
+        "keywords": "curl http cli urllib 命令列 python api 請求 echo mycurl argparse ssl",
+        "lab": "hw01",
+    },
+    {
+        "n": 2,
+        "folder": "HW02",
+        "title": "校務系統 Web 應用（三個版本）",
+        "desc": "從 v1.0 到 v1.2 的校務系統：選課、擋修、成績與 GPA、老師登分、管理員開課，三個版本各自有完整測試。",
+        "status": "三版皆 PASS=13",
+        "accent": "#1d4ed8",
+        "tags": ["python", "web", "interactive"],
+        "keywords": "校務系統 選課 加選 退選 擋修 衝堂 成績 gpa 老師 登分 管理員 開課 sqlite flask",
+        "lab": "hw02",
+    },
+    {
+        "n": 3,
+        "folder": "HW03",
+        "title": "ForumKeep 公開論壇離線保存",
+        "desc": "把公開、唯讀的論壇爬成可離線閱讀的靜態網站，含 SQLite 索引、素材下載與站點驗證，另附離線展示站。",
+        "status": "36 tests · PASS=10",
+        "accent": "#6d28d9",
+        "tags": ["python", "web", "interactive"],
+        "keywords": "forumkeep 論壇 離線 封存 爬蟲 bfs sqlite 戰國策 下載 公開內容",
+        "lab": "hw03",
+    },
+    {
+        "n": 4,
+        "folder": "HW04",
+        "title": "Git flow / GitHub flow 與 Pull Request",
+        "desc": "Forking Workflow 實作紀錄：開分支 developGitBranch、commit 004c1a0、merge 回 fork 的 main，最後發出 PR #1。",
+        "status": "PR #1 Open",
+        "accent": "#c2410c",
+        "tags": ["devops", "interactive"],
+        "keywords": "git github fork pull request pr branch merge fast-forward reflog 版本控制",
+        "lab": "hw04",
+    },
+    {
+        "n": 5,
+        "folder": "HW05",
+        "title": "第五週未提供",
+        "desc": "repo 中沒有 HW05 資料夾；目錄保留週次空缺，這一頁用時間軸帶你快速跳到前後其他作品。",
+        "status": "未提供",
+        "accent": "#475569",
+        "tags": [],
+        "keywords": "hw5 未提供 缺漏 時間軸",
+        "lab": "hw05",
+        "muted": True,
+    },
+    {
+        "n": 6,
+        "folder": "HW06",
+        "title": "Docker Compose 微服務系統",
+        "desc": "nginx 逆代理 + Node.js、Flask、Rust Axum 與 PostgreSQL 的 5 服務系統：留言板 CRUD、跨服務健康檢查與運算 API。",
+        "status": "5 服務 · CRUD",
+        "accent": "#0369a1",
+        "tags": ["devops", "web", "interactive"],
+        "keywords": "docker compose 微服務 nginx node express python flask rust axum postgresql postgres 容器 reverse proxy",
+        "lab": "hw06",
+    },
+    {
+        "n": 7,
+        "folder": "HW07",
+        "title": "DINO RUN 離線小恐龍 PWA",
+        "desc": "純原生 Canvas 無限跑酷：跳躍與蹲下、翼龍、日夜變化、Web Audio 音效，加上 SQLite 排行榜與 Service Worker 離線遊玩。",
+        "status": "43 tests",
+        "accent": "#15803d",
+        "tags": ["web", "interactive"],
+        "keywords": "dino run 小恐龍 遊戲 canvas pwa service worker sqlite 排行榜 playwright 離線",
+        "lab": "hw07",
+    },
+    {
+        "n": 8,
+        "folder": "HW08",
+        "title": "xfrescue XenForo 論壇備份",
+        "desc": "XenForo 公開論壇備份工具：BFS 抓取討論串與會員、下載素材、SQLite 索引並產生可離線瀏覽的靜態站，另附 273 篇貼文的展示站。",
+        "status": "27 tests · 273 posts",
+        "accent": "#b45309",
+        "tags": ["python", "web", "interactive"],
+        "keywords": "xfrescue xenforo 論壇 備份 rpg maker 爬蟲 sqlite 離線 靜態網站",
+        "lab": "hw08",
+    },
+    {
+        "n": 9,
+        "folder": "HW09",
+        "title": "DINO RUN on Cloudflare + D1",
+        "desc": "把 HW7 的小恐龍搬到 Cloudflare：Static Assets 前端 + Workers 排行榜 API + D1 資料庫，並提供單檔 HTML 分享版。",
+        "status": "22 tests PASS=22",
+        "accent": "#be123c",
+        "tags": ["web", "devops", "interactive"],
+        "keywords": "dino run 小恐龍 cloudflare workers d1 wrangler 靜態 assets 部署 排行榜 serverless",
+        "lab": "hw09",
+    },
+    {
+        "n": 10,
+        "folder": "HW10",
+        "title": "cafeteria-sim 排隊模擬套件",
+        "desc": "SimPy 離散事件模擬：調整點餐窗口與取餐台、重播顧客動線、比較窗口數、用 optimize_staffing 找最低成本方案，已發佈 PyPI 0.1.1。",
+        "status": "35 tests · PyPI 0.1.1",
+        "accent": "#4338ca",
+        "tags": ["python", "interactive"],
+        "keywords": "cafeteria sim 排隊 模擬 simpy 離散事件 最佳化 optimize pypi pyproject twine 餐廳 學餐",
+        "lab": "hw10",
+    },
+    {
+        "n": 11,
+        "folder": "HW11",
+        "title": "作業總覽、PyPI 發佈與 AI 使用說明",
+        "desc": "這份互動總覽網站、cafeteria-sim 的 PyPI 發佈流程紀錄，以及給 AI 助手使用的提示詞與協作規則。",
+        "status": "總覽 · PyPI · AI",
+        "accent": "#0d9488",
+        "tags": ["devops", "interactive"],
+        "keywords": "總覽 pypi 發佈 twine ai 提示詞 prompt 說明 markdown 首頁",
+        "lab": "hw11",
+    },
+]
+
+WEEK_BY_N = {w["n"]: w for w in WEEKS}
+
+
+def docs_name(n: int) -> str:
+    return f"hw{n:02d}.html"
+
+
+DOCS_EXIST: set[str] = set()
+
+
+# ---------------------------------------------------------------------------
+# Markdown rendering (small, dependency-free, tuned for these READMEs)
+# ---------------------------------------------------------------------------
+
+SEP_RE = re.compile(r"^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?\s*$")
+LIST_RE = re.compile(r"^(\s*)([-*+]|\d+\.)\s+(.*)$")
+CJK_END = re.compile(r"[\u2e80-\u9fff\uff00-\uffef]$")
+CJK_START = re.compile(r"^[\u2e80-\u9fff\uff00-\uffef]")
+
+
+def is_cjk_boundary(left: str, right: str) -> bool:
+    return bool(CJK_END.search(left) or CJK_START.search(right))
+
+
+def smart_join(parts: Iterable[str]) -> str:
+    out = ""
+    for raw in parts:
+        part = raw.strip()
+        if not part:
+            continue
+        if not out:
+            out = part
+        elif is_cjk_boundary(out, part):
+            out += part
+        else:
+            out += " " + part
+    return out
+
+
+def slugify(text: str, used: set[str]) -> str:
+    base = re.sub(r"[`*_\[\]()#<>]", "", text).strip().lower()
+    base = re.sub(r"\s+", "-", base)
+    base = re.sub(r"[^\w-]", "", base)
+    base = re.sub(r"-{2,}", "-", base).strip("-") or "section"
+    slug = base
+    counter = 2
+    while slug in used:
+        slug = f"{base}-{counter}"
+        counter += 1
+    used.add(slug)
+    return slug
+
+
+def resolve_href(href: str, base_dir: Path, from_dir: str) -> str:
+    href = href.strip()
+    if not href or href.startswith("#"):
+        return href
+    if href.startswith(("http://", "https://", "mailto:", "tel:", "data:")):
+        return href
+    parsed = urlparse(href)
+    path_part = parsed.path
+    if not path_part:
+        return href
+    frag = ("#" + parsed.fragment) if parsed.fragment else ""
+    raw_target = os.path.normpath(os.path.join(str(base_dir), path_part))
+    target = Path(raw_target)
+    try:
+        target.relative_to(HOMEWORK)
+    except ValueError:
+        return href
+
+    dir_hint = path_part.endswith("/") or target.is_dir()
+    site_rel: str | None = None
+    if target == HOMEWORK / "README.md" and "docs/homework.html" in DOCS_EXIST:
+        site_rel = "docs/homework.html"
+    elif (
+        target.name == "README.md"
+        and target.parent.parent == HOMEWORK
+        and re.fullmatch(r"HW\d+", target.parent.name)
+        and f"docs/{target.parent.name.lower()}.html" in DOCS_EXIST
+    ):
+        site_rel = f"docs/{target.parent.name.lower()}.html"
+    else:
+        rel = target.relative_to(HOMEWORK).as_posix()
+        site_rel = "source/" + rel
+
+    rel_path = posixpath.relpath(site_rel.rstrip("/"), from_dir or ".")
+    if dir_hint and site_rel != "docs/homework.html" and not site_rel.startswith("docs/"):
+        rel_path += "/"
+    return rel_path + frag
+
+
+def format_bold(text: str) -> str:
+    return re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
+
+
+def render_inline(text: str, base_dir: Path, from_dir: str) -> str:
+    codes: list[str] = []
+
+    def stash(match: re.Match[str]) -> str:
+        codes.append(match.group(1))
+        return f"\x00{len(codes) - 1}\x00"
+
+    s = re.sub(r"`([^`]+)`", stash, text)
+    s = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+    def link_repl(match: re.Match[str]) -> str:
+        label, href = match.group(1), match.group(2)
+        resolved = resolve_href(href, base_dir, from_dir)
+        external = href.startswith(("http://", "https://"))
+        attrs = ' target="_blank" rel="noopener"' if external else ""
+        return f'<a href="{html.escape(resolved, quote=True)}"{attrs}>{format_bold(label)}</a>'
+
+    s = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", link_repl, s)
+    s = format_bold(s)
+    s = re.sub(
+        r"&lt;(https?://[^\s&]+)&gt;",
+        lambda m: f'<a href="{m.group(1)}" target="_blank" rel="noopener">{m.group(1)}</a>',
+        s,
+    )
+
+    def bare_url_repl(match: re.Match[str]) -> str:
+        url = match.group(1)
+        trail = ""
+        while url and url[-1] in ".,;:":
+            trail = url[-1] + trail
+            url = url[:-1]
+        if not url or url in ("http://", "https://"):
+            return match.group(0)
+        return f'<a href="{url}" target="_blank" rel="noopener">{url}</a>{trail}'
+
+    s = re.sub(
+        r"(?<![\"'>])(https?://[A-Za-z0-9\-._~:/?#@!$&*+,;=%]+)",
+        bare_url_repl,
+        s,
+    )
+    for i, code in enumerate(codes):
+        s = s.replace(f"\x00{i}\x00", "<code>" + html.escape(code) + "</code>")
+    return s
+
+
+class MarkdownRenderer:
+    def __init__(
+        self,
+        base_dir: Path,
+        from_dir: str,
+        *,
+        id_prefix: str = "",
+        toc_levels: tuple[int, ...] = (2, 3),
+        keep_h1: bool = False,
+    ) -> None:
+        self.base_dir = base_dir
+        self.from_dir = from_dir
+        self.id_prefix = id_prefix
+        self.toc_levels = toc_levels
+        self.keep_h1 = keep_h1
+        self.used_ids: set[str] = set()
+        self.code_count = 0
+        self.toc: list[tuple[int, str, str]] = []
+
+    def inline(self, text: str) -> str:
+        return render_inline(text, self.base_dir, self.from_dir)
+
+    def code_block(self, lang: str, code: str) -> str:
+        self.code_count += 1
+        cid = f"{self.id_prefix}code-{self.code_count}"
+        label = lang or "text"
+        return (
+            '<div class="code-block"><div class="code-head">'
+            f"<span>{html.escape(label)}</span>"
+            f'<button class="copy-btn" type="button" data-copy="" data-copy-target="#{cid}" '
+            f'data-copy-msg="已複製 {html.escape(label, quote=True)} 程式碼">複製</button>'
+            f"</div><pre><code id=\"{cid}\">{html.escape(code)}</code></pre></div>"
+        )
+
+    def table(self, header: list[str], rows: list[list[str]]) -> str:
+        head_html = "".join(f"<th>{self.inline(cell)}</th>" for cell in header)
+        body_rows = []
+        for row in rows:
+            cells = row + [""] * (len(header) - len(row))
+            body_rows.append(
+                "<tr>" + "".join(f"<td>{self.inline(c)}</td>" for c in cells[: len(header)]) + "</tr>"
+            )
+        return (
+            '<div class="table-wrap"><table><thead><tr>'
+            + head_html
+            + "</tr></thead><tbody>"
+            + "".join(body_rows)
+            + "</tbody></table></div>"
+        )
+
+    def render_item_lines(self, lines: list[str]) -> str:
+        first = lines[0].strip() if lines else ""
+        raw_rest = [ln.replace("	", "    ") for ln in lines[1:]]
+        nonblank = [ln for ln in raw_rest if ln.strip()]
+        min_indent = min((len(ln) - len(ln.lstrip(" ")) for ln in nonblank), default=0)
+        ded = [first] + [
+            (ln[min_indent:] if ln.strip() else "") for ln in raw_rest
+        ]
+
+        blocks: list[tuple[str, str]] = []
+        para: list[str] = []
+
+        def flush_para() -> None:
+            if para:
+                text = smart_join([part.strip() for part in para])
+                blocks.append(("text", self.inline(text)))
+                para.clear()
+
+        i = 0
+        n = len(ded)
+        while i < n:
+            line = ded[i]
+            stripped = line.strip()
+            if not stripped:
+                flush_para()
+                i += 1
+                continue
+            if stripped.startswith("```"):
+                flush_para()
+                lang = stripped[3:].strip() or "text"
+                i += 1
+                code_lines: list[str] = []
+                while i < n and not ded[i].strip().startswith("```"):
+                    code_lines.append(ded[i])
+                    i += 1
+                if i < n:
+                    i += 1
+                blocks.append(("code", self.code_block(lang, "\n".join(code_lines))))
+                continue
+            if LIST_RE.match(line):
+                flush_para()
+                sub: list[str] = []
+                while i < n:
+                    cur = ded[i]
+                    if not cur.strip():
+                        j = i + 1
+                        while j < n and not ded[j].strip():
+                            j += 1
+                        if j < n and (ded[j].startswith("  ") or LIST_RE.match(ded[j])):
+                            sub.append("")
+                            i += 1
+                            continue
+                        break
+                    if LIST_RE.match(cur) or cur.startswith("  "):
+                        sub.append(cur)
+                        i += 1
+                        continue
+                    break
+                blocks.append(("list", self.render_list(sub)))
+                continue
+            para.append(line)
+            i += 1
+        flush_para()
+
+        if not blocks:
+            return ""
+        if len(blocks) == 1 and blocks[0][0] == "text":
+            return blocks[0][1]
+        parts: list[str] = []
+        for idx, (kind, rendered) in enumerate(blocks):
+            if kind == "text":
+                parts.append(rendered if idx == 0 else f"<p>{rendered}</p>")
+            else:
+                parts.append(rendered)
+        return "".join(parts)
+
+    def render_list(self, raw_lines: list[str]) -> str:
+        expanded = [ln.replace("	", "    ") for ln in raw_lines]
+        base: int | None = None
+        for ln in expanded:
+            m = LIST_RE.match(ln)
+            if m:
+                indent = len(m.group(1))
+                base = indent if base is None else min(base, indent)
+        if base is None:
+            return ""
+        groups: list[tuple[str, list[tuple[str, list[str]]]]] = []
+        for ln in expanded:
+            m = LIST_RE.match(ln)
+            if m and len(m.group(1)) == base:
+                tag = "ol" if m.group(2)[0].isdigit() else "ul"
+                if not groups or groups[-1][0] != tag:
+                    groups.append((tag, []))
+                groups[-1][1].append((m.group(2), [m.group(3)]))
+            elif groups:
+                groups[-1][1][-1][1].append(ln)
+        html_parts: list[str] = []
+        for tag, items in groups:
+            li_parts: list[str] = []
+            for _marker, lines in items:
+                content = self.render_item_lines(lines)
+                li_parts.append(f"<li>{content}</li>")
+            html_parts.append(f"<{tag}>" + "".join(li_parts) + f"</{tag}>")
+        return "".join(html_parts)
+
+    def starts_block(self, line: str, next_line: str | None) -> bool:
+        stripped = line.strip()
+        if not stripped:
+            return True
+        if re.match(r"^(#{1,6})\s+", line):
+            return True
+        if stripped.startswith("```"):
+            return True
+        if re.match(r"^(-{3,}|\*{3,}|_{3,})$", stripped):
+            return True
+        if stripped.startswith(">"):
+            return True
+        if re.match(r"^\s*([-*+]|\d+\.)\s+", line):
+            return True
+        if re.match(r"^<a\s+(id|name)=", stripped, re.I) and stripped.endswith("</a>"):
+            return True
+        if "|" in line and next_line is not None and SEP_RE.match(next_line.strip()):
+            return True
+        return False
+
+    def render(self, text: str) -> str:
+        lines = text.splitlines()
+        out: list[str] = []
+        i = 0
+        n = len(lines)
+        while i < n:
+            line = lines[i]
+            stripped = line.strip()
+            if not stripped:
+                i += 1
+                continue
+
+            if re.match(r"^<a\s+(id|name)=", stripped, re.I) and stripped.endswith("</a>"):
+                out.append(stripped)
+                i += 1
+                continue
+
+            if stripped.startswith("```"):
+                lang = stripped[3:].strip() or "text"
+                i += 1
+                code_lines: list[str] = []
+                while i < n and not lines[i].strip().startswith("```"):
+                    code_lines.append(lines[i])
+                    i += 1
+                i += 1
+                out.append(self.code_block(lang, "\n".join(code_lines)))
+                continue
+
+            m = re.match(r"^(#{1,6})\s+(.*?)\s*#*\s*$", line)
+            if m:
+                level = len(m.group(1))
+                text_md = m.group(2)
+                plain = re.sub(r"[`*]", "", text_md)
+                hid = slugify(plain, self.used_ids)
+                if level == 1:
+                    if self.keep_h1:
+                        out.append(f'<h1 id="{self.id_prefix}{hid}">{self.inline(text_md)}</h1>')
+                    elif self.toc_levels:
+                        self.toc.append((1, f"{self.id_prefix}{hid}", plain))
+                    i += 1
+                    continue
+                tag = f"h{min(level, 6)}"
+                out.append(f'<{tag} id="{self.id_prefix}{hid}">{self.inline(text_md)}</{tag}>')
+                if level in self.toc_levels:
+                    self.toc.append((level, f"{self.id_prefix}{hid}", plain))
+                i += 1
+                continue
+
+            if re.match(r"^(-{3,}|\*{3,}|_{3,})$", stripped):
+                out.append("<hr>")
+                i += 1
+                continue
+
+            next_line = lines[i + 1] if i + 1 < n else None
+            if "|" in line and next_line is not None and SEP_RE.match(next_line.strip()):
+                header = split_table_row(line)
+                i += 2
+                rows: list[list[str]] = []
+                while i < n and lines[i].strip() and "|" in lines[i]:
+                    rows.append(split_table_row(lines[i]))
+                    i += 1
+                out.append(self.table(header, rows))
+                continue
+
+            if stripped.startswith(">"):
+                quote_lines: list[str] = []
+                while i < n and lines[i].strip().startswith(">"):
+                    quote_lines.append(re.sub(r"^\s*>\s?", "", lines[i]).rstrip())
+                    i += 1
+                paras: list[list[str]] = []
+                cur: list[str] = []
+                for q in quote_lines:
+                    if q.strip():
+                        cur.append(q)
+                    elif cur:
+                        paras.append(cur)
+                        cur = []
+                if cur:
+                    paras.append(cur)
+                inner = "".join(
+                    "<p>" + "<br>".join(self.inline(x) for x in p) + "</p>" for p in paras
+                )
+                out.append(f"<blockquote>{inner}</blockquote>")
+                continue
+
+            if re.match(r"^\s*([-*+]|\d+\.)\s+", line):
+                list_lines: list[str] = []
+                while i < n:
+                    cur_line = lines[i]
+                    if not cur_line.strip():
+                        j = i + 1
+                        while j < n and not lines[j].strip():
+                            j += 1
+                        if (
+                            j < n
+                            and j - i == 1
+                            and (
+                                re.match(r"^\s*([-*+]|\d+\.)\s+", lines[j])
+                                or re.match(r"^\s{2,}\S", lines[j])
+                            )
+                        ):
+                            list_lines.append("")
+                            i += 1
+                            continue
+                        break
+                    if re.match(r"^\s*([-*+]|\d+\.)\s+", cur_line) or re.match(r"^\s{2,}\S", cur_line):
+                        list_lines.append(cur_line)
+                        i += 1
+                        continue
+                    break
+                out.append(self.render_list(list_lines))
+                continue
+
+            para: list[str] = []
+            while i < n:
+                cur_line = lines[i]
+                if not cur_line.strip():
+                    break
+                nxt = lines[i + 1] if i + 1 < n else None
+                if para and self.starts_block(cur_line, nxt):
+                    break
+                para.append(cur_line)
+                i += 1
+            out.append("<p>" + self.inline(smart_join(para)) + "</p>")
+        return "\n".join(out)
+
+
+def split_table_row(line: str) -> list[str]:
+    line = line.strip()
+    if line.startswith("|"):
+        line = line[1:]
+    if line.endswith("|"):
+        line = line[:-1]
+    return [cell.strip() for cell in line.split("|")]
+
+
+def render_markdown(
+    text: str,
+    base_dir: Path,
+    from_dir: str,
+    *,
+    id_prefix: str = "",
+    toc_levels: tuple[int, ...] = (2, 3),
+    keep_h1: bool = False,
+) -> tuple[str, list[tuple[int, str, str]]]:
+    renderer = MarkdownRenderer(
+        base_dir,
+        from_dir,
+        id_prefix=id_prefix,
+        toc_levels=toc_levels,
+        keep_h1=keep_h1,
+    )
+    body = renderer.render(text)
+    return body, renderer.toc
+
+
+# ---------------------------------------------------------------------------
+# Parsing HW11/README.md
+# ---------------------------------------------------------------------------
+
+
+def split_week_sections(text: str) -> dict[int, list[str]]:
+    sections: dict[int, list[str]] = {}
+    current: int | None = None
+    buf: list[str] = []
+    for line in text.splitlines():
+        m = re.match(r"^## (HW(\d+))[：:](.*)$", line)
+        if m:
+            if current is not None:
+                sections[current] = buf
+            current = int(m.group(2))
+            buf = []
+            continue
+        if re.match(r"^## ", line):
+            if current is not None:
+                sections[current] = buf
+                current = None
+            continue
+        if current is not None:
+            buf.append(line)
+    if current is not None:
+        sections[current] = buf
+    return sections
+
+
+def clean_week_section(buf: list[str]) -> tuple[dict[str, str], list[str]]:
+    lines = list(buf)
+    while lines and not lines[0].strip():
+        lines.pop(0)
+    meta_lines: list[str] = []
+    if lines and lines[0].strip().startswith("|"):
+        idx = 0
+        while idx < len(lines) and lines[idx].strip().startswith("|"):
+            idx += 1
+        meta_lines = lines[:idx]
+        lines = lines[idx:]
+    meta: dict[str, str] = {}
+    for row in meta_lines:
+        cells = split_table_row(row)
+        if len(cells) < 2:
+            continue
+        key = cells[0]
+        if key in ("項目", "") or set(key) <= set("-: "):
+            continue
+        meta[key] = cells[1]
+    cleaned = [
+        line
+        for line in lines
+        if not re.match(r"^\s*\[回目錄\]\(#toc\)", line)
+    ]
+    while cleaned and (
+        not cleaned[-1].strip()
+        or re.match(r"^-{3,}\s*$", cleaned[-1].strip())
+        or re.match(r'^<a\s+id="hw\d+"></a>\s*$', cleaned[-1].strip())
+    ):
+        cleaned.pop()
+    while cleaned and not cleaned[0].strip():
+        cleaned.pop(0)
+    return meta, cleaned
+
+
+def extract_top_sections(text: str) -> dict[str, str]:
+    """Return top-level ## sections that are not HWn chapters."""
+    result: dict[str, str] = {}
+    lines = text.splitlines()
+    current: str | None = None
+    buf: list[str] = []
+    for line in lines:
+        m = re.match(r"^## (.+?)\s*$", line)
+        if m and not re.match(r"^HW\d+[：:]", m.group(1)):
+            if current is not None:
+                result[current] = "\n".join(buf).strip()
+            current = m.group(1).strip()
+            buf = []
+            continue
+        if m:
+            if current is not None:
+                result[current] = "\n".join(buf).strip()
+                current = None
+            continue
+        if current is not None:
+            buf.append(line)
+    if current is not None:
+        result[current] = "\n".join(buf).strip()
+    return result
+
+
+# ---------------------------------------------------------------------------
+# Page chrome
+# ---------------------------------------------------------------------------
+
+THEME_BOOTSTRAP = (
+    "<script>"
+    "(function(){var t='light';try{var s=localStorage.getItem('hw11-theme');"
+    "if(s==='dark'||s==='light'){t=s;}else if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}}"
+    "catch(e){}document.documentElement.setAttribute('data-theme',t);"
+    "document.documentElement.classList.add('js');})();"
+    "</script>"
+)
+
+
+def page(
+    *,
+    title: str,
+    description: str,
+    accent: str,
+    depth: str,
+    body: str,
+    scripts: Iterable[str] = (),
+    show_labs: bool = True,
+) -> str:
+    css = f'<link rel="stylesheet" href="{depth}assets/base.css">'
+    if show_labs:
+        css += f'\n  <link rel="stylesheet" href="{depth}assets/labs.css">'
+    script_tags = f'<script src="{depth}assets/app.js"></script>'
+    for name in scripts:
+        script_tags += f'\n  <script src="{depth}assets/{name}"></script>'
+    full_title = f"{title} · 現代軟體工程作品總覽" if title else "現代軟體工程作品總覽（HW1–HW11）"
+    return f"""<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{html.escape(full_title)}</title>
+  <meta name="description" content="{html.escape(description, quote=True)}">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="{depth}assets/favicon.svg" type="image/svg+xml">
+  {THEME_BOOTSTRAP}
+  {css}
+  <style>:root {{ --accent: {accent}; }}</style>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳至主要內容</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="{depth}index.html">
+        <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
+        <span class="brand-text">
+          <strong>現代軟體工程 · 作品總覽</strong>
+          <small>HW1–HW11 · 互動展示</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="主要導覽">
+        <a href="{depth}index.html#catalog">作品目錄</a>
+        <a class="nav-secondary" href="{depth}index.html#run">本機啟動</a>
+        <a class="nav-secondary" href="{depth}index.html#stack">技術棧</a>
+        <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="切換深色／淺色主題" title="切換主題">
+          <span class="sun" aria-hidden="true">☀</span>
+          <span class="moon" aria-hidden="true">☾</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+  {body}
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© <span data-year>2026</span> 現代軟體工程作業總覽 · HW11 · 所有資料取自 repo 內的原始 README 與程式。</p>
+      <div class="footer-links">
+        <a href="{depth}index.html#catalog">作品目錄</a>
+        <a href="{depth}docs/hw11.html">HW11 原始文件</a>
+        <a href="{depth}index.html#run">本機啟動</a>
+        <a href="https://pypi.org/project/cafeteria-sim/" target="_blank" rel="noopener">PyPI cafeteria-sim ↗</a>
+      </div>
+    </div>
+  </footer>
+  {script_tags}
+</body>
+</html>
+"""
+
+
+def offline_banner() -> str:
+    return (
+        '<div class="offline-banner" role="note">'
+        "目前以 <code>file://</code> 直接開啟檔案：頁面與文件可以閱讀，但互動實驗、iframe 展示與 API 需要本機伺服器。"
+        "請在 <code>homework/HW11</code> 執行 <code>python server.py</code>，再開 <code>http://127.0.0.1:8011/</code>。"
+        "</div>"
+    )
+
+
+# ---------------------------------------------------------------------------
+# Interactive lab HTML
+# ---------------------------------------------------------------------------
+
+
+def lab_shell(eyebrow: str, title: str, intro: str, inner: str) -> str:
+    return f"""
+<section class="interactive-section" id="lab" aria-labelledby="lab-title">
+  <div class="container">
+    <div class="interactive-head">
+      <p class="eyebrow">{eyebrow}</p>
+      <h2 id="lab-title">{title}</h2>
+      <p>{intro}</p>
+    </div>
+    {inner}
+  </div>
+</section>
+"""
+
+
+def lab_hw01() -> str:
+    presets = [
+        ("get-echo", "GET /api/echo"),
+        ("post-json", "POST JSON"),
+        ("headers-include", "-H + -i"),
+        ("verbose-trace", "-v 除錯"),
+        ("post-form", "-d 表單"),
+        ("notfound-fail", "404 + --fail"),
+        ("save-file", "-o 存檔"),
+    ]
+    preset_buttons = "".join(
+        f'<button class="chip" type="button" data-preset="{key}">{label}</button>'
+        for key, label in presets
+    )
+    inner = f"""
+    <div class="lab">
+      <div class="lab-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <h3>① 設定請求</h3>
+            <span class="status-dot" id="hw01-status">待命</span>
+          </div>
+          <div class="preset-row" role="group" aria-label="指令預設">
+            {preset_buttons}
+          </div>
+          <form id="hw01-form" class="lab-form" novalidate>
+            <div class="field-row">
+              <label class="field field-sm">方法
+                <select id="h01-method">
+                  <option>GET</option><option>POST</option><option>PUT</option>
+                  <option>PATCH</option><option>DELETE</option><option>HEAD</option>
+                </select>
+              </label>
+              <label class="field field-grow">URL（相對路徑指向本伺服器，或完整 http/https 網址）
+                <input id="h01-url" type="text" value="/api/echo" spellcheck="false" autocomplete="off">
+              </label>
+            </div>
+            <div class="field-row">
+              <label class="field field-grow">請求標頭（每行一個 <code>Key: Value</code>）
+                <textarea id="h01-headers" rows="2" spellcheck="false" placeholder="X-Token: abc123"></textarea>
+              </label>
+            </div>
+            <div class="field-row">
+              <label class="field field-sm">Body 模式
+                <select id="h01-mode">
+                  <option value="none">無 body</option>
+                  <option value="data">-d 表單資料</option>
+                  <option value="json">--json JSON</option>
+                </select>
+              </label>
+              <label class="field field-grow">Body 內容
+                <textarea id="h01-body" rows="2" spellcheck="false" placeholder="name=student&amp;course=software-engineering"></textarea>
+              </label>
+            </div>
+            <div class="check-grid">
+              <label class="check"><input type="checkbox" id="h01-include"> -i 顯示回應標頭</label>
+              <label class="check"><input type="checkbox" id="h01-verbose"> -v 顯示請求過程（stderr）</label>
+              <label class="check"><input type="checkbox" id="h01-follow"> -L 跟隨 3xx 重新導向</label>
+              <label class="check"><input type="checkbox" id="h01-fail"> --fail HTTP ≥ 400 回結束碼 22</label>
+              <label class="check"><input type="checkbox" id="h01-save"> -o 把回應 body 存成檔案</label>
+            </div>
+            <div class="field-row" style="margin-top:12px">
+              <label class="field field-sm">-o 存檔檔名
+                <input id="h01-output" type="text" value="echo.html" spellcheck="false" disabled>
+              </label>
+            </div>
+            <div class="lab-actions">
+              <button class="btn btn-primary" type="submit" id="hw01-run">執行 mycurl</button>
+              <button class="btn btn-ghost" type="button" id="hw01-copy">複製指令</button>
+            </div>
+          </form>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>② 指令與輸出</h3></div>
+          <div class="terminal"><span class="term-prompt">$</span><code id="hw01-command"></code></div>
+          <div class="result-grid">
+            <div class="result-box"><span>結束碼 exit code</span><strong id="hw01-exit">—</strong></div>
+            <div class="result-box"><span>執行時間</span><strong id="hw01-ms">—</strong></div>
+            <div class="result-box" style="grid-column:1/-1"><span>以 -o 儲存的檔案</span><strong id="hw01-file">—</strong></div>
+          </div>
+          <h4>stdout</h4>
+          <pre class="terminal-pre" id="hw01-stdout"></pre>
+          <h4>stderr（-v 的除錯訊息）</h4>
+          <pre class="terminal-pre" id="hw01-stderr"></pre>
+          <div id="hw01-file-wrap" hidden>
+            <h4>儲存檔案內容預覽</h4>
+            <pre class="terminal-pre" id="hw01-file-content"></pre>
+          </div>
+          <p class="hint">執行時由伺服器把 <code>mycurl/mycurl.py</code> 放進暫存資料夾、以真正的子行程跑一次（逾時 25 秒）。URL 填相對路徑會自動接上本伺服器；<code>-d @file</code> 與任意參數不會被接受。</p>
+        </div>
+      </div>
+    </div>
+"""
+    return lab_shell(
+        "互動實驗室 · HW01 · Python 標準庫",
+        "送一個真正的 HTTP 請求：mycurl 請求工作台",
+        "表單會組出 <code>mycurl/mycurl.py</code> 的指令，並由本機伺服器實際執行。stdout、stderr、結束碼與 <code>-o</code> 存下的檔案都原樣顯示。",
+        inner,
+    )
+
+
+def lab_hw02() -> str:
+    inner = """
+    <div data-school-app>
+      <div class="school-top" style="margin-bottom:14px">
+        <div class="role-switch" role="group" aria-label="角色切換">
+          <button class="role-btn is-active" type="button" data-role="student" aria-pressed="true">學生</button>
+          <button class="role-btn" type="button" data-role="teacher" aria-pressed="false">老師</button>
+          <button class="role-btn" type="button" data-role="admin" aria-pressed="false">管理員</button>
+        </div>
+        <div class="account-switch">
+          <label class="inline-field">帳號 <select id="school-account" aria-label="選擇帳號"></select></label>
+          <span class="status-dot" id="school-status">連線中…</span>
+          <button class="btn-mini" type="button" id="school-reset">還原種子資料</button>
+        </div>
+      </div>
+      <div class="school-banner">
+        <strong id="school-name">—</strong>
+        <span id="school-role-label"></span>
+        <span class="badge">Python 標準庫 + SQLite</span>
+      </div>
+      <div class="school-layout">
+        <div class="panel" data-role-panel="student">
+          <div class="panel-head">
+            <h3>課程目錄</h3>
+            <span class="hint" style="margin:0">GET /api/hw02/courses</span>
+          </div>
+          <div class="school-toolbar">
+            <label class="field">關鍵字
+              <input id="school-kw" type="search" placeholder="課號、課名或老師" autocomplete="off">
+            </label>
+            <label class="field">科系
+              <select id="school-dept"><option value="">全部科系</option></select>
+            </label>
+            <button class="btn btn-ghost btn-sm" type="button" id="school-clear">清除篩選</button>
+          </div>
+          <div class="school-table-wrap">
+            <table class="school-table">
+              <thead>
+                <tr><th>課號</th><th>課程</th><th>時間</th><th>學分</th><th>人數</th><th>狀態</th><th>動作</th></tr>
+              </thead>
+              <tbody id="school-courses">
+                <tr><td colspan="7" class="loading-row">載入中…</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="hint">擋修規則直接來自 <code>school.py</code>：重複加選、額滿、衝堂、超過 25 學分上限都會被擋下並回傳原因。試試用 s001 加選 CS101 後再選 CS201（衝堂），或連按兩次 CS101（額滿）。</p>
+        </div>
+
+        <div class="student-side" data-role-panel="student">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>我的課表</h3>
+              <span class="badge" id="school-credits">—</span>
+            </div>
+            <ul class="side-list" id="school-schedule"></ul>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>我的成績</h3></div>
+            <div class="grade-summary">
+              <div class="gpa-box"><strong id="school-gpa">—</strong><span>加權 GPA（4.0 制）</span></div>
+              <div class="gpa-box"><strong id="school-avg">—</strong><span>加權平均（百分制）</span></div>
+            </div>
+            <p class="hint" id="school-graded" style="margin:0 0 10px">—</p>
+            <div class="school-table-wrap">
+              <table class="school-table" style="min-width:0">
+                <thead><tr><th>課號</th><th>課程</th><th>學分</th><th>分數</th></tr></thead>
+                <tbody id="school-grades"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" data-role-panel="teacher" hidden>
+          <div class="panel-head">
+            <h3>任教課程與登分</h3>
+            <span class="hint" style="margin:0" id="teacher-meta">—</span>
+          </div>
+          <div class="school-toolbar">
+            <label class="field">選擇課程 <select id="teacher-course"></select></label>
+          </div>
+          <div class="school-table-wrap">
+            <table class="school-table" style="min-width:0">
+              <thead><tr><th>學號</th><th>姓名</th><th>分數（0–100）</th><th>動作</th></tr></thead>
+              <tbody id="teacher-roster">
+                <tr><td colspan="4" class="loading-row">載入中…</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="hint">老師 t001 任教 CS101 / CS201，t002 任教 BA201。登分後切到「學生」分頁選 s001 / s002 / s003，就能看到 GPA 與加權平均跟著更新。</p>
+        </div>
+
+        <div class="panel" data-role-panel="admin" hidden>
+          <div class="panel-head">
+            <h3>新增課程</h3>
+            <span class="hint" style="margin:0">POST /api/hw02/course</span>
+          </div>
+          <form id="admin-form" class="lab-form" novalidate>
+            <div class="form-grid">
+              <label class="field">課號 <input name="cid" placeholder="CS401" required></label>
+              <label class="field">科系 <input name="dept" placeholder="資訊工程系" required></label>
+              <label class="field">課名 <input name="name" placeholder="軟體工程" required></label>
+              <label class="field">老師 <input name="teacher" placeholder="高志遠" required></label>
+              <label class="field">學分 <input name="credits" type="number" min="1" max="6" value="3" required></label>
+              <label class="field">人數上限 <input name="capacity" type="number" min="1" max="200" value="30" required></label>
+              <label class="field">時間（星期 + 節次） <input name="time_slot" placeholder="四34" required></label>
+            </div>
+            <div class="lab-actions">
+              <button class="btn btn-primary" type="submit">開課</button>
+            </div>
+          </form>
+          <h4>目前課程清單</h4>
+          <div class="school-table-wrap">
+            <table class="school-table" style="min-width:0">
+              <thead><tr><th>課號</th><th>課名</th><th>老師</th><th>時間</th><th>學分</th><th>人數</th></tr></thead>
+              <tbody id="admin-list"><tr><td colspan="6" class="loading-row">載入中…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <p class="hint">這個展示直接呼叫 HW02 的 <code>app3/school.py</code>，操作的是複製到 <code>HW11/.data/hw02_school.db</code> 的 SQLite 資料庫，不會改到原作業的 <code>school.db</code>；按「還原種子資料」可重建。</p>
+    </div>
+"""
+    return lab_shell(
+        "互動實驗室 · HW02 · 真實後端邏輯",
+        "校務系統 v1.2：選課、擋修、登分、開課都在這裡操作",
+        "三個角色共用同一份 SQLite 種子資料：學生選課與看成績、老師登分、管理員開課。每個按鈕背後都是真的 Python 函式呼叫。",
+        inner,
+    )
+
+
+def frame_toolbar(title: str, subtitle: str) -> str:
+    return f"""
+      <div class="demo-toolbar">
+        <div>
+          <strong>{title}</strong>
+          <span class="muted">{subtitle}</span>
+        </div>
+        <div class="demo-actions">
+          <button class="btn btn-ghost btn-sm" type="button" data-demo-action="reload">重新載入</button>
+          <button class="btn btn-ghost btn-sm" type="button" data-demo-action="newtab">另開分頁 ↗</button>
+          <button class="btn btn-ghost btn-sm" type="button" data-demo-action="fullscreen">全螢幕</button>
+        </div>
+      </div>
+"""
+
+
+def demo_lab_hw03() -> str:
+    pages = [
+        ("../demos/hw03/", "首頁"),
+        ("../demos/hw03/forums.html", "論壇列表"),
+        ("../demos/hw03/threads.html", "討論串"),
+        ("../demos/hw03/search.html", "搜尋"),
+        ("../demos/hw03/assets.html", "素材"),
+    ]
+    chips = "".join(
+        f'<button class="chip{" is-active" if i == 0 else ""}" type="button" data-demo-src="{src}" '
+        f'aria-pressed="{"true" if i == 0 else "false"}">{label}</button>'
+        for i, (src, label) in enumerate(pages)
+    )
+    inner = f"""
+    <div class="demo-frame-lab" data-demo>
+      {frame_toolbar("ForumKeep：離線保存的公開論壇", "HW03 真實封存成果 · 唯讀靜態網站，可直接在框內點連結、切換頁面與搜尋")}
+      <iframe class="demo-frame" src="../demos/hw03/" data-default-src="../demos/hw03/" title="HW03 ForumKeep 離線論壇展示" loading="lazy"></iframe>
+      <div class="frame-links"><span>快速跳轉：</span>{chips}</div>
+      <p class="frame-note">這不是截圖，而是直接嵌入 <code>homework/HW03/demo/site/</code>：一份由 ForumKeep 產生的離線論壇，含論壇列表、討論串頁、素材頁與站內搜尋。框內操作屬於唯讀瀏覽；想從頭建立封存，請看下方 README 的 <code>python -m forumkeep</code> 指令。</p>
+    </div>
+"""
+    return lab_shell(
+        "原始展示 · HW03 · 直接在頁面裡逛封存站",
+        "ForumKeep 封存成果：不用切視窗，直接試用",
+        "把 HW03 產生的離線網站掛進展示頁；工具列可重新載入、另開分頁或全螢幕，下方快速跳轉可切到各子頁。",
+        inner,
+    )
+
+
+def game_meta(week_label: str) -> str:
+    return f"""
+      <div class="game-meta" data-api-console>
+        <div class="panel-head" style="margin:0">
+          <strong>排行榜 API 測試台（{week_label}）</strong>
+          <span class="status-dot" data-api-status>待命</span>
+        </div>
+        <div class="api-quick">
+          <span>快速測試：</span>
+          <button class="chip" type="button" data-api-get="/api/scores?limit=5">GET /api/scores?limit=5</button>
+          <button class="chip" type="button" data-api-get="/api/stats">GET /api/stats</button>
+          <button class="chip" type="button" data-api-get="/api/health">GET /api/health</button>
+        </div>
+        <form class="inline-form" data-score-form>
+          <label>名字 <input name="name" type="text" maxlength="16" value="訪客" autocomplete="off"></label>
+          <label>分數 <input name="score" type="number" min="0" max="1000000" step="1" value="128"></label>
+          <button class="btn btn-primary btn-sm" type="submit">POST 新增分數</button>
+        </form>
+        <pre class="terminal-pre" data-api-out style="margin:0;max-height:230px"></pre>
+        <p class="hint" style="margin:0">遊戲的 <code>game.js</code> 就是呼叫畫面上這幾個 <code>/api/…</code> 端點；分數會寫進 <code>HW11/.data/dino_scores.db</code>，HW7 與 HW9 兩個小恐龍共用同一份排行榜。名字限 1–16 字、分數限 0–1000000。</p>
+      </div>
+"""
+
+
+def demo_lab_hw07() -> str:
+    inner = f"""
+    <div class="demo-frame-lab" data-demo>
+      {frame_toolbar("DINO RUN：離線小恐龍 PWA", "HW07 真實遊戲 · Canvas + Service Worker + SQLite 排行榜（43 tests）")}
+      <iframe class="demo-frame demo-frame-game" src="../demos/hw07/" data-default-src="../demos/hw07/" title="HW07 DINO RUN 小恐龍遊戲" loading="lazy"></iframe>
+      {game_meta("HW07 · Python + SQLite 後端")}
+      <p class="frame-note">操作：按 <strong>空白鍵 / ↑ / W</strong> 跳躍，<strong>↓ / S</strong> 蹲下閃避翼龍（手機可用畫面上的 JUMP / DUCK 按鈕與點擊跳躍）。遊戲結束後輸入名字送出，分數會立刻列入框內排行榜與下方 API 測試台；若 Service Worker 已註冊，重新整理後離線也能玩。原始靜態檔位於 <code>homework/HW07/static/</code>。</p>
+    </div>
+"""
+    return lab_shell(
+        "原始展示 · HW07 · 直接玩真的小恐龍",
+        "DINO RUN：在作品頁裡直接開玩",
+        "嵌入 HW07 的原始遊戲（不是重製版）。玩完可送出名字到真正的 SQLite 排行榜，並用下方測試台查看 API 回傳。",
+        inner,
+    )
+
+
+def demo_lab_hw08() -> str:
+    pages = [
+        ("../demos/hw08/", "首頁"),
+        ("../demos/hw08/forums.html", "討論區"),
+        ("../demos/hw08/search.html", "搜尋"),
+        ("../demos/hw08/assets.html", "素材"),
+    ]
+    chips = "".join(
+        f'<button class="chip{" is-active" if i == 0 else ""}" type="button" data-demo-src="{src}" '
+        f'aria-pressed="{"true" if i == 0 else "false"}">{label}</button>'
+        for i, (src, label) in enumerate(pages)
+    )
+    inner = f"""
+    <div class="demo-frame-lab" data-demo>
+      {frame_toolbar("xfrescue：XenForo 論壇備份", "HW08 真實備份成果 · 273 篇貼文、27 個 unittest 的離線展示站")}
+      <iframe class="demo-frame" src="../demos/hw08/" data-default-src="../demos/hw08/" title="HW08 xfrescue XenForo 論壇備份展示" loading="lazy"></iframe>
+      <div class="frame-links"><span>快速跳轉：</span>{chips}</div>
+      <p class="frame-note">嵌入的是 <code>homework/HW08/demo/site/</code>：由 xfrescue 備份的 RPG Maker Web 公開論壇，包含論壇總覽、各討論區、273 篇貼文、素材清單與站內搜尋（<code>search.json</code>）。與 HW03 的差異是針對 XenForo 的頁面結構、附件與會員資料，並附帶 SQLite 索引。</p>
+    </div>
+"""
+    return lab_shell(
+        "原始展示 · HW08 · 273 篇貼文的離線論壇",
+        "xfrescue 備份成果：直接試用與搜尋",
+        "把 HW08 產生的離線網站掛進展示頁；可用工具列另開分頁或全螢幕，框內可直接切換討論區與搜尋。",
+        inner,
+    )
+
+
+def demo_lab_hw09() -> str:
+    inner = f"""
+    <div class="demo-frame-lab" data-demo>
+      {frame_toolbar("DINO RUN on Cloudflare：Workers + D1", "HW09 真實遊戲 · 同一套小恐龍 + Cloudflare 排行榜 API（22 tests）")}
+      <iframe class="demo-frame demo-frame-game" src="../demos/hw09/" data-default-src="../demos/hw09/" title="HW09 DINO RUN on Cloudflare 遊戲" loading="lazy"></iframe>
+      {game_meta("HW09 · Workers + D1 版本")}
+      <p class="frame-note">這是 HW09 的 <code>public/</code> 原始前端：玩法與 HW07 相同，但排行榜 API 的正式部署在 Cloudflare Workers + D1。本機展示由伺服器提供相同契約的 <code>/api/scores</code>、<code>/api/stats</code>、<code>/api/health</code>，所以分數會和 HW07 共用同一個 SQLite 檔。想看單檔 HTML 分享版與 <code>wrangler</code> 部署步驟，請見下方 README。</p>
+    </div>
+"""
+    return lab_shell(
+        "原始展示 · HW09 · 上雲版小恐龍",
+        "DINO RUN on Cloudflare：Workers + D1 版直接玩",
+        "嵌入 HW09 的原始前端，並由本機伺服器模擬 Workers 的排行榜 API 契約；工具列可全螢幕或另開分頁。",
+        inner,
+    )
+
+
+def timeline_html(current: int | None = None) -> str:
+    cells = []
+    for w in WEEKS:
+        n = w["n"]
+        if w.get("muted") or n == 5:
+            cells.append(
+                f'<span class="timeline-item is-gap" title="HW5 未提供">W{n:02d}<small>未提供</small></span>'
+            )
+            continue
+        cls = "is-current" if n == current else ""
+        cells.append(
+            f'<a class="{cls}" href="../works/hw{n:02d}.html">W{n:02d}<small>{html.escape(w["folder"])}</small></a>'
+        )
+    return '<div class="timeline">' + "".join(cells) + "</div>"
+
+
+def lab_hw05() -> str:
+    inner = f"""
+    <div class="lab">
+      <div class="panel">
+        <div class="panel-head">
+          <h3>十一週時間軸</h3>
+          <span class="hint" style="margin:0">W05 空缺保留，不重新編號</span>
+        </div>
+        {timeline_html(5)}
+        <p class="hint">repo 裡沒有 <code>HW05</code> 資料夾，所以目錄保留第 11 週的位置空缺（虛線框）。這不影響其他週的編號與連結：HW10、HW11 之後直接接後續週次。</p>
+      </div>
+      <div class="lab-grid">
+        <a class="week-card" style="--accent:#c2410c" href="../works/hw04.html">
+          <div class="week-card-top"><span class="week-num">W04</span><span class="week-status">PR #1 Open</span></div>
+          <h3>← 上一週：Git flow 與 Pull Request</h3>
+          <p>跟著互動模擬器走過 fork、功能分支、commit 004c1a0、merge 與 PR #1。</p>
+          <div class="week-card-foot"><span class="card-cta">前往 HW4 展示 <span>→</span></span></div>
+        </a>
+        <a class="week-card" style="--accent:#0369a1" href="../works/hw06.html">
+          <div class="week-card-top"><span class="week-num">W06</span><span class="week-status">5 服務 · CRUD</span></div>
+          <h3>下一週：Docker Compose 微服務系統 →</h3>
+          <p>點擊架構圖認識 nginx、Node、Python、Rust、PostgreSQL，再用 API 模擬器送請求。</p>
+          <div class="week-card-foot"><span class="card-cta">前往 HW6 展示 <span>→</span></span></div>
+        </a>
+      </div>
+    </div>
+"""
+    return lab_shell(
+        "週次說明 · HW05",
+        "第五週：repo 中沒有這份作業",
+        "保留原文說明：「repo 中沒有 HW5 資料夾，因此本總覽不列 HW5 章節。後續的 HW6–HW10 依實際存在的資料夾編號整理。」",
+        inner,
+    )
+
+
+def lab_hw04() -> str:
+    inner = """
+    <div class="lab-grid lab-grid-wide">
+      <div class="panel">
+        <div class="panel-head">
+          <h3>分支狀態圖</h3>
+          <span class="hint" style="margin:0" id="git-progress">步驟 1 / 10</span>
+        </div>
+        <div class="git-graph" id="git-graph" aria-live="polite"></div>
+        <div class="git-controls">
+          <button class="btn btn-ghost btn-sm" type="button" data-git-action="reset">重設</button>
+          <button class="btn btn-ghost btn-sm" type="button" data-git-action="prev">← 上一步</button>
+          <button class="btn btn-primary btn-sm" type="button" data-git-action="next">下一步 →</button>
+          <button class="btn btn-ghost btn-sm" type="button" data-git-action="end">跳到最後</button>
+        </div>
+        <div class="git-explainer" id="git-explainer" aria-live="polite"></div>
+        <div class="pr-card" id="git-pr" hidden></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>流程步驟</h3></div>
+        <ol class="git-steps" id="git-steps"></ol>
+        <h4>累積的終端機指令</h4>
+        <pre class="terminal-pre" id="git-terminal"></pre>
+        <p class="hint">每一步都對應 HW04 README 的流程與指令；快轉、倒轉或直接點左側步驟，觀察三個分支指標的變化。</p>
+      </div>
+    </div>
+"""
+    return lab_shell(
+        "互動實驗室 · HW04 · 分支與 PR 模擬器",
+        "走一遍 GitHub Flow：從 fork 到 Pull Request #1",
+        "這份作業沒有應用程式碼，成果是 Git 協作流程的實作紀錄。用步驟模擬器重播 fork、功能分支、commit 004c1a0、fast-forward merge 與 PR。",
+        inner,
+    )
+
+
+def lab_hw06() -> str:
+    inner = """
+    <div class="lab">
+      <div class="lab-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <h3>微服務架構圖</h3>
+            <span class="hint" style="margin:0">點擊節點看它的職責</span>
+          </div>
+          <div class="arch-diagram" id="arch-diagram" role="group" aria-label="HW06 微服務架構">
+            <div class="arch-row">
+              <button class="arch-node arch-browser" type="button" data-node="browser"><strong>Browser</strong><small>HTML / CSS / JS</small></button>
+            </div>
+            <div class="arch-arrow" aria-hidden="true">↓ 所有請求送往 :8080</div>
+            <div class="arch-gateway">
+              <button class="arch-node" type="button" data-node="nginx"><strong>nginx</strong><small>reverse proxy :8080</small></button>
+            </div>
+            <div class="arch-arrow" aria-hidden="true">↓ 依路徑分流</div>
+            <div class="arch-split">
+              <button class="arch-node" type="button" data-node="node"><strong>Node.js</strong><small>Express :3000</small></button>
+              <button class="arch-node" type="button" data-node="python"><strong>Python</strong><small>Flask :5000</small></button>
+              <button class="arch-node" type="button" data-node="rust"><strong>Rust</strong><small>Axum :8000</small></button>
+            </div>
+            <div class="arch-arrow" aria-hidden="true">↓ pg 連線（Node → PostgreSQL）</div>
+            <div class="arch-row">
+              <button class="arch-node" type="button" data-node="postgres"><strong>PostgreSQL</strong><small>db :5432</small></button>
+            </div>
+          </div>
+          <div class="git-explainer" id="arch-info" aria-live="polite"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>API 模擬器</h3>
+            <span class="status-dot" id="hw06-status">待命</span>
+          </div>
+          <p class="hint" style="margin-top:0">點一個端點，看請求怎麼經過 nginx 抵達服務。這是<strong>前端模擬</strong>（依照實際路由與回應格式），不需要啟動 Docker；留言存在瀏覽器 <code>localStorage</code>。想跑真正的容器，請看下方 README 的 <code>docker compose up</code>。</p>
+          <div class="preset-row" style="margin-top:12px" role="group" aria-label="API 端點">
+            <button class="chip" type="button" data-hw06-endpoint="nginx-health">GET /nginx-health</button>
+            <button class="chip" type="button" data-hw06-endpoint="node-health">GET /api/health</button>
+            <button class="chip" type="button" data-hw06-endpoint="node-status">GET /api/status</button>
+            <button class="chip" type="button" data-hw06-endpoint="services">GET /api/services</button>
+            <button class="chip" type="button" data-hw06-endpoint="notes-list">GET /api/notes</button>
+            <button class="chip" type="button" data-hw06-endpoint="python-compute">POST /python/api/compute</button>
+            <button class="chip" type="button" data-hw06-endpoint="rust-fib">GET /rust/api/fib</button>
+          </div>
+          <div class="field-row" style="margin-top:12px">
+            <label class="field field-sm">Python 運算 n（0–1000）
+              <input id="hw06-compute-n" type="number" min="0" max="1000" step="1" value="10">
+            </label>
+            <label class="field field-sm">Rust fib n（0–90）
+              <input id="hw06-fib-n" type="number" min="0" max="90" step="1" value="20">
+            </label>
+          </div>
+          <div class="field-row" style="margin-top:10px">
+            <label class="field field-grow">新增留言 content
+              <input id="hw06-note-content" type="text" placeholder="測試 POST /api/notes" autocomplete="off">
+            </label>
+            <label class="field field-sm">author
+              <input id="hw06-note-author" type="text" value="web" autocomplete="off">
+            </label>
+          </div>
+          <div class="lab-actions">
+            <button class="btn btn-primary btn-sm" type="button" data-hw06-endpoint="notes-create">POST /api/notes（新增留言）</button>
+            <button class="btn btn-ghost btn-sm" type="button" data-hw06-endpoint="notes-list">重新載入留言</button>
+          </div>
+          <div class="request-line" id="hw06-request">尚未送出請求</div>
+          <pre class="terminal-pre" id="hw06-out"></pre>
+          <h4>留言板（模擬 Postgres notes 資料表）</h4>
+          <div class="note-list" id="hw06-notes"></div>
+          <div class="lab-actions">
+            <button class="btn btn-ghost btn-sm" type="button" data-notes-reset>還原種子留言</button>
+          </div>
+        </div>
+      </div>
+    </div>
+"""
+    return lab_shell(
+        "互動實驗室 · HW06 · 微服務架構與 API 模擬",
+        "點架構圖、送 API 請求：看懂 5 個服務怎麼分工",
+        "左邊點節點看它在 <code>docker-compose.yml</code> 裡的角色；右邊點端點送請求，觀察 nginx 路由到 Node、Python、Rust 與 PostgreSQL 的結果。",
+        inner,
+    )
+
+
+def lab_hw10() -> str:
+    inner = """
+    <div class="lab">
+      <div class="lab-grid sim-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <h3>模擬參數</h3>
+            <span class="status-dot" id="sim-status">待命</span>
+          </div>
+          <form id="hw10-sim-form" class="control-grid" novalidate>
+            <label class="control">
+              <span>到達率 <output for="sim-arrival">120 人/時</output></span>
+              <input id="sim-arrival" type="range" min="30" max="300" step="10" value="120">
+              <small>arrival_rate_per_hour：每小時抵達的顧客數</small>
+            </label>
+            <label class="control">
+              <span>點餐窗口數 <output for="sim-windows">3 個</output></span>
+              <input id="sim-windows" type="range" min="1" max="6" step="1" value="3">
+              <small>order_windows：同時服務的點餐窗口</small>
+            </label>
+            <label class="control">
+              <span>點餐平均服務時間 <output for="sim-order-mean">75 秒</output></span>
+              <input id="sim-order-mean" type="range" min="30" max="180" step="5" value="75">
+              <small>order_mean_s：指數分布的平均服務時間</small>
+            </label>
+            <label class="control">
+              <span>取餐台數（shared） <output for="sim-pickup-servers">2 個</output></span>
+              <input id="sim-pickup-servers" type="range" min="1" max="6" step="1" value="2">
+              <small>pickup_servers：共用取餐台數量</small>
+            </label>
+            <label class="control">
+              <span>取餐平均服務時間 <output for="sim-pickup-mean">45 秒</output></span>
+              <input id="sim-pickup-mean" type="range" min="15" max="120" step="5" value="45">
+              <small>pickup_mean_s：指數分布的平均服務時間</small>
+            </label>
+            <label class="control">
+              <span>模擬長度 <output for="sim-duration">60 分鐘</output></span>
+              <input id="sim-duration" type="range" min="15" max="180" step="5" value="60">
+              <small>duration_minutes：規劃時間範圍</small>
+            </label>
+            <label class="control">
+              <span>暖身時間 <output for="sim-warmup">5 分鐘</output></span>
+              <input id="sim-warmup" type="range" min="0" max="30" step="1" value="5">
+              <small>warmup_minutes：不列入統計，必須小於模擬長度</small>
+            </label>
+            <label class="control">
+              <span>隨機種子</span>
+              <input id="sim-seed" type="number" min="0" max="1000000" step="1" value="42">
+              <small>seed：相同種子可重現相同結果</small>
+            </label>
+            <div class="lab-actions" style="margin-top:2px">
+              <button class="btn btn-primary" type="submit" id="sim-run">執行模擬</button>
+              <button class="btn btn-ghost" type="button" id="sim-reset">還原預設</button>
+            </div>
+          </form>
+          <details class="cli-detail">
+            <summary>對應的 CLI 指令</summary>
+            <div class="terminal"><span class="term-prompt">$</span><code id="sim-cli"></code></div>
+          </details>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>模擬結果</h3>
+            <span class="hint" style="margin:0">SimPy 離散事件模擬 · 伺服器即時計算</span>
+          </div>
+          <div class="metric-cards">
+            <div class="metric is-accent" data-metric="total_wait_mean_s"><span>平均總等待</span><strong>—</strong><small>total_wait_mean_s</small></div>
+            <div class="metric" data-metric="total_wait_p95_s"><span>P95 總等待</span><strong>—</strong><small>total_wait_p95_s</small></div>
+            <div class="metric" data-metric="completion_rate"><span>完成率</span><strong>—</strong><small>completion_rate</small></div>
+            <div class="metric" data-metric="throughput_per_hour"><span>每小時吞吐量</span><strong>—</strong><small>throughput_per_hour</small></div>
+            <div class="metric" data-metric="order_utilization"><span>點餐窗口使用率</span><strong>—</strong><small>order_utilization</small></div>
+            <div class="metric" data-metric="pickup_utilization"><span>取餐台使用率</span><strong>—</strong><small>pickup_utilization</small></div>
+          </div>
+          <div class="sim-metrics-extra" id="sim-extra"></div>
+          <h4>顧客動線時間軸（實際模擬結果）</h4>
+          <div class="result-actions">
+            <button class="btn btn-ghost btn-sm" type="button" id="sim-play">▶ 播放</button>
+            <label class="inline-field">速度
+              <select id="sim-speed">
+                <option value="1">1×</option>
+                <option value="4" selected>4×</option>
+                <option value="10">10×</option>
+              </select>
+            </label>
+            <input id="sim-scrub" type="range" min="0" max="3600" step="10" value="3600" aria-label="模擬時間軸">
+            <span class="hint" id="sim-time-label" style="margin:0;font-family:var(--font-mono)">00:00</span>
+          </div>
+          <div class="sim-stage"><canvas id="sim-canvas" width="800" height="360" role="img" aria-label="顧客排隊動線時間軸"></canvas></div>
+          <div class="canvas-legend">
+            <span><i class="dot wait"></i>等待（點餐佇列／取餐佇列）</span>
+            <span><i class="dot order"></i>點餐服務</span>
+            <span><i class="dot pickup"></i>取餐服務</span>
+            <span><i class="dot done"></i>完成離開</span>
+          </div>
+          <p class="hint" id="sim-hover" style="margin-top:6px">將滑鼠移到顧客的長條上可查看等待時間；點擊長條可跳到該顧客離開的時間。</p>
+        </div>
+      </div>
+
+      <div class="lab-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <h3>窗口數比較（compare_windows）</h3>
+            <span class="status-dot" id="sim-compare-status">待命</span>
+          </div>
+          <p class="hint" style="margin-top:0">固定上方其他參數，只改變點餐窗口數 1–5，每個情境跑 3 次重現（共同隨機數），比較平均總等待時間。</p>
+          <div class="lab-actions">
+            <button class="btn btn-primary btn-sm" type="button" id="sim-compare-run">比較 1–5 個窗口</button>
+          </div>
+          <div class="sim-chart-wrap">
+            <h4>平均總等待時間（秒）</h4>
+            <div class="compare-chart" id="sim-compare-chart"><p class="hint" style="margin:0">按下按鈕執行比較。</p></div>
+            <p class="compare-note" id="sim-compare-note"></p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>人力最佳化（optimize_staffing）</h3>
+            <span class="status-dot" id="opt-status">待命</span>
+          </div>
+          <p class="hint" style="margin-top:0">窮舉點餐窗口（1 到上限）與取餐台的組合，找出同時滿足等待目標且成本最低的方案。成本：每個點餐窗口 $150/時、每個取餐台 $100/時。</p>
+          <form id="sim-optimize-form" class="lab-form" novalidate>
+            <div class="optimize-form" style="margin-top:12px">
+              <label class="field">平均總等待目標（秒）<input id="opt-target-mean" type="number" min="0" step="1" value="90"></label>
+              <label class="field">P95 目標（秒，可留空）<input id="opt-target-p95" type="number" min="0" step="1" value="180"></label>
+              <label class="field">最大窗口數<input id="opt-max-windows" type="number" min="1" max="6" step="1" value="6"></label>
+              <label class="field">最大取餐台數<input id="opt-max-servers" type="number" min="1" max="4" step="1" value="4"></label>
+              <label class="field">重現次數<input id="opt-reps" type="number" min="1" max="5" step="1" value="3"></label>
+            </div>
+            <div class="lab-actions" style="margin-top:10px">
+              <button class="btn btn-primary btn-sm" type="submit">找出最低成本方案</button>
+            </div>
+          </form>
+          <div class="plan-card" id="opt-plan" hidden style="margin-top:12px"></div>
+          <div class="sim-chart-wrap">
+            <h4>方案排行（前 6 名，達標優先）</h4>
+            <div class="school-table-wrap">
+              <table class="school-table" style="min-width:0">
+                <thead><tr><th>#</th><th>窗口 / 取餐台</th><th>成本/時</th><th>平均等待</th><th>P95 等待</th><th>結果</th></tr></thead>
+                <tbody id="opt-table"><tr><td colspan="6" class="empty-row">尚未執行最佳化。</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="hint">這個展示直接 import HW10 的 <code>cafeteria_sim</code> 套件（SimPy 4.1.2 位於 <code>HW10/.venv</code>），呼叫 <code>run_simulation</code>、<code>compare_windows</code>、<code>optimize_staffing</code>。指標定義與 CLI 相同：到達率是人/小時、服務時間是秒、模擬長度是分鐘；等候指標 <code>total_wait_*</code> 只含排隊，<code>system_time_*</code> 才是從到達至離開。</p>
+    </div>
+"""
+    return lab_shell(
+        "互動實驗室 · HW10 · 真實 SimPy 模擬",
+        "調整參數、重播顧客動線，再讓最佳化找出最低成本人力",
+        "伺服器端直接執行 <code>cafeteria_sim</code>：拉動滑桿改變到達率、窗口與服務時間，看指標、時間軸動畫、窗口比較與人力最佳化怎麼變。",
+        inner,
+    )
+
+
+def lab_hw11() -> str:
+    rules = [
+        ("role", "先用資深工程師角色整理需求、限制與風險", True),
+        ("scope", "只改必要檔案，不動無關程式碼", True),
+        ("tests", "先說明驗證方式，完成後實際執行測試", True),
+        ("security", "不確定 API／版本時先查證，不憑空假設", True),
+        ("explain", "用繁體中文解釋取捨與已知限制", True),
+        ("incremental", "分成可獨立驗證的小步驟實作", False),
+        ("git", "提供建議 commit 訊息與重現指令", False),
+        ("docs", "同步更新 README 與使用範例", False),
+    ]
+    checks = "".join(
+        f'<label class="check"><input type="checkbox" data-prompt-rule="{key}"'
+        f'{" checked" if checked else ""}> {label}</label>'
+        for key, label, checked in rules
+    )
+    inner = f"""
+    <div class="lab-grid lab-grid-wide">
+      <div class="panel">
+        <div class="panel-head">
+          <h3>AI 提示詞產生器</h3>
+          <span class="status-dot" id="prompt-status">即時產生</span>
+        </div>
+        <p class="hint" style="margin-top:0">選擇任務類型、填入問題，勾選你希望 AI 遵守的合作規則，下方會即時組出可直接貼上的提示詞。這正是 HW11 要示範的：把 AI 當協作夥伴，先講清楚限制與驗證方式。</p>
+        <div class="preset-row" style="margin-top:12px" role="group" aria-label="提示詞範例">
+          <button class="chip is-active" type="button" data-prompt-preset="feature">新增功能</button>
+          <button class="chip" type="button" data-prompt-preset="bugfix">修 bug</button>
+          <button class="chip" type="button" data-prompt-preset="refactor">重構</button>
+          <button class="chip" type="button" data-prompt-preset="test">補測試</button>
+          <button class="chip" type="button" data-prompt-preset="review">程式碼審查</button>
+          <button class="chip" type="button" data-prompt-preset="release">發佈套件</button>
+        </div>
+        <form id="prompt-form" class="lab-form" novalidate>
+          <div class="field-row">
+            <label class="field field-sm">任務類型
+              <select id="prompt-scenario">
+                <option value="feature">新增功能</option>
+                <option value="bugfix">修 bug</option>
+                <option value="refactor">重構</option>
+                <option value="test">補測試</option>
+                <option value="review">程式碼審查</option>
+                <option value="release">發佈套件</option>
+              </select>
+            </label>
+            <label class="field field-sm">規則呈現方式
+              <select id="prompt-style">
+                <option value="bullets">條列（-）</option>
+                <option value="numbered">編號（1.）</option>
+              </select>
+            </label>
+          </div>
+          <label class="field" style="margin-top:12px">問題與需求
+            <textarea id="prompt-problem" rows="5" placeholder="例：校園二手書交換系統，需要刊登、搜尋與預約…"></textarea>
+          </label>
+          <label class="field" style="margin-top:12px">背景與限制（選填）
+            <textarea id="prompt-context" rows="2" placeholder="例：只能使用 Python 標準庫；不能改動既有測試。"></textarea>
+          </label>
+          <h4>合作規則</h4>
+          <div class="check-grid">{checks}</div>
+          <div class="lab-actions">
+            <button class="btn btn-primary" type="submit">產生提示詞</button>
+            <button class="btn btn-ghost" type="button" id="prompt-copy">複製提示詞</button>
+          </div>
+        </form>
+      </div>
+
+      <div>
+        <div class="panel" style="margin-bottom:18px">
+          <div class="panel-head">
+            <h3>產生的提示詞</h3>
+            <span class="hint" style="margin:0" id="prompt-length">0 字</span>
+          </div>
+          <pre class="terminal-pre" id="prompt-output" style="max-height:360px"></pre>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>PyPI 發佈流程：cafeteria-sim 0.1.1</h3>
+            <span class="hint" style="margin:0" id="release-progress">步驟 1 / 7</span>
+          </div>
+          <ol class="release-steps" id="release-steps"></ol>
+          <div class="git-controls" style="margin-bottom:12px">
+            <button class="btn btn-ghost btn-sm" type="button" data-release-action="prev">← 上一步</button>
+            <button class="btn btn-primary btn-sm" type="button" data-release-action="next">下一步 →</button>
+            <button class="btn btn-ghost btn-sm" type="button" data-release-action="reset">重設</button>
+          </div>
+          <div class="release-detail" id="release-detail" aria-live="polite"></div>
+          <h4>累積的終端機指令</h4>
+          <pre class="terminal-pre" id="release-terminal"></pre>
+          <p class="hint">流程取自 HW10 README 的「測試、打包與發佈」：test.sh PASS=14 FAIL=0、35 個 unittest 通過、build 與 twine check 成功、已發佈至 PyPI 0.1.1。</p>
+        </div>
+      </div>
+    </div>
+"""
+    return lab_shell(
+        "互動實驗室 · HW11 · AI 協作與發佈流程",
+        "產生你的 AI 提示詞，並重播 PyPI 0.1.1 的發佈步驟",
+        "左邊把「問題 + 合作規則 + 完成標準」即時組成提示詞；右邊是 <code>cafeteria-sim</code> 從測試到上傳 PyPI 的七個步驟。",
+        inner,
+    )
+
+
+LAB_BUILDERS = {
+    "hw01": lab_hw01,
+    "hw02": lab_hw02,
+    "hw03": demo_lab_hw03,
+    "hw04": lab_hw04,
+    "hw05": lab_hw05,
+    "hw06": lab_hw06,
+    "hw07": demo_lab_hw07,
+    "hw08": demo_lab_hw08,
+    "hw09": demo_lab_hw09,
+    "hw10": lab_hw10,
+    "hw11": lab_hw11,
+}
+
+LAB_SCRIPTS = {
+    "hw01": ["hw01.js"],
+    "hw02": ["hw02.js"],
+    "hw03": [],
+    "hw04": ["hw04.js"],
+    "hw05": [],
+    "hw06": ["hw06.js"],
+    "hw07": [],
+    "hw08": [],
+    "hw09": [],
+    "hw10": ["hw10.js"],
+    "hw11": ["hw11.js"],
+}
+
+
+# ---------------------------------------------------------------------------
+# Landing page
+# ---------------------------------------------------------------------------
+
+
+def week_card(w: dict) -> str:
+    n = w["n"]
+    classes = "week-card reveal" + (" is-muted" if w.get("muted") else "")
+    tags = " ".join(w["tags"])
+    tag_html = "".join(f'<span class="tag">{html.escape(t)}</span>' for t in w["tags"])
+    hint = "空白週次 · 查看說明" if w.get("muted") else "原始 README"
+    return f"""
+      <a class="{classes}" style="--accent:{w['accent']}" href="works/hw{n:02d}.html"
+         data-week-card data-tags="{tags}" data-keywords="{html.escape(w['keywords'], quote=True)}">
+        <div class="week-card-top">
+          <span class="week-num">W{n:02d}</span>
+          <span class="week-status">{html.escape(w['status'])}</span>
+        </div>
+        <h3>{html.escape(w['title'])}</h3>
+        <p>{html.escape(w['desc'])}</p>
+        <div class="tag-row">{tag_html}</div>
+        <div class="week-card-foot">
+          <span class="card-cta">{"查看週次說明" if w.get("muted") else "進入互動展示"} <span>→</span></span>
+          <span class="mini-hint">{hint}</span>
+        </div>
+      </a>"""
+
+
+def build_landing(readme_text: str, top_sections: dict[str, str]) -> str:
+    cards = "".join(week_card(w) for w in WEEKS)
+
+    stack_rows = [
+        ("程式語言", "Python、JavaScript、Rust、SQL、Bash", "HW1–HW10"),
+        ("後端", "Python 標準庫、Flask、Node.js、Axum、Cloudflare Workers", "HW2、HW6、HW7、HW9"),
+        ("前端", "HTML/CSS/JavaScript、Canvas、PWA、Service Worker", "HW1、HW2、HW7、HW9"),
+        ("資料庫", "SQLite、PostgreSQL、Cloudflare D1", "HW2、HW3、HW6、HW7、HW8、HW9"),
+        ("容器與部署", "Docker、Docker Compose、nginx、Wrangler", "HW6、HW9"),
+        ("測試", "unittest、Playwright、Bash test.sh", "HW1、HW2、HW3、HW7、HW10"),
+        ("套件與發佈", "pyproject.toml、build、twine、PyPI", "HW10、HW11"),
+        ("版本控制", "Git、GitHub Flow、Pull Request", "全部作業"),
+    ]
+    stack_cards = "".join(
+        f"""
+      <article class="stack-item reveal">
+        <h3>{html.escape(area)}</h3>
+        <p>{html.escape(tech)}</p>
+        <div class="tag-row"><span class="tag">{html.escape(weeks)}</span></div>
+      </article>"""
+        for area, tech, weeks in stack_rows
+    )
+
+    quick_md = ""
+    for name in ("快速連結", "授權與資料權利"):
+        if name in top_sections:
+            sec = top_sections[name]
+            sec = re.sub(r"^\s*\[回目錄\]\(#toc\).*$", "", sec, flags=re.M).strip()
+            quick_md += f"\n\n## {name}\n\n{sec}\n"
+    quick_html, _ = render_markdown(quick_md, SITE, ".", toc_levels=())
+
+    preview_weeks = "".join(f'<span class="pw">W{n:02d}</span>' for n in range(1, 12))
+
+    body = f"""
+  <main id="main">
+    <section class="hero">
+      <div class="container hero-inner">
+        <div>
+          <p class="eyebrow">Software Engineering · HW1–HW11 Portfolio</p>
+          <h1>把十一個禮拜的<br><span class="grad">軟體工程實作</span>收進一個地方</h1>
+          <p class="lede">從手寫 HTTP 客戶端、校務系統、離線論壇典藏、Git 協作、微服務、小恐龍遊戲，到排隊模擬套件——每一週都有可操作的互動展示：點開就能真的跑一次、玩一場、拉動參數看結果。</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#catalog">瀏覽作品目錄</a>
+            <a class="btn btn-ghost" href="#run">在本機／區網啟動</a>
+            <a class="btn btn-ghost" href="#stack">技術棧與快速連結</a>
+          </div>
+          <div class="hero-stats">
+            <div><strong>11</strong><span>週次目錄（含 HW5 空缺）</span></div>
+            <div><strong>6</strong><span>即時互動實驗室</span></div>
+            <div><strong>4</strong><span>原站 iframe 展示</span></div>
+            <div><strong>0</strong><span>外部框架依賴</span></div>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="glow glow-a"></div>
+          <div class="glow glow-b"></div>
+          <div class="preview-card" aria-hidden="true">
+            <div class="preview-bar"><span></span><span></span><span></span><em>~/homework/HW11</em></div>
+            <div class="preview-body">
+              <div class="preview-cmd"><span>$</span>python server.py --port 8011</div>
+              <div class="preview-urls">
+                <span>本機</span><code>http://127.0.0.1:8011/</code>
+                <span>區網</span><code>http://&lt;你的 IP&gt;:8011/</code>
+                <span>靜態</span><code>index.html / works / docs</code>
+              </div>
+              <div class="preview-weeks">{preview_weeks}</div>
+              <div class="preview-note">每一張作品卡都通往一個展示頁：上方是可操作的互動環境，下方是該週 README 的重點整理。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="catalog" aria-labelledby="catalog-title">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">作品目錄</p>
+          <h2 id="catalog-title">選一張卡片，直接進入該週的互動展示</h2>
+          <p>第一眼看到的就是每一週的作品。卡片可搜尋、可依標籤篩選；點進去先操作互動環境，再往下讀完整重點。</p>
+        </div>
+        <div class="catalog-tools">
+          <label class="search-box">
+            <span class="sr-only">搜尋作品</span>
+            <input type="search" placeholder="搜尋主題、技術或關鍵字，例如 docker、sqlite、git、pypi…" data-catalog-search autocomplete="off">
+          </label>
+          <div class="filter-chips" role="group" aria-label="依類型篩選">
+            <button class="chip is-active" type="button" data-filter="all" aria-pressed="true">全部</button>
+            <button class="chip" type="button" data-filter="python" aria-pressed="false">Python</button>
+            <button class="chip" type="button" data-filter="web" aria-pressed="false">Web / 前端</button>
+            <button class="chip" type="button" data-filter="devops" aria-pressed="false">DevOps / 雲端</button>
+            <button class="chip" type="button" data-filter="interactive" aria-pressed="false">可互動</button>
+          </div>
+        </div>
+        <p class="catalog-count" data-catalog-count>顯示 {len(WEEKS)} / {len(WEEKS)} 週</p>
+        <div class="week-grid">{cards}
+        </div>
+        <p class="empty-state" data-catalog-empty hidden>找不到符合的作業，試試其他關鍵字或切換到「全部」。</p>
+      </div>
+    </section>
+
+    <section class="section" id="run" aria-labelledby="run-title">
+      <div class="container">
+        <div class="run-card reveal">
+          <div>
+            <p class="eyebrow">本機與區域網路啟動</p>
+            <h2 id="run-title">一個指令，把整套展示連同後端跑起來</h2>
+            <p>互動實驗室需要伺服器：HW01 會真的執行 mycurl、HW02 操作 SQLite 複本、HW10 呼叫 SimPy、HW7／HW9 的排行榜共用同一個 API。伺服器預設監聽 <code>0.0.0.0:8011</code>，啟動時會印出本機與區域網路 URL，同 Wi-Fi 的手機／平板也能打開。</p>
+            <p class="mini-hint" style="text-align:left;margin-top:12px">也可以雙擊 <code>start.bat</code>（Windows）或執行 <code>bash start.sh</code>。若只需要靜態頁面，直接開 <code>index.html</code> 也能瀏覽目錄與文件。</p>
+          </div>
+          <div>
+            <div class="code-block">
+              <div class="code-head">
+                <span>terminal · homework/HW11</span>
+                <button class="copy-btn" type="button" data-copy="cd homework/HW11&#10;python server.py">複製</button>
+              </div>
+              <pre><code>cd homework/HW11
+python server.py
+# 自訂埠號或只聽本機：
+# python server.py --port 8011 --host 0.0.0.0
+# python server.py --host 127.0.0.1 --no-open</code></pre>
+            </div>
+            <p class="hint">常用選項：<code>--port</code> 換埠號、<code>--host 127.0.0.1</code> 僅本機、<code>--open</code> 自動開瀏覽器（Windows 預設會開）、<code>--build</code> 先重新產生靜態頁。防火牆第一次詢問時請允許私人網路存取。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="stack" aria-labelledby="stack-title">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">跨作業技術棧</p>
+          <h2 id="stack-title">十週作品用到了哪些技術？</h2>
+          <p>橫跨 Python、JavaScript、Rust、SQL 與 Bash，從命令列工具、Web 應用、離線典藏、容器化微服務到雲端部署與套件發佈。</p>
+        </div>
+        <div class="stack-grid">{stack_cards}
+        </div>
+        <div class="panel reveal" style="margin-top:26px;padding:26px 28px">
+          <div class="prose">{quick_html}</div>
+        </div>
+      </div>
+    </section>
+  </main>
+"""
+    return page(
+        title="",
+        description="HW1–HW11 現代軟體工程作品總覽：互動展示 mycurl、校務系統、ForumKeep、Git flow、Docker 微服務、DINO RUN、排隊模擬套件與 PyPI 發佈。",
+        accent="#0d9488",
+        depth="",
+        body=offline_banner() + body,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Work pages and docs pages
+# ---------------------------------------------------------------------------
+
+
+def toc_html(toc: list[tuple[int, str, str]]) -> str:
+    if not toc:
+        return '<p class="toc-empty">這份文件沒有小節標題。</p>'
+    items = []
+    for level, hid, text in toc:
+        cls = "toc-top" if level <= 2 else "toc-sub"
+        items.append(f'<li class="{cls}"><a href="#{hid}">{html.escape(text)}</a></li>')
+    return '<ul>' + "".join(items) + "</ul>"
+
+
+def week_switcher(current: int) -> str:
+    links = []
+    for w in WEEKS:
+        n = w["n"]
+        if n == current:
+            links.append(f'<a class="is-current" href="hw{n:02d}.html" aria-current="page">W{n:02d}</a>')
+        elif w.get("muted"):
+            links.append(f'<a class="is-empty" href="hw{n:02d}.html" title="HW5 未提供">W{n:02d}</a>')
+        else:
+            links.append(f'<a href="hw{n:02d}.html">W{n:02d}</a>')
+    return '<div class="week-switcher" aria-label="切換週次">' + "".join(links) + "</div>"
+
+
+def prev_next_html(n: int, base: str = "", docs: bool = False) -> str:
+    prev_w = WEEK_BY_N.get(n - 1)
+    next_w = WEEK_BY_N.get(n + 1)
+
+    def href(w: dict) -> str:
+        name = f"hw{w['n']:02d}.html"
+        if docs and f"docs/{name}" not in DOCS_EXIST:
+            return f"{base}../works/{name}"
+        return f"{base}{name}"
+
+    def cell(w: dict | None, is_next: bool) -> str:
+        if not w:
+            return '<a class="is-empty" href="#main" tabindex="-1" aria-hidden="true"></a>'
+        cls = "is-next" if is_next else ""
+        label = "下一週 →" if is_next else "← 上一週"
+        return (
+            f'<a class="{cls}" href="{href(w)}">'
+            f'<span class="pn-label">{label} · HW{w["n"]}</span>'
+            f'<span class="pn-title">{html.escape(w["title"])}</span></a>'
+        )
+
+    return f'<nav class="prev-next" aria-label="前後週導覽">{cell(prev_w, False)}{cell(next_w, True)}</nav>'
+
+
+def build_work_page(w: dict, meta: dict[str, str], section_md: str) -> str:
+    n = w["n"]
+    folder = w["folder"]
+    heading_title = w["title"]
+    accent = w["accent"]
+    folder_exists = (HOMEWORK / folder).exists()
+    has_doc = f"docs/{docs_name(n)}" in DOCS_EXIST
+
+    chips = []
+    for key in ("主題", "技術", "測試", "成果", "進入點"):
+        if key in meta:
+            chips.append(
+                f'<span class="meta-chip"><b>{html.escape(key)}</b>{render_inline(meta[key], SITE, "works")}</span>'
+            )
+    if not chips:
+        chips.append(f'<span class="meta-chip"><b>主題</b>{html.escape(w["desc"])}</span>')
+
+    if has_doc:
+        snippet = f'<pre class="terminal-pre" id="snippet-doc">cd homework/HW11\npython server.py\n# 開 http://127.0.0.1:8011/works/hw{n:02d}.html</pre>'
+    else:
+        snippet = '<p class="hint" style="margin-top:0">這一週沒有原始 README；下方保留了總覽文件的說明。</p>'
+
+    side_links = []
+    if has_doc:
+        side_links.append(f'<a href="../docs/{docs_name(n)}">完整原始 README <span>↗</span></a>')
+    if folder_exists:
+        side_links.append(f'<a href="../source/{folder}/">原始碼資料夾 <span>↗</span></a>')
+    side_links.append('<a href="../index.html#catalog">回作品目錄 <span>→</span></a>')
+
+    meta_chip = ""
+    if has_doc:
+        meta_chip = f'<a class="btn btn-primary" href="../docs/{docs_name(n)}">讀完整原始 README</a>'
+    source_chip = ""
+    if folder_exists:
+        source_chip = f'<a class="btn btn-ghost" href="../source/{folder}/">看原始碼資料夾 ↗</a>'
+
+    lab_html = LAB_BUILDERS[w["lab"]]() if w["lab"] in LAB_BUILDERS else ""
+
+    body_md = "\n".join(section_md)
+    prose_html, toc = render_markdown(
+        body_md,
+        SITE,
+        "works",
+        id_prefix="ov-",
+        toc_levels=(3,),
+    )
+
+    if w.get("muted"):
+        prose_html = (
+            '<h3 id="ov-missing">未提供說明</h3>'
+            "<p>repo 中沒有 <code>HW05</code> 資料夾，因此總覽文件不列 HW5 章節；"
+            "後續的 HW6–HW10 依實際存在的資料夾編號整理。這是刻意的空缺，不是漏掉，也不會重新編號後面的作業。</p>"
+            '<h3 id="ov-next">接下來去哪裡</h3>'
+            "<ul><li>想看 <strong>Git 協作</strong>：前往 <a href=\"hw04.html\">HW4 展示頁</a> 的分支模擬器。</li>"
+            "<li>想看 <strong>微服務</strong>：前往 <a href=\"hw06.html\">HW6 展示頁</a> 點架構圖與 API 模擬器。</li>"
+            "<li>想從頭挑：回 <a href=\"../index.html#catalog\">作品目錄</a>。</li></ul>"
+        )
+        toc = [
+            (3, "ov-missing", "未提供說明"),
+            (3, "ov-next", "接下來去哪裡"),
+        ]
+
+    toc_links = []
+    if has_doc:
+        toc_links.append(f'<a href="../docs/{docs_name(n)}">完整原始 README →</a>')
+    if folder_exists:
+        toc_links.append(f'<a href="../source/{folder}/">原始碼資料夾 →</a>')
+    toc_links.append('<a href="../index.html#catalog">回作品目錄 →</a>')
+
+    body = f"""
+  <main id="main">
+    <section class="work-hero">
+      <div class="container">
+        <nav class="crumbs" aria-label="麵包屑">
+          <a href="../index.html">首頁</a><span aria-hidden="true">/</span>
+          <a href="../index.html#catalog">作品目錄</a><span aria-hidden="true">/</span>
+          <span>HW{n} · {html.escape(folder)}</span>
+        </nav>
+        <div class="work-hero-grid">
+          <div>
+            <div class="work-kicker">
+              <span class="week-badge">WEEK {n:02d} · {html.escape(folder)}</span>
+              <span class="pill">{html.escape(w["status"])}</span>
+              {('<span class="pill">互動展示</span>') if w["lab"] not in ("", None) else ""}
+            </div>
+            <h1>{html.escape(heading_title)}</h1>
+            <p class="lede">{html.escape(w["desc"])}</p>
+            <div class="meta-chips">{''.join(chips)}</div>
+            <div class="work-actions">
+              {meta_chip}
+              {source_chip}
+              <a class="btn btn-ghost" href="#lab">跳到互動展示 ↓</a>
+              <a class="btn btn-ghost" href="#overview">跳到重點整理 ↓</a>
+            </div>
+          </div>
+          <aside class="work-side-card" aria-label="週次導覽與快速連結">
+            <h2>切換週次</h2>
+            {week_switcher(n)}
+            <h2>快速連結</h2>
+            <div class="side-links">{''.join(side_links)}</div>
+            <h2 style="margin-top:16px">本機啟動</h2>
+            {snippet}
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    {lab_html}
+
+    <section class="work-body" id="overview">
+      <div class="container">
+        <article class="prose" aria-label="本週重點整理">
+          {prose_html}
+        </article>
+        <aside class="toc" aria-label="本頁目錄">
+          <p class="toc-title">本頁目錄</p>
+          {toc_html(toc)}
+          <div class="toc-links">{''.join(toc_links)}</div>
+        </aside>
+      </div>
+    </section>
+
+    <div class="container">
+      {prev_next_html(n, base="")}
+    </div>
+  </main>
+"""
+    return page(
+        title=f"HW{n} · {heading_title}",
+        description=f"HW{n}（{folder}）{w['desc']}",
+        accent=accent,
+        depth="../",
+        body=offline_banner() + body,
+        scripts=LAB_SCRIPTS[w["lab"]],
+    )
+
+
+def build_docs_page(
+    *,
+    doc_file: str,
+    week: dict | None,
+    accent: str,
+    source_label: str,
+    readme_path: Path,
+    base_dir: Path,
+) -> str:
+    text = readme_path.read_text(encoding="utf-8")
+    lines = text.splitlines()
+    title = readme_path.stem
+    body_lines = list(lines)
+    for idx, line in enumerate(lines):
+        m = re.match(r"^#\s+(.*?)\s*$", line)
+        if m:
+            title = re.sub(r"[`*]", "", m.group(1)).strip()
+            body_lines = lines[idx + 1 :]
+            break
+    body_md = "\n".join(body_lines)
+    html_body, toc = render_markdown(
+        body_md,
+        base_dir,
+        "docs",
+        id_prefix="doc-",
+        toc_levels=(2, 3),
+        keep_h1=False,
+    )
+
+    if week:
+        n = week["n"]
+        folder = week["folder"]
+        crumbs = (
+            '<a href="../index.html">首頁</a><span aria-hidden="true">/</span>'
+            f'<a href="../index.html#catalog">作品目錄</a><span aria-hidden="true">/</span>'
+            f'<a href="../works/hw{n:02d}.html">HW{n} 展示</a><span aria-hidden="true">/</span>'
+            "<span>原始 README</span>"
+        )
+        kicker = f'<span class="week-badge">HW{n:02d} · {html.escape(folder)}</span><span class="pill">原始 README</span>'
+        actions = (
+            f'<a class="btn btn-primary" href="../works/hw{n:02d}.html">← 回 HW{n} 互動展示</a>'
+            f'<a class="btn btn-ghost" href="../source/{folder}/">看原始碼資料夾 ↗</a>'
+            '<a class="btn btn-ghost" href="homework.html">作業索引文件</a>'
+        )
+        toc_links = (
+            f'<a href="../works/hw{n:02d}.html">回 HW{n} 互動展示 →</a>'
+            f'<a href="../source/{folder}/">原始碼資料夾 →</a>'
+            '<a href="homework.html">作業索引文件 →</a>'
+            '<a href="../index.html#catalog">回作品目錄 →</a>'
+        )
+        prev_next = prev_next_html(n, base="", docs=True)
+        page_title = f"HW{n} 原始 README · {title}"
+    else:
+        crumbs = (
+            '<a href="../index.html">首頁</a><span aria-hidden="true">/</span>'
+            '<a href="../index.html#catalog">作品目錄</a><span aria-hidden="true">/</span>'
+            "<span>作業索引文件</span>"
+        )
+        kicker = '<span class="week-badge">homework</span><span class="pill">作業索引</span>'
+        actions = (
+            '<a class="btn btn-primary" href="../index.html#catalog">← 回作品目錄</a>'
+            '<a class="btn btn-ghost" href="../source/">看 homework 資料夾 ↗</a>'
+            '<a class="btn btn-ghost" href="hw11.html">HW11 原始 README</a>'
+        )
+        toc_links = (
+            '<a href="../index.html#catalog">回作品目錄 →</a>'
+            '<a href="../source/">homework 資料夾 →</a>'
+            '<a href="hw11.html">HW11 原始 README →</a>'
+        )
+        prev_next = ""
+        page_title = f"作業索引 · {title}"
+
+    body = f"""
+  <main id="main">
+    <section class="work-hero">
+      <div class="container">
+        <nav class="crumbs" aria-label="麵包屑">{crumbs}</nav>
+        <div class="work-kicker">{kicker}</div>
+        <h1>{html.escape(title)}</h1>
+        <p class="lede">這是 <code>{html.escape(source_label)}</code> 的完整原始內容，連結與路徑已自動改寫成本站可開啟的位置；原始碼檔案由伺服器的 <code>/source/</code> 路由提供。</p>
+        <div class="work-actions">{actions}</div>
+      </div>
+    </section>
+
+    <section class="work-body">
+      <div class="container">
+        <article class="prose doc-body" aria-label="原始文件內容">
+          {html_body}
+        </article>
+        <aside class="toc" aria-label="文件目錄">
+          <p class="toc-title">文件目錄</p>
+          {toc_html(toc)}
+          <div class="toc-links">{toc_links}</div>
+        </aside>
+      </div>
+    </section>
+
+    <div class="container">
+      {prev_next}
+    </div>
+  </main>
+"""
+    return page(
+        title=page_title,
+        description=f"{source_label} 的完整內容（由 HW11 展示站自動渲染）。",
+        accent=accent,
+        depth="../",
+        body=offline_banner() + body,
+        scripts=(),
+    )
+
+
+# ---------------------------------------------------------------------------
+# Build
+# ---------------------------------------------------------------------------
+
+
+def build() -> None:
+    readme_text = README.read_text(encoding="utf-8")
+    works_dir = SITE / "works"
+    docs_dir = SITE / "docs"
+    works_dir.mkdir(exist_ok=True)
+    docs_dir.mkdir(exist_ok=True)
+
+    # Which docs pages will exist?
+    DOCS_EXIST.clear()
+    DOCS_EXIST.add("docs/homework.html")
+    for w in WEEKS:
+        if (HOMEWORK / w["folder"] / "README.md").exists():
+            DOCS_EXIST.add(f"docs/{docs_name(w['n'])}")
+    if DOCS_EXIST and "docs/hw11.html" not in DOCS_EXIST:
+        DOCS_EXIST.add("docs/hw11.html")
+
+    sections = split_week_sections(readme_text)
+    top_sections = extract_top_sections(readme_text)
+
+    # Landing
+    landing = build_landing(readme_text, top_sections)
+    (SITE / "index.html").write_text(landing, encoding="utf-8")
+
+    # Work pages
+    built_works = 0
+    for w in WEEKS:
+        n = w["n"]
+        raw = sections.get(n, [])
+        meta, cleaned = clean_week_section(raw)
+        if not cleaned and w.get("muted"):
+            cleaned = ["（此週未提供。）"]
+        work_html = build_work_page(w, meta, cleaned)
+        (works_dir / f"hw{n:02d}.html").write_text(work_html, encoding="utf-8")
+        built_works += 1
+
+    # Docs pages
+    built_docs = 0
+    for w in WEEKS:
+        n = w["n"]
+        src = HOMEWORK / w["folder"] / "README.md"
+        if not src.exists():
+            continue
+        doc_html = build_docs_page(
+            doc_file=docs_name(n),
+            week=w,
+            accent=w["accent"],
+            source_label=f"homework/{w['folder']}/README.md",
+            readme_path=src,
+            base_dir=src.parent,
+        )
+        (docs_dir / docs_name(n)).write_text(doc_html, encoding="utf-8")
+        built_docs += 1
+
+    hw_index = HOMEWORK / "README.md"
+    if hw_index.exists():
+        doc_html = build_docs_page(
+            doc_file="homework.html",
+            week=None,
+            accent="#0d9488",
+            source_label="homework/README.md",
+            readme_path=hw_index,
+            base_dir=HOMEWORK,
+        )
+        (docs_dir / "homework.html").write_text(doc_html, encoding="utf-8")
+        built_docs += 1
+
+    print(f"Built index.html, {built_works} work pages, {built_docs} docs pages into {SITE}")
+
+
+if __name__ == "__main__":
+    build()

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HW3 · ForumKeep 公開論壇離線保存 · 現代軟體工程作品總覽</title>
+  <meta name="description" content="HW3（HW03）把公開、唯讀的論壇爬成可離線閱讀的靜態網站，含 SQLite 索引、素材下載與站點驗證，另附離線展示站。">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <script>(function(){var t='light';try{var s=localStorage.getItem('hw11-theme');if(s==='dark'||s==='light'){t=s;}else if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}}catch(e){}document.documentElement.setAttribute('data-theme',t);document.documentElement.classList.add('js');})();</script>
+  <link rel="stylesheet" href="../assets/base.css">
+  <link rel="stylesheet" href="../assets/labs.css">
+  <style>:root { --accent: #6d28d9; }</style>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳至主要內容</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
+        <span class="brand-text">
+          <strong>現代軟體工程 · 作品總覽</strong>
+          <small>HW1–HW11 · 互動展示</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="主要導覽">
+        <a href="../index.html#catalog">作品目錄</a>
+        <a class="nav-secondary" href="../index.html#run">本機啟動</a>
+        <a class="nav-secondary" href="../index.html#stack">技術棧</a>
+        <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="切換深色／淺色主題" title="切換主題">
+          <span class="sun" aria-hidden="true">☀</span>
+          <span class="moon" aria-hidden="true">☾</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+  <div class="offline-banner" role="note">目前以 <code>file://</code> 直接開啟檔案：頁面與文件可以閱讀，但互動實驗、iframe 展示與 API 需要本機伺服器。請在 <code>homework/HW11</code> 執行 <code>python server.py</code>，再開 <code>http://127.0.0.1:8011/</code>。</div>
+  <main id="main">
+    <section class="work-hero">
+      <div class="container">
+        <nav class="crumbs" aria-label="麵包屑">
+          <a href="../index.html">首頁</a><span aria-hidden="true">/</span>
+          <a href="../index.html#catalog">作品目錄</a><span aria-hidden="true">/</span>
+          <span>HW3 · HW03</span>
+        </nav>
+        <div class="work-hero-grid">
+          <div>
+            <div class="work-kicker">
+              <span class="week-badge">WEEK 03 · HW03</span>
+              <span class="pill">36 tests · PASS=10</span>
+              <span class="pill">互動展示</span>
+            </div>
+            <h1>ForumKeep 公開論壇離線保存</h1>
+            <p class="lede">把公開、唯讀的論壇爬成可離線閱讀的靜態網站，含 SQLite 索引、素材下載與站點驗證，另附離線展示站。</p>
+            <div class="meta-chips"><span class="meta-chip"><b>主題</b>公開、唯讀的論壇離線保存工具</span><span class="meta-chip"><b>技術</b>Python 3.11+ 標準庫、SQLite、BFS 爬蟲、HTML/CSS 解析、靜態網站生成</span><span class="meta-chip"><b>測試</b>36 個 unittest；端到端 <code>test.sh</code>：PASS=10 FAIL=0</span><span class="meta-chip"><b>進入點</b><code>python -m forumkeep</code>（在 HW3 資料夾執行）</span></div>
+            <div class="work-actions">
+              <a class="btn btn-primary" href="../docs/hw03.html">讀完整原始 README</a>
+              <a class="btn btn-ghost" href="../source/HW03/">看原始碼資料夾 ↗</a>
+              <a class="btn btn-ghost" href="#lab">跳到互動展示 ↓</a>
+              <a class="btn btn-ghost" href="#overview">跳到重點整理 ↓</a>
+            </div>
+          </div>
+          <aside class="work-side-card" aria-label="週次導覽與快速連結">
+            <h2>切換週次</h2>
+            <div class="week-switcher" aria-label="切換週次"><a href="hw01.html">W01</a><a href="hw02.html">W02</a><a class="is-current" href="hw03.html" aria-current="page">W03</a><a href="hw04.html">W04</a><a class="is-empty" href="hw05.html" title="HW5 未提供">W05</a><a href="hw06.html">W06</a><a href="hw07.html">W07</a><a href="hw08.html">W08</a><a href="hw09.html">W09</a><a href="hw10.html">W10</a><a href="hw11.html">W11</a></div>
+            <h2>快速連結</h2>
+            <div class="side-links"><a href="../docs/hw03.html">完整原始 README <span>↗</span></a><a href="../source/HW03/">原始碼資料夾 <span>↗</span></a><a href="../index.html#catalog">回作品目錄 <span>→</span></a></div>
+            <h2 style="margin-top:16px">本機啟動</h2>
+            <pre class="terminal-pre" id="snippet-doc">cd homework/HW11
+python server.py
+# 開 http://127.0.0.1:8011/works/hw03.html</pre>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    
+<section class="interactive-section" id="lab" aria-labelledby="lab-title">
+  <div class="container">
+    <div class="interactive-head">
+      <p class="eyebrow">原始展示 · HW03 · 直接在頁面裡逛封存站</p>
+      <h2 id="lab-title">ForumKeep 封存成果：不用切視窗，直接試用</h2>
+      <p>把 HW03 產生的離線網站掛進展示頁；工具列可重新載入、另開分頁或全螢幕，下方快速跳轉可切到各子頁。</p>
+    </div>
+    
+    <div class="demo-frame-lab" data-demo>
+      
+      <div class="demo-toolbar">
+        <div>
+          <strong>ForumKeep：離線保存的公開論壇</strong>
+          <span class="muted">HW03 真實封存成果 · 唯讀靜態網站，可直接在框內點連結、切換頁面與搜尋</span>
+        </div>
+        <div class="demo-actions">
+          <button class="btn btn-ghost btn-sm" type="button" data-demo-action="reload">重新載入</button>
+          <button class="btn btn-ghost btn-sm" type="button" data-demo-action="newtab">另開分頁 ↗</button>
+          <button class="btn btn-ghost btn-sm" type="button" data-demo-action="fullscreen">全螢幕</button>
+        </div>
+      </div>
+
+      <iframe class="demo-frame" src="../demos/hw03/" data-default-src="../demos/hw03/" title="HW03 ForumKeep 離線論壇展示" loading="lazy"></iframe>
+      <div class="frame-links"><span>快速跳轉：</span><button class="chip is-active" type="button" data-demo-src="../demos/hw03/" aria-pressed="true">首頁</button><button class="chip" type="button" data-demo-src="../demos/hw03/forums.html" aria-pressed="false">論壇列表</button><button class="chip" type="button" data-demo-src="../demos/hw03/threads.html" aria-pressed="false">討論串</button><button class="chip" type="button" data-demo-src="../demos/hw03/search.html" aria-pressed="false">搜尋</button><button class="chip" type="button" data-demo-src="../demos/hw03/assets.html" aria-pressed="false">素材</button></div>
+      <p class="frame-note">這不是截圖，而是直接嵌入 <code>homework/HW03/demo/site/</code>：一份由 ForumKeep 產生的離線論壇，含論壇列表、討論串頁、素材頁與站內搜尋。框內操作屬於唯讀瀏覽；想從頭建立封存，請看下方 README 的 <code>python -m forumkeep</code> 指令。</p>
+    </div>
+
+  </div>
+</section>
+
+
+    <section class="work-body" id="overview">
+      <div class="container">
+        <article class="prose" aria-label="本週重點整理">
+          <h3 id="ov-專案簡介">專案簡介</h3>
+<p>ForumKeep 會沿著站內連結抓取公開頁面，收集文章中的圖片、附件、CSS、字型等素材，最後產生一個可直接用瀏覽器打開的靜態離線網站，並保留原始 HTML 與素材雜湊。設計目標是「不造成站方負擔、不繞過權限、中斷後可續傳」。</p>
+<blockquote><p>只適用於公開內容。使用前請確認站方規範、<code>robots.txt</code> 與著作權要求。<br>本工具不登入、不發文、不繞過權限，預設也不下載需要登入的頁面。</p></blockquote>
+<h3 id="ov-核心功能">核心功能</h3>
+<ul><li><strong>禮貌爬取</strong>：預設遵守 <code>robots.txt</code>、同一主機限速、可設定重試與逾時。</li><li><strong>可續傳</strong>：佇列、頁面、素材與錯誤都存在 SQLite；中斷後重跑會接續。</li><li><strong>只讀保存</strong>：不帶登入 cookie、不送出表單、不執行 JavaScript。</li><li><strong>完整素材</strong>：HTML、圖片、附件、壓縮檔、文件、CSS、字型、影音。</li><li><strong>CSS 依賴探索</strong>：下載 CSS 後繼續找 <code>url(...)</code> 與 <code>@import</code> 的圖片/字型。</li><li><strong>SHA-256 命名</strong>：素材以內容雜湊命名，可辨識重複內容。</li><li><strong>離線網站</strong>：重寫站內連結與素材路徑，產生首頁、頁面列表、版面列表、討論串列表、素材庫、全文搜尋與 manifest。</li><li><strong>驗證與修復</strong>：<code>verify</code> 檢查雜湊與檔案；<code>verify --fix</code> 把損壞項目重新排隊。</li><li><strong>匯出</strong>：可把 pages / assets / links 匯出成 JSONL 或 CSV。</li><li><strong>零第三方依賴</strong>：只需要 Python 3.11+。</li></ul>
+<h3 id="ov-快速開始">快速開始</h3>
+<p>在 <code>homework/HW03</code> 資料夾執行：</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#ov-code-1" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="ov-code-1"># 1. 建立封存並記錄起始網址
+python -m forumkeep init --url https://example.com/forum/ --out archive
+
+# 2. 抓頁面（第一次可先用 --max-pages 50 試跑）
+python -m forumkeep crawl --out archive --delay 1.5 --max-pages 500
+
+# 3. 下載素材
+python -m forumkeep download --out archive
+
+# 4. 產生離線網站
+python -m forumkeep build --out archive
+
+# 5. 驗證
+python -m forumkeep verify --out archive
+
+# 6. 打開 archive/site/index.html</code></pre></div>
+<p>也可以一次跑完：</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#ov-code-2" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="ov-code-2">python -m forumkeep run \
+  --url https://example.com/forum/ \
+  --out archive \
+  --delay 1.5 \
+  --max-pages 500</code></pre></div>
+<p>本機範例論壇：</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#ov-code-3" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="ov-code-3"># 另開一個終端機
+python -m http.server 8765 --directory examples/mini_forum
+
+# 回到 HW3 資料夾
+python -m forumkeep run \
+  --url http://127.0.0.1:8765/ \
+  --out demo \
+  --delay 0 \
+  --retries 1</code></pre></div>
+<h3 id="ov-輸出結構">輸出結構</h3>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#ov-code-4" data-copy-msg="已複製 text 程式碼">複製</button></div><pre><code id="ov-code-4">archive/
+├── forumkeep.sqlite3          # 佇列、頁面、素材、連結、錯誤、設定
+├── README.txt                 # 封存說明
+├── raw/pages/                 # 原始 HTML
+├── blobs/ab/                  # SHA-256 命名的素材 blob
+├── site/
+│   ├── index.html             # 離線首頁
+│   ├── pages.html             # 所有頁面
+│   ├── forums.html            # 版面
+│   ├── threads.html           # 討論串
+│   ├── assets.html            # 素材庫
+│   ├── search.html            # 全文搜尋
+│   ├── search-index.js
+│   ├── manifest.json
+│   ├── pages/&lt;host&gt;/          # 離線頁面
+│   └── assets/&lt;sha-prefix&gt;/   # 離線素材
+└── exports/                   # export 指令的輸出（若有執行）</code></pre></div>
+<h3 id="ov-測試與成果">測試與成果</h3>
+<p>在 <code>homework/HW03</code> 執行：</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#ov-code-5" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="ov-code-5">bash test.sh</code></pre></div>
+<p>結果：</p>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#ov-code-6" data-copy-msg="已複製 text 程式碼">複製</button></div><pre><code id="ov-code-6">Ran 36 tests ... OK
+結果: PASS=10 FAIL=0
+ALL CHECKS PASSED</code></pre></div>
+<p>測試涵蓋 HTML 解析、robots、policy、store、下載、爬取、建站，並啟動本機 <code>examples/mini_forum</code> 實際跑 <code>run</code> → <code>status</code> → <code>verify</code>。測試只連線到本機隨機 port，不需要外部網路。</p>
+<h3 id="ov-實際場域測試">實際場域測試</h3>
+<p>HW3 曾對 RPG Maker Web 論壇做低量觀測。該站 <code>robots.txt</code> 對一般爬蟲全面<code>Disallow: /</code>，因此 ForumKeep 預設的 <code>respect</code> 模式回報 blocked、抓取 0 頁。這是工具預期的正確行為，不是程式錯誤；專案也沒有使用 <code>--robots ignore</code> 強行繞過。</p>
+<h3 id="ov-限制與備註">限制與備註</h3>
+<ul><li>不執行 JavaScript，純前端動態載入的內容不會被發現。</li><li>不處理登入、會員、私訊、投票、發文等互動功能。</li><li>CSS 解析是輕量實作，不保證涵蓋所有 CSS 語法。</li><li>預設只抓與種子同主機的素材；跨網域 CDN 需明確設定。</li><li>不是 WARC 工具；原始 HTML 與素材分開保存，離線網站是另外產生的。</li></ul>
+        </article>
+        <aside class="toc" aria-label="本頁目錄">
+          <p class="toc-title">本頁目錄</p>
+          <ul><li class="toc-sub"><a href="#ov-專案簡介">專案簡介</a></li><li class="toc-sub"><a href="#ov-核心功能">核心功能</a></li><li class="toc-sub"><a href="#ov-快速開始">快速開始</a></li><li class="toc-sub"><a href="#ov-輸出結構">輸出結構</a></li><li class="toc-sub"><a href="#ov-測試與成果">測試與成果</a></li><li class="toc-sub"><a href="#ov-實際場域測試">實際場域測試</a></li><li class="toc-sub"><a href="#ov-限制與備註">限制與備註</a></li></ul>
+          <div class="toc-links"><a href="../docs/hw03.html">完整原始 README →</a><a href="../source/HW03/">原始碼資料夾 →</a><a href="../index.html#catalog">回作品目錄 →</a></div>
+        </aside>
+      </div>
+    </section>
+
+    <div class="container">
+      <nav class="prev-next" aria-label="前後週導覽"><a class="" href="hw02.html"><span class="pn-label">← 上一週 · HW2</span><span class="pn-title">校務系統 Web 應用（三個版本）</span></a><a class="is-next" href="hw04.html"><span class="pn-label">下一週 → · HW4</span><span class="pn-title">Git flow / GitHub flow 與 Pull Request</span></a></nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© <span data-year>2026</span> 現代軟體工程作業總覽 · HW11 · 所有資料取自 repo 內的原始 README 與程式。</p>
+      <div class="footer-links">
+        <a href="../index.html#catalog">作品目錄</a>
+        <a href="../docs/hw11.html">HW11 原始文件</a>
+        <a href="../index.html#run">本機啟動</a>
+        <a href="https://pypi.org/project/cafeteria-sim/" target="_blank" rel="noopener">PyPI cafeteria-sim ↗</a>
+      </div>
+    </div>
+  </footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

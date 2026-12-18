@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HW4 · Git flow / GitHub flow 與 Pull Request · 現代軟體工程作品總覽</title>
+  <meta name="description" content="HW4（HW04）Forking Workflow 實作紀錄：開分支 developGitBranch、commit 004c1a0、merge 回 fork 的 main，最後發出 PR #1。">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <script>(function(){var t='light';try{var s=localStorage.getItem('hw11-theme');if(s==='dark'||s==='light'){t=s;}else if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}}catch(e){}document.documentElement.setAttribute('data-theme',t);document.documentElement.classList.add('js');})();</script>
+  <link rel="stylesheet" href="../assets/base.css">
+  <link rel="stylesheet" href="../assets/labs.css">
+  <style>:root { --accent: #c2410c; }</style>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳至主要內容</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
+        <span class="brand-text">
+          <strong>現代軟體工程 · 作品總覽</strong>
+          <small>HW1–HW11 · 互動展示</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="主要導覽">
+        <a href="../index.html#catalog">作品目錄</a>
+        <a class="nav-secondary" href="../index.html#run">本機啟動</a>
+        <a class="nav-secondary" href="../index.html#stack">技術棧</a>
+        <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="切換深色／淺色主題" title="切換主題">
+          <span class="sun" aria-hidden="true">☀</span>
+          <span class="moon" aria-hidden="true">☾</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+  <div class="offline-banner" role="note">目前以 <code>file://</code> 直接開啟檔案：頁面與文件可以閱讀，但互動實驗、iframe 展示與 API 需要本機伺服器。請在 <code>homework/HW11</code> 執行 <code>python server.py</code>，再開 <code>http://127.0.0.1:8011/</code>。</div>
+  <main id="main">
+    <section class="work-hero">
+      <div class="container">
+        <nav class="crumbs" aria-label="麵包屑">
+          <a href="../index.html">首頁</a><span aria-hidden="true">/</span>
+          <a href="../index.html#catalog">作品目錄</a><span aria-hidden="true">/</span>
+          <span>HW4 · HW04</span>
+        </nav>
+        <div class="work-hero-grid">
+          <div>
+            <div class="work-kicker">
+              <span class="week-badge">WEEK 04 · HW04</span>
+              <span class="pill">PR #1 Open</span>
+              <span class="pill">互動展示</span>
+            </div>
+            <h1>Git flow / GitHub flow 與 Pull Request</h1>
+            <p class="lede">Forking Workflow 實作紀錄：開分支 developGitBranch、commit 004c1a0、merge 回 fork 的 main，最後發出 PR #1。</p>
+            <div class="meta-chips"><span class="meta-chip"><b>主題</b>Forking Workflow、功能分支、merge 與 Pull Request</span><span class="meta-chip"><b>技術</b>Git、GitHub、Markdown</span><span class="meta-chip"><b>成果</b>已建立 PR #1，完整記錄 branch、merge、reflog 與 PR 流程</span></div>
+            <div class="work-actions">
+              <a class="btn btn-primary" href="../docs/hw04.html">讀完整原始 README</a>
+              <a class="btn btn-ghost" href="../source/HW04/">看原始碼資料夾 ↗</a>
+              <a class="btn btn-ghost" href="#lab">跳到互動展示 ↓</a>
+              <a class="btn btn-ghost" href="#overview">跳到重點整理 ↓</a>
+            </div>
+          </div>
+          <aside class="work-side-card" aria-label="週次導覽與快速連結">
+            <h2>切換週次</h2>
+            <div class="week-switcher" aria-label="切換週次"><a href="hw01.html">W01</a><a href="hw02.html">W02</a><a href="hw03.html">W03</a><a class="is-current" href="hw04.html" aria-current="page">W04</a><a class="is-empty" href="hw05.html" title="HW5 未提供">W05</a><a href="hw06.html">W06</a><a href="hw07.html">W07</a><a href="hw08.html">W08</a><a href="hw09.html">W09</a><a href="hw10.html">W10</a><a href="hw11.html">W11</a></div>
+            <h2>快速連結</h2>
+            <div class="side-links"><a href="../docs/hw04.html">完整原始 README <span>↗</span></a><a href="../source/HW04/">原始碼資料夾 <span>↗</span></a><a href="../index.html#catalog">回作品目錄 <span>→</span></a></div>
+            <h2 style="margin-top:16px">本機啟動</h2>
+            <pre class="terminal-pre" id="snippet-doc">cd homework/HW11
+python server.py
+# 開 http://127.0.0.1:8011/works/hw04.html</pre>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    
+<section class="interactive-section" id="lab" aria-labelledby="lab-title">
+  <div class="container">
+    <div class="interactive-head">
+      <p class="eyebrow">互動實驗室 · HW04 · 分支與 PR 模擬器</p>
+      <h2 id="lab-title">走一遍 GitHub Flow：從 fork 到 Pull Request #1</h2>
+      <p>這份作業沒有應用程式碼，成果是 Git 協作流程的實作紀錄。用步驟模擬器重播 fork、功能分支、commit 004c1a0、fast-forward merge 與 PR。</p>
+    </div>
+    
+    <div class="lab-grid lab-grid-wide">
+      <div class="panel">
+        <div class="panel-head">
+          <h3>分支狀態圖</h3>
+          <span class="hint" style="margin:0" id="git-progress">步驟 1 / 10</span>
+        </div>
+        <div class="git-graph" id="git-graph" aria-live="polite"></div>
+        <div class="git-controls">
+          <button class="btn btn-ghost btn-sm" type="button" data-git-action="reset">重設</button>
+          <button class="btn btn-ghost btn-sm" type="button" data-git-action="prev">← 上一步</button>
+          <button class="btn btn-primary btn-sm" type="button" data-git-action="next">下一步 →</button>
+          <button class="btn btn-ghost btn-sm" type="button" data-git-action="end">跳到最後</button>
+        </div>
+        <div class="git-explainer" id="git-explainer" aria-live="polite"></div>
+        <div class="pr-card" id="git-pr" hidden></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>流程步驟</h3></div>
+        <ol class="git-steps" id="git-steps"></ol>
+        <h4>累積的終端機指令</h4>
+        <pre class="terminal-pre" id="git-terminal"></pre>
+        <p class="hint">每一步都對應 HW04 README 的流程與指令；快轉、倒轉或直接點左側步驟，觀察三個分支指標的變化。</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+    <section class="work-body" id="overview">
+      <div class="container">
+        <article class="prose" aria-label="本週重點整理">
+          <h3 id="ov-專案簡介">專案簡介</h3>
+<p>本作業不是應用程式，而是 Git 協作流程的實作紀錄。採用 <strong>GitHub Flow / Forking Workflow</strong>：</p>
+<ol><li>母專案只保留穩定的 <code>main</code>。</li><li>開發者在自己的 fork 開功能分支 <code>developGitBranch</code> 做事。</li><li>做完在 fork 內 merge 回 fork 的 <code>main</code> 驗證，再從 fork 發 Pull Request回母專案的 <code>main</code>，等母專案維護者審查合併。</li></ol>
+<h3 id="ov-流程與指令">流程與指令</h3>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#ov-code-1" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="ov-code-1"># 1. 在 GitHub 網頁 fork 母專案後，clone 自己的 fork
+git clone https://github.com/leiuyushi0401-cpu/se_example.git
+cd se_example
+
+# 2. 建立功能分支
+git checkout -b developGitBranch
+
+# 3. 在分支上修改、commit、push
+git add -A
+git commit -m &quot;Add README explaining Git workflow&quot;
+git push origin developGitBranch
+
+# 4. 合併回 fork 的 main
+git checkout main
+git merge developGitBranch
+git push origin main</code></pre></div>
+<p>本次 merge 為 <strong>Fast-forward</strong>，fork 的 <code>main</code> 與 <code>developGitBranch</code> 都指向<code>004c1a0</code>。<code>git reflog</code> 完整記錄 checkout 與 merge 過程。</p>
+<h3 id="ov-pull-request">Pull Request</h3>
+<p>在 GitHub 上設定：</p>
+<ul><li><code>base: YI-NING-HUANG/se_example:main</code></li><li><code>head: leiuyushi0401-cpu/se_example:main</code></li></ul>
+<p>建立後產生 PR #1（Open 狀態），等母專案擁有者按下 <code>Merge pull request</code>才會真正寫入母專案。</p>
+<h3 id="ov-相關連結">相關連結</h3>
+<ul><li>母專案：<a href="https://github.com/YI-NING-HUANG/se_example/commits/main/" target="_blank" rel="noopener">https://github.com/YI-NING-HUANG/se_example/commits/main/</a></li><li>功能分支：<a href="https://github.com/leiuyushi0401-cpu/se_example/commits/developGitBranch" target="_blank" rel="noopener">https://github.com/leiuyushi0401-cpu/se_example/commits/developGitBranch</a></li><li>子專案（fork）：<a href="https://github.com/leiuyushi0401-cpu/se_example/commits/main/" target="_blank" rel="noopener">https://github.com/leiuyushi0401-cpu/se_example/commits/main/</a></li><li>Pull Request：<a href="https://github.com/YI-NING-HUANG/se_example/pull/1" target="_blank" rel="noopener">https://github.com/YI-NING-HUANG/se_example/pull/1</a></li></ul>
+<h3 id="ov-成果與備註">成果與備註</h3>
+<ul><li>完成 fork、分支、commit、merge、push 與 PR 的完整流程。</li><li>此作業沒有程式碼，重點在流程紀錄與指令可重現性。</li><li>參考資料包含 Git 官方文件、GitHub Docs 與阮一峰的 Git 工作流程文章。</li></ul>
+        </article>
+        <aside class="toc" aria-label="本頁目錄">
+          <p class="toc-title">本頁目錄</p>
+          <ul><li class="toc-sub"><a href="#ov-專案簡介">專案簡介</a></li><li class="toc-sub"><a href="#ov-流程與指令">流程與指令</a></li><li class="toc-sub"><a href="#ov-pull-request">Pull Request</a></li><li class="toc-sub"><a href="#ov-相關連結">相關連結</a></li><li class="toc-sub"><a href="#ov-成果與備註">成果與備註</a></li></ul>
+          <div class="toc-links"><a href="../docs/hw04.html">完整原始 README →</a><a href="../source/HW04/">原始碼資料夾 →</a><a href="../index.html#catalog">回作品目錄 →</a></div>
+        </aside>
+      </div>
+    </section>
+
+    <div class="container">
+      <nav class="prev-next" aria-label="前後週導覽"><a class="" href="hw03.html"><span class="pn-label">← 上一週 · HW3</span><span class="pn-title">ForumKeep 公開論壇離線保存</span></a><a class="is-next" href="hw05.html"><span class="pn-label">下一週 → · HW5</span><span class="pn-title">第五週未提供</span></a></nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© <span data-year>2026</span> 現代軟體工程作業總覽 · HW11 · 所有資料取自 repo 內的原始 README 與程式。</p>
+      <div class="footer-links">
+        <a href="../index.html#catalog">作品目錄</a>
+        <a href="../docs/hw11.html">HW11 原始文件</a>
+        <a href="../index.html#run">本機啟動</a>
+        <a href="https://pypi.org/project/cafeteria-sim/" target="_blank" rel="noopener">PyPI cafeteria-sim ↗</a>
+      </div>
+    </div>
+  </footer>
+  <script src="../assets/app.js"></script>
+  <script src="../assets/hw04.js"></script>
+</body>
+</html>

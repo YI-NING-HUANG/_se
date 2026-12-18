@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HW10 · cafeteria-sim 排隊模擬套件 · 現代軟體工程作品總覽</title>
+  <meta name="description" content="HW10（HW10）SimPy 離散事件模擬：調整點餐窗口與取餐台、重播顧客動線、比較窗口數、用 optimize_staffing 找最低成本方案，已發佈 PyPI 0.1.1。">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <script>(function(){var t='light';try{var s=localStorage.getItem('hw11-theme');if(s==='dark'||s==='light'){t=s;}else if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}}catch(e){}document.documentElement.setAttribute('data-theme',t);document.documentElement.classList.add('js');})();</script>
+  <link rel="stylesheet" href="../assets/base.css">
+  <link rel="stylesheet" href="../assets/labs.css">
+  <style>:root { --accent: #4338ca; }</style>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳至主要內容</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
+        <span class="brand-text">
+          <strong>現代軟體工程 · 作品總覽</strong>
+          <small>HW1–HW11 · 互動展示</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="主要導覽">
+        <a href="../index.html#catalog">作品目錄</a>
+        <a class="nav-secondary" href="../index.html#run">本機啟動</a>
+        <a class="nav-secondary" href="../index.html#stack">技術棧</a>
+        <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="切換深色／淺色主題" title="切換主題">
+          <span class="sun" aria-hidden="true">☀</span>
+          <span class="moon" aria-hidden="true">☾</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+  <div class="offline-banner" role="note">目前以 <code>file://</code> 直接開啟檔案：頁面與文件可以閱讀，但互動實驗、iframe 展示與 API 需要本機伺服器。請在 <code>homework/HW11</code> 執行 <code>python server.py</code>，再開 <code>http://127.0.0.1:8011/</code>。</div>
+  <main id="main">
+    <section class="work-hero">
+      <div class="container">
+        <nav class="crumbs" aria-label="麵包屑">
+          <a href="../index.html">首頁</a><span aria-hidden="true">/</span>
+          <a href="../index.html#catalog">作品目錄</a><span aria-hidden="true">/</span>
+          <span>HW10 · HW10</span>
+        </nav>
+        <div class="work-hero-grid">
+          <div>
+            <div class="work-kicker">
+              <span class="week-badge">WEEK 10 · HW10</span>
+              <span class="pill">35 tests · PyPI 0.1.1</span>
+              <span class="pill">互動展示</span>
+            </div>
+            <h1>cafeteria-sim 排隊模擬套件</h1>
+            <p class="lede">SimPy 離散事件模擬：調整點餐窗口與取餐台、重播顧客動線、比較窗口數、用 optimize_staffing 找最低成本方案，已發佈 PyPI 0.1.1。</p>
+            <div class="meta-chips"><span class="meta-chip"><b>主題</b>學餐排隊的離散事件模擬與最低成本人力配置</span><span class="meta-chip"><b>技術</b>Python 3.10+、SimPy、argparse、unittest、setuptools、PyPI</span><span class="meta-chip"><b>測試</b>35 個 unittest；<code>test.sh</code>：PASS=14 FAIL=0；已發佈 PyPI 0.1.1</span><span class="meta-chip"><b>進入點</b><code>cafeteria-sim</code>（<code>homework/HW10</code>）</span></div>
+            <div class="work-actions">
+              <a class="btn btn-primary" href="../docs/hw10.html">讀完整原始 README</a>
+              <a class="btn btn-ghost" href="../source/HW10/">看原始碼資料夾 ↗</a>
+              <a class="btn btn-ghost" href="#lab">跳到互動展示 ↓</a>
+              <a class="btn btn-ghost" href="#overview">跳到重點整理 ↓</a>
+            </div>
+          </div>
+          <aside class="work-side-card" aria-label="週次導覽與快速連結">
+            <h2>切換週次</h2>
+            <div class="week-switcher" aria-label="切換週次"><a href="hw01.html">W01</a><a href="hw02.html">W02</a><a href="hw03.html">W03</a><a href="hw04.html">W04</a><a class="is-empty" href="hw05.html" title="HW5 未提供">W05</a><a href="hw06.html">W06</a><a href="hw07.html">W07</a><a href="hw08.html">W08</a><a href="hw09.html">W09</a><a class="is-current" href="hw10.html" aria-current="page">W10</a><a href="hw11.html">W11</a></div>
+            <h2>快速連結</h2>
+            <div class="side-links"><a href="../docs/hw10.html">完整原始 README <span>↗</span></a><a href="../source/HW10/">原始碼資料夾 <span>↗</span></a><a href="../index.html#catalog">回作品目錄 <span>→</span></a></div>
+            <h2 style="margin-top:16px">本機啟動</h2>
+            <pre class="terminal-pre" id="snippet-doc">cd homework/HW11
+python server.py
+# 開 http://127.0.0.1:8011/works/hw10.html</pre>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    
+<section class="interactive-section" id="lab" aria-labelledby="lab-title">
+  <div class="container">
+    <div class="interactive-head">
+      <p class="eyebrow">互動實驗室 · HW10 · 真實 SimPy 模擬</p>
+      <h2 id="lab-title">調整參數、重播顧客動線，再讓最佳化找出最低成本人力</h2>
+      <p>伺服器端直接執行 <code>cafeteria_sim</code>：拉動滑桿改變到達率、窗口與服務時間，看指標、時間軸動畫、窗口比較與人力最佳化怎麼變。</p>
+    </div>
+    
+    <div class="lab">
+      <div class="lab-grid sim-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <h3>模擬參數</h3>
+            <span class="status-dot" id="sim-status">待命</span>
+          </div>
+          <form id="hw10-sim-form" class="control-grid" novalidate>
+            <label class="control">
+              <span>到達率 <output for="sim-arrival">120 人/時</output></span>
+              <input id="sim-arrival" type="range" min="30" max="300" step="10" value="120">
+              <small>arrival_rate_per_hour：每小時抵達的顧客數</small>
+            </label>
+            <label class="control">
+              <span>點餐窗口數 <output for="sim-windows">3 個</output></span>
+              <input id="sim-windows" type="range" min="1" max="6" step="1" value="3">
+              <small>order_windows：同時服務的點餐窗口</small>
+            </label>
+            <label class="control">
+              <span>點餐平均服務時間 <output for="sim-order-mean">75 秒</output></span>
+              <input id="sim-order-mean" type="range" min="30" max="180" step="5" value="75">
+              <small>order_mean_s：指數分布的平均服務時間</small>
+            </label>
+            <label class="control">
+              <span>取餐台數（shared） <output for="sim-pickup-servers">2 個</output></span>
+              <input id="sim-pickup-servers" type="range" min="1" max="6" step="1" value="2">
+              <small>pickup_servers：共用取餐台數量</small>
+            </label>
+            <label class="control">
+              <span>取餐平均服務時間 <output for="sim-pickup-mean">45 秒</output></span>
+              <input id="sim-pickup-mean" type="range" min="15" max="120" step="5" value="45">
+              <small>pickup_mean_s：指數分布的平均服務時間</small>
+            </label>
+            <label class="control">
+              <span>模擬長度 <output for="sim-duration">60 分鐘</output></span>
+              <input id="sim-duration" type="range" min="15" max="180" step="5" value="60">
+              <small>duration_minutes：規劃時間範圍</small>
+            </label>
+            <label class="control">
+              <span>暖身時間 <output for="sim-warmup">5 分鐘</output></span>
+              <input id="sim-warmup" type="range" min="0" max="30" step="1" value="5">
+              <small>warmup_minutes：不列入統計，必須小於模擬長度</small>
+            </label>
+            <label class="control">
+              <span>隨機種子</span>
+              <input id="sim-seed" type="number" min="0" max="1000000" step="1" value="42">
+              <small>seed：相同種子可重現相同結果</small>
+            </label>
+            <div class="lab-actions" style="margin-top:2px">
+              <button class="btn btn-primary" type="submit" id="sim-run">執行模擬</button>
+              <button class="btn btn-ghost" type="button" id="sim-reset">還原預設</button>
+            </div>
+          </form>
+          <details class="cli-detail">
+            <summary>對應的 CLI 指令</summary>
+            <div class="terminal"><span class="term-prompt">$</span><code id="sim-cli"></code></div>
+          </details>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>模擬結果</h3>
+            <span class="hint" style="margin:0">SimPy 離散事件模擬 · 伺服器即時計算</span>
+          </div>
+          <div class="metric-cards">
+            <div class="metric is-accent" data-metric="total_wait_mean_s"><span>平均總等待</span><strong>—</strong><small>total_wait_mean_s</small></div>
+            <div class="metric" data-metric="total_wait_p95_s"><span>P95 總等待</span><strong>—</strong><small>total_wait_p95_s</small></div>
+            <div class="metric" data-metric="completion_rate"><span>完成率</span><strong>—</strong><small>completion_rate</small></div>
+            <div class="metric" data-metric="throughput_per_hour"><span>每小時吞吐量</span><strong>—</strong><small>throughput_per_hour</small></div>
+            <div class="metric" data-metric="order_utilization"><span>點餐窗口使用率</span><strong>—</strong><small>order_utilization</small></div>
+            <div class="metric" data-metric="pickup_utilization"><span>取餐台使用率</span><strong>—</strong><small>pickup_utilization</small></div>
+          </div>
+          <div class="sim-metrics-extra" id="sim-extra"></div>
+          <h4>顧客動線時間軸（實際模擬結果）</h4>
+          <div class="result-actions">
+            <button class="btn btn-ghost btn-sm" type="button" id="sim-play">▶ 播放</button>
+            <label class="inline-field">速度
+              <select id="sim-speed">
+                <option value="1">1×</option>
+                <option value="4" selected>4×</option>
+                <option value="10">10×</option>
+              </select>
+            </label>
+            <input id="sim-scrub" type="range" min="0" max="3600" step="10" value="3600" aria-label="模擬時間軸">
+            <span class="hint" id="sim-time-label" style="margin:0;font-family:var(--font-mono)">00:00</span>
+          </div>
+          <div class="sim-stage"><canvas id="sim-canvas" width="800" height="360" role="img" aria-label="顧客排隊動線時間軸"></canvas></div>
+          <div class="canvas-legend">
+            <span><i class="dot wait"></i>等待（點餐佇列／取餐佇列）</span>
+            <span><i class="dot order"></i>點餐服務</span>
+            <span><i class="dot pickup"></i>取餐服務</span>
+            <span><i class="dot done"></i>完成離開</span>
+          </div>
+          <p class="hint" id="sim-hover" style="margin-top:6px">將滑鼠移到顧客的長條上可查看等待時間；點擊長條可跳到該顧客離開的時間。</p>
+        </div>
+      </div>
+
+      <div class="lab-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <h3>窗口數比較（compare_windows）</h3>
+            <span class="status-dot" id="sim-compare-status">待命</span>
+          </div>
+          <p class="hint" style="margin-top:0">固定上方其他參數，只改變點餐窗口數 1–5，每個情境跑 3 次重現（共同隨機數），比較平均總等待時間。</p>
+          <div class="lab-actions">
+            <button class="btn btn-primary btn-sm" type="button" id="sim-compare-run">比較 1–5 個窗口</button>
+          </div>
+          <div class="sim-chart-wrap">
+            <h4>平均總等待時間（秒）</h4>
+            <div class="compare-chart" id="sim-compare-chart"><p class="hint" style="margin:0">按下按鈕執行比較。</p></div>
+            <p class="compare-note" id="sim-compare-note"></p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>人力最佳化（optimize_staffing）</h3>
+            <span class="status-dot" id="opt-status">待命</span>
+          </div>
+          <p class="hint" style="margin-top:0">窮舉點餐窗口（1 到上限）與取餐台的組合，找出同時滿足等待目標且成本最低的方案。成本：每個點餐窗口 $150/時、每個取餐台 $100/時。</p>
+          <form id="sim-optimize-form" class="lab-form" novalidate>
+            <div class="optimize-form" style="margin-top:12px">
+              <label class="field">平均總等待目標（秒）<input id="opt-target-mean" type="number" min="0" step="1" value="90"></label>
+              <label class="field">P95 目標（秒，可留空）<input id="opt-target-p95" type="number" min="0" step="1" value="180"></label>
+              <label class="field">最大窗口數<input id="opt-max-windows" type="number" min="1" max="6" step="1" value="6"></label>
+              <label class="field">最大取餐台數<input id="opt-max-servers" type="number" min="1" max="4" step="1" value="4"></label>
+              <label class="field">重現次數<input id="opt-reps" type="number" min="1" max="5" step="1" value="3"></label>
+            </div>
+            <div class="lab-actions" style="margin-top:10px">
+              <button class="btn btn-primary btn-sm" type="submit">找出最低成本方案</button>
+            </div>
+          </form>
+          <div class="plan-card" id="opt-plan" hidden style="margin-top:12px"></div>
+          <div class="sim-chart-wrap">
+            <h4>方案排行（前 6 名，達標優先）</h4>
+            <div class="school-table-wrap">
+              <table class="school-table" style="min-width:0">
+                <thead><tr><th>#</th><th>窗口 / 取餐台</th><th>成本/時</th><th>平均等待</th><th>P95 等待</th><th>結果</th></tr></thead>
+                <tbody id="opt-table"><tr><td colspan="6" class="empty-row">尚未執行最佳化。</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="hint">這個展示直接 import HW10 的 <code>cafeteria_sim</code> 套件（SimPy 4.1.2 位於 <code>HW10/.venv</code>），呼叫 <code>run_simulation</code>、<code>compare_windows</code>、<code>optimize_staffing</code>。指標定義與 CLI 相同：到達率是人/小時、服務時間是秒、模擬長度是分鐘；等候指標 <code>total_wait_*</code> 只含排隊，<code>system_time_*</code> 才是從到達至離開。</p>
+    </div>
+
+  </div>
+</section>
+
+
+    <section class="work-body" id="overview">
+      <div class="container">
+        <article class="prose" aria-label="本週重點整理">
+          <h3 id="ov-專案簡介">專案簡介</h3>
+<p>用 <strong>SimPy</strong> 建立的學餐排隊<strong>離散事件模擬（DES）</strong>套件。它模擬尖峰時段的多個點餐窗口、共用或分開的取餐動線、顧客不耐煩離開，並用模擬結果比較「多開一個窗口」能減少多少等候時間，最後在等候目標下找出最低成本的人力配置。</p>
+<ul><li>套件名稱：<code>cafeteria-sim</code></li><li>Python 模組：<code>cafeteria_sim</code></li><li>執行環境：Python 3.10+</li><li>執行期依賴：<code>simpy&gt;=4.1,&lt;5</code></li><li>授權：MIT</li></ul>
+<h3 id="ov-安裝">安裝</h3>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#ov-code-1" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="ov-code-1">pip install cafeteria-sim
+cafeteria-sim demo</code></pre></div>
+<p>專案頁面：<a href="https://pypi.org/project/cafeteria-sim/" target="_blank" rel="noopener">https://pypi.org/project/cafeteria-sim/</a></p>
+<p>從原始碼安裝：</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#ov-code-2" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="ov-code-2">cd homework/HW10
+python -m venv .venv
+.venv/Scripts/python -m pip install -e &quot;.[dev]&quot;   # Windows
+# source .venv/bin/activate &amp;&amp; pip install -e &quot;.[dev]&quot;   # macOS / Linux</code></pre></div>
+<h3 id="ov-命令列用法">命令列用法</h3>
+<p>單一情境：</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#ov-code-3" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="ov-code-3">cafeteria-sim run \
+  --arrival-rate 120 \
+  --duration 120 \
+  --warmup 10 \
+  --order-windows 3 \
+  --order-mean 75 \
+  --pickup-mode shared \
+  --pickup-servers 2 \
+  --pickup-mean 45 \
+  --seed 42</code></pre></div>
+<p>比較加開窗口：</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#ov-code-4" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="ov-code-4">cafeteria-sim compare \
+  --arrival-rate 120 \
+  --order-mean 75 \
+  --pickup-mode shared \
+  --pickup-servers 2 \
+  --pickup-mean 45 \
+  --windows 1,2,3,4,5 \
+  --replications 3</code></pre></div>
+<p>實際輸出重點：</p>
+<ul><li>只有 1 個窗口時容量約 48 人/小時，遠低於 120 人到達率，平均等候超過 1.5 小時。</li><li>3 個窗口時容量已足夠，平均總等候約 165 秒；取餐區成為下一個瓶頸。</li><li>4、5 個窗口的邊際效益快速下降，窗口使用率掉到 62%、47%。</li></ul>
+<p>最低成本人力配置：</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#ov-code-5" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="ov-code-5">cafeteria-sim optimize \
+  --arrival-rate 120 \
+  --order-mean 75 \
+  --pickup-mean 45 \
+  --target-mean-wait 180 \
+  --target-p95-wait 450 \
+  --max-order-windows 6 \
+  --max-pickup-servers 4 \
+  --order-cost 150 \
+  --pickup-cost 100 \
+  --replications 3</code></pre></div>
+<p>最佳解不是等候最短的方案，而是在<strong>滿足等候目標</strong>的前提下成本最低的方案。若目標太嚴苛、超過搜尋上限，指令會回傳非零結束碼並列出等候最短的候選方案。</p>
+<h3 id="ov-python-api">Python API</h3>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#ov-code-6" data-copy-msg="已複製 python 程式碼">複製</button></div><pre><code id="ov-code-6">from cafeteria_sim import SimulationConfig, compare_windows, run_simulation
+
+config = SimulationConfig(
+    arrival_rate_per_hour=120,
+    duration_minutes=120,
+    warmup_minutes=10,
+    order_windows=3,
+    order_mean_s=75,
+    pickup_mode=&quot;shared&quot;,
+    pickup_servers=2,
+    pickup_mean_s=45,
+    seed=42,
+)
+
+result = run_simulation(config)
+print(result.metrics[&quot;total_wait_mean_s&quot;])
+print(result.metrics[&quot;total_wait_p95_s&quot;])
+
+for scenario in compare_windows(config, [2, 3, 4], replications=3):
+    print(scenario.label, scenario.metrics[&quot;total_wait_mean_s&quot;])</code></pre></div>
+<p>也可以直接使用最佳化：</p>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#ov-code-7" data-copy-msg="已複製 python 程式碼">複製</button></div><pre><code id="ov-code-7">from cafeteria_sim import SimulationConfig, optimize_staffing
+
+plan = optimize_staffing(
+    SimulationConfig(arrival_rate_per_hour=120, order_mean_s=75, pickup_mean_s=45),
+    max_order_windows=6,
+    max_pickup_servers=4,
+    order_window_cost=150,
+    pickup_server_cost=100,
+    target_mean_wait_s=180,
+    target_p95_wait_s=450,
+    replications=3,
+)
+print(plan.best.order_windows, plan.best.pickup_servers, plan.best.hourly_cost)</code></pre></div>
+<p>完整範例見 <code>examples/quickstart.py</code>。</p>
+<h3 id="ov-模型與指標">模型與指標</h3>
+<ul><li>顧客以 Poisson 過程到達（指數分布間隔），到達率以「人/小時」設定。</li><li>服務時間分布可選 <code>exponential</code>、<code>deterministic</code>、<code>uniform</code>、<code>triangular</code>。</li><li>點餐窗口：每個窗口 capacity 1，顧客加入最短的窗口隊伍。</li><li>取餐模式：<code>shared</code>（共用取餐區）、<code>per_window</code>（每個窗口自己的取餐線）、<code>none</code>（只看點餐瓶頸）。</li><li>排隊上限可模擬 balk；耐心時間可模擬 renege。</li><li>暖機期間的顧客影響系統狀態，但不列入統計。</li><li>每次模擬使用固定 seed；多次 replication 使用 <code>seed, seed+1, ...</code>。</li><li>情境比較使用 common random numbers，降低不同情境之間的隨機差異。</li></ul>
+<p>主要指標：<code>arrivals</code>、<code>served</code>、<code>departures</code>、<code>abandoned</code>、<code>balked</code>、<code>reneged_order</code>、<code>reneged_pickup</code>、<code>completion_rate</code>、<code>throughput_per_hour</code>、<code>total_wait_*</code>、<code>system_time_*</code>、<code>*_utilization</code>、<code>avg_*_queue</code>、<code>max_*_queue</code>、<code>p95</code>。</p>
+<h3 id="ov-專案結構">專案結構</h3>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#ov-code-8" data-copy-msg="已複製 text 程式碼">複製</button></div><pre><code id="ov-code-8">homework/HW10/
+├── cafeteria_sim/
+│   ├── __init__.py
+│   ├── __main__.py
+│   ├── cli.py              # run / compare / optimize / demo
+│   ├── config.py           # 設定驗證與單位轉換
+│   ├── distributions.py    # 四種服務時間分布
+│   ├── metrics.py          # 百分位、排隊面積、最大重疊
+│   ├── optimization.py     # 模擬式整數人力搜尋
+│   ├── simulation.py       # SimPy 模型、顧客紀錄、統計
+│   └── py.typed
+├── examples/quickstart.py
+├── tests/                  # test_cli/config/distributions/metrics/optimization/simulation
+├── tash.sh/                # 測試入口、報告、artifacts
+├── LICENSE
+├── pyproject.toml
+├── test.sh
+└── README.md</code></pre></div>
+<h3 id="ov-測試打包與發佈">測試、打包與發佈</h3>
+<p>在 <code>homework/HW10</code> 執行：</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#ov-code-9" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="ov-code-9">bash test.sh
+# 或 bash tash.sh/test.sh</code></pre></div>
+<p>目前已驗證：</p>
+<ul><li><code>test.sh</code>：<strong>PASS=14 FAIL=0</strong>，報告在 <code>tash.sh/test-report.txt</code>。</li><li>35 個 unittest 全數通過。</li><li><code>python -m build</code> 成功產生 <code>cafeteria_sim-0.1.1.tar.gz</code> 與<code>cafeteria_sim-0.1.1-py3-none-any.whl</code>。</li><li><code>twine check</code> 通過。</li><li>wheel 安裝到乾淨虛擬環境後，<code>cafeteria-sim demo</code> 可正常執行。</li><li>已發佈至 PyPI 0.1.1：<a href="https://pypi.org/project/cafeteria-sim/" target="_blank" rel="noopener">https://pypi.org/project/cafeteria-sim/</a></li></ul>
+<h3 id="ov-ai-使用說明摘要">AI 使用說明摘要</h3>
+<p>HW10 的 README 第 12 節（同步顯示於 PyPI 專案頁）提供給 AI 助手使用的完整說明，重點包括：</p>
+<ul><li>先確認單位：到達率是人/小時、服務時間是秒、模擬長度是分鐘。</li><li>等候指標是 <code>total_wait_*</code>（只含排隊）；<code>system_time_*</code> 才是從到達至離開的總時間。</li><li>若 <code>completion_rate &lt; 1</code>，要說明是 balk 還是 renege 造成。</li><li>變更窗口數或人力時，使用相同 seed（common random numbers）以降低比較噪聲。</li><li>正式結論建議 <code>replications &gt;= 3</code>，並報告變異。</li><li>不要捏造套件未提供的參數或指標；需要新功能時明確說「目前不支援」。</li></ul>
+<p>驗證 AI 產生的程式：</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#ov-code-10" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="ov-code-10">python -m unittest discover -s tests -v
+python -m cafeteria_sim run --json --seed 42</code></pre></div>
+<h3 id="ov-限制與備註">限制與備註</h3>
+<ul><li>菜單只有一種服務時間分布，沒有區分不同餐點的差異。</li><li>顧客以最短隊伍選擇窗口，沒有考慮品牌偏好或熟客動線。</li><li>耐心時間固定用指數分布，尚未支援常數或歷史資料擬合。</li><li>假設人力在模擬期間固定，不處理輪班、休息與跨時段人力調整。</li><li>模擬結果為隨機估計；正式決策建議增加 <code>replications</code> 並報告信賴區間（目前輸出平均值與百分位，未提供信賴區間）。</li></ul>
+        </article>
+        <aside class="toc" aria-label="本頁目錄">
+          <p class="toc-title">本頁目錄</p>
+          <ul><li class="toc-sub"><a href="#ov-專案簡介">專案簡介</a></li><li class="toc-sub"><a href="#ov-安裝">安裝</a></li><li class="toc-sub"><a href="#ov-命令列用法">命令列用法</a></li><li class="toc-sub"><a href="#ov-python-api">Python API</a></li><li class="toc-sub"><a href="#ov-模型與指標">模型與指標</a></li><li class="toc-sub"><a href="#ov-專案結構">專案結構</a></li><li class="toc-sub"><a href="#ov-測試打包與發佈">測試、打包與發佈</a></li><li class="toc-sub"><a href="#ov-ai-使用說明摘要">AI 使用說明摘要</a></li><li class="toc-sub"><a href="#ov-限制與備註">限制與備註</a></li></ul>
+          <div class="toc-links"><a href="../docs/hw10.html">完整原始 README →</a><a href="../source/HW10/">原始碼資料夾 →</a><a href="../index.html#catalog">回作品目錄 →</a></div>
+        </aside>
+      </div>
+    </section>
+
+    <div class="container">
+      <nav class="prev-next" aria-label="前後週導覽"><a class="" href="hw09.html"><span class="pn-label">← 上一週 · HW9</span><span class="pn-title">DINO RUN on Cloudflare + D1</span></a><a class="is-next" href="hw11.html"><span class="pn-label">下一週 → · HW11</span><span class="pn-title">作業總覽、PyPI 發佈與 AI 使用說明</span></a></nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© <span data-year>2026</span> 現代軟體工程作業總覽 · HW11 · 所有資料取自 repo 內的原始 README 與程式。</p>
+      <div class="footer-links">
+        <a href="../index.html#catalog">作品目錄</a>
+        <a href="../docs/hw11.html">HW11 原始文件</a>
+        <a href="../index.html#run">本機啟動</a>
+        <a href="https://pypi.org/project/cafeteria-sim/" target="_blank" rel="noopener">PyPI cafeteria-sim ↗</a>
+      </div>
+    </div>
+  </footer>
+  <script src="../assets/app.js"></script>
+  <script src="../assets/hw10.js"></script>
+</body>
+</html>

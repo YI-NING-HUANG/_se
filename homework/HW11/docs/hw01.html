@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HW1 原始 README · HW1：做一個類似 curl 的程式（mycurl / mycurl2） · 現代軟體工程作品總覽</title>
+  <meta name="description" content="homework/HW01/README.md 的完整內容（由 HW11 展示站自動渲染）。">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <script>(function(){var t='light';try{var s=localStorage.getItem('hw11-theme');if(s==='dark'||s==='light'){t=s;}else if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}}catch(e){}document.documentElement.setAttribute('data-theme',t);document.documentElement.classList.add('js');})();</script>
+  <link rel="stylesheet" href="../assets/base.css">
+  <link rel="stylesheet" href="../assets/labs.css">
+  <style>:root { --accent: #0f766e; }</style>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳至主要內容</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
+        <span class="brand-text">
+          <strong>現代軟體工程 · 作品總覽</strong>
+          <small>HW1–HW11 · 互動展示</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="主要導覽">
+        <a href="../index.html#catalog">作品目錄</a>
+        <a class="nav-secondary" href="../index.html#run">本機啟動</a>
+        <a class="nav-secondary" href="../index.html#stack">技術棧</a>
+        <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="切換深色／淺色主題" title="切換主題">
+          <span class="sun" aria-hidden="true">☀</span>
+          <span class="moon" aria-hidden="true">☾</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+  <div class="offline-banner" role="note">目前以 <code>file://</code> 直接開啟檔案：頁面與文件可以閱讀，但互動實驗、iframe 展示與 API 需要本機伺服器。請在 <code>homework/HW11</code> 執行 <code>python server.py</code>，再開 <code>http://127.0.0.1:8011/</code>。</div>
+  <main id="main">
+    <section class="work-hero">
+      <div class="container">
+        <nav class="crumbs" aria-label="麵包屑"><a href="../index.html">首頁</a><span aria-hidden="true">/</span><a href="../index.html#catalog">作品目錄</a><span aria-hidden="true">/</span><a href="../works/hw01.html">HW1 展示</a><span aria-hidden="true">/</span><span>原始 README</span></nav>
+        <div class="work-kicker"><span class="week-badge">HW01 · HW01</span><span class="pill">原始 README</span></div>
+        <h1>HW1：做一個類似 curl 的程式（mycurl / mycurl2）</h1>
+        <p class="lede">這是 <code>homework/HW01/README.md</code> 的完整原始內容，連結與路徑已自動改寫成本站可開啟的位置；原始碼檔案由伺服器的 <code>/source/</code> 路由提供。</p>
+        <div class="work-actions"><a class="btn btn-primary" href="../works/hw01.html">← 回 HW1 互動展示</a><a class="btn btn-ghost" href="../source/HW01/">看原始碼資料夾 ↗</a><a class="btn btn-ghost" href="homework.html">作業索引文件</a></div>
+      </div>
+    </section>
+
+    <section class="work-body">
+      <div class="container">
+        <article class="prose doc-body" aria-label="原始文件內容">
+          <blockquote><p>線上展示頁（排版版）：<a href="https://yi-ning-huang.github.io/_se/homework/HW01/mycurl/" target="_blank" rel="noopener">https://yi-ning-huang.github.io/_se/homework/HW01/mycurl/</a><br>本機雙擊即看：<code>mycurl/index.html</code></p></blockquote>
+<h2 id="doc-1-專案簡介動機與介紹">1 · 專案簡介（動機與介紹）</h2>
+<p><strong>mycurl</strong> 是一個「最小可用版的 curl」：用<strong>純 Python 標準函式庫</strong>寫成的命令列 HTTP 客戶端。你在終端機給它 URL 和選項，它就發出 HTTP 請求，把伺服器回傳的內容印出來或存成檔案。</p>
+<p><strong>為什麼做這個？</strong> curl 是每個工程師都會用到的網路工具，但它功能龐大、原始碼複雜。這個專案的動機就是「把最常用的那一圈功能親手做出來」：只用 <code>urllib + ssl + argparse</code>、不裝任何套件，藉此搞懂 HTTP 請求／回應、命令列參數設計、以及結束碼與輸出流這些實務細節。<code>mycurl2.py</code> 則是它的超集——直接沿用同一套核心，再把結果包裝成網頁，方便展示與操作。</p>
+<h2 id="doc-2-舉個例子">2 · 舉個例子</h2>
+<p>在 repo 根目錄執行這一行：</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-1" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="doc-code-1">python homework/HW01/mycurl/mycurl.py https://example.com</code></pre></div>
+<p>發生了什麼事？</p>
+<ol><li>mycurl 對 <code>example.com</code> 發出 <code>GET / HTTP/1.1</code> 請求。</li><li>伺服器回傳 <code>HTTP 200</code> 加上一份 HTML（body）。</li><li>mycurl 把 body 原樣印到終端機，你會看到 <code>&lt;title&gt;Example Domain&lt;/title&gt;…</code>。</li></ol>
+<p>就這樣——給 URL，拿回內容。這就是整個專案的核心。</p>
+<h2 id="doc-3-設備需求">3 · 設備需求</h2>
+<ul><li><strong>Python 3.8 以上</strong>，僅此一樣。先檢查版本：<code>python --version</code></li><li><strong>不用安裝任何套件</strong>：只用標準函式庫（<code>urllib / ssl / argparse</code>），沒有 <code>pip install</code>，拿到就能跑。</li><li><strong>作業系統</strong>：Windows / macOS / Linux 都可以。</li><li><strong>Windows 注意</strong>：如果是 Microsoft Store 帶的假 python，請改去 python.org 安裝正版 Python。</li></ul>
+<h2 id="doc-4-使用方法">4 · 使用方法</h2>
+<p>基本語法：</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-2" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="doc-code-2">python homework/HW01/mycurl/mycurl.py [選項] URL</code></pre></div>
+<ul><li><strong>指定方法</strong>：<code>-X POST</code>；不指定時，有 <code>-d</code> 就是 POST，否則 GET。</li><li><strong>自訂請求</strong>：<code>-H &quot;Key: Value&quot;</code> 加標頭（可重複）；<code>-d &quot;a=1&quot;</code> 送資料，<code>@檔案</code> 從檔讀；<code>--json &#x27;{&quot;a&quot;:1}&#x27;</code> 送 JSON。</li><li><strong>輸出控制</strong>：預設 body 印到螢幕；<code>-o 檔名</code> 存檔；<code>-i</code> 連回應標頭一起顯示。</li><li><strong>除錯與行為</strong>：<code>-v</code> 顯示來往過程；<code>-L</code> 跟隨重新導向；<code>--fail</code> 遇到 HTTP 錯誤回結束碼 22；<code>-s</code> 安靜模式。</li></ul>
+<h2 id="doc-5-快速開始首次操作流程">5 · 快速開始（首次操作流程）</h2>
+<ol><li><strong>開啟終端機</strong>，切換到專案根目錄（能看到 <code>homework/</code> 的那層）。</li><li><strong>確認 Python</strong>：<code>python --version</code>，有印出 3.8 以上就算過關。</li><li><strong>跑第一個請求</strong>：<code>python homework/HW01/mycurl/mycurl.py https://example.com</code>，看到 HTML 印出來就是成功。</li><li><strong>加上選項玩玩看</strong>：<code>python homework/HW01/mycurl/mycurl.py -v https://httpbin.org/get</code></li><li><strong>存檔或轉網頁</strong>：<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-3" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="doc-code-3">python homework/HW01/mycurl/mycurl.py -H &quot;X-Token: abc&quot; -i -o out.json https://httpbin.org/get
+python homework/HW01/mycurl/mycurl2.py -i https://example.com --html-out report.html</code></pre></div></li><li><strong>完整驗證</strong>：<code>python -m unittest discover -s homework/HW01/mycurl/tests -v</code></li></ol>
+<h2 id="doc-6-curl-對照表">6 · curl 對照表</h2>
+<div class="table-wrap"><table><thead><tr><th>curl</th><th>mycurl / mycurl2</th><th>說明</th></tr></thead><tbody><tr><td><code>curl URL</code></td><td><code>python mycurl.py URL</code></td><td>GET 並把 body 印到 stdout</td></tr><tr><td><code>-X POST</code></td><td>相同</td><td>預設有 <code>-d</code> 則 POST，否則 GET</td></tr><tr><td><code>-H &quot;K: V&quot;</code></td><td>相同（可重複）</td><td>自訂標頭</td></tr><tr><td><code>-d &quot;a=1&quot;</code></td><td>相同，多個用 <code>&amp;</code> 接；<code>@file</code> 從檔讀</td><td>請求 body</td></tr><tr><td><code>--json</code></td><td><code>--json &#x27;{&quot;a&quot;:1}&#x27;</code></td><td>自動加 JSON Content-Type</td></tr><tr><td><code>-o / -O</code></td><td>相同</td><td>存檔／用遠端檔名存檔</td></tr><tr><td><code>-i / -v / -L</code></td><td>相同</td><td>含回應標頭／顯示過程／跟隨 3xx（+ <code>--max-redirs</code>）</td></tr><tr><td><code>-u / -A / -k / -f / -s</code></td><td>相同</td><td>Basic 認證／User-Agent／略過 SSL／失敗回 22／安靜</td></tr></tbody></table></div>
+<p>結束碼對齊 curl：<code>0</code> 成功 · <code>2</code> 參數錯誤 · <code>7</code> 連線失敗 · <code>22</code> HTTP 錯誤（+<code>--fail</code>）· <code>23</code> 寫檔失敗 · <code>26</code> 讀檔失敗 · <code>28</code> 逾時。</p>
+<h2 id="doc-7-mycurl2-多了什麼超集加值">7 · mycurl2 多了什麼（超集加值）</h2>
+<p><code>mycurl2.py</code> 直接 import <code>mycurl.py</code> 的核心（parser 繼承、請求共用 <code>do_request</code>），行為保證一致，另加：</p>
+<ul><li><code>--html-out FILE</code>：回應包裝成排版過的 HTML 報告（狀態、請求／回應標頭、內容預覽）。</li><li><code>--serve [PORT]</code>：本機網頁操作介面（只聽 127.0.0.1），瀏覽器填表單、後端發送、結果顯示成網頁。<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-4" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="doc-code-4">python homework/HW01/mycurl/mycurl2.py --serve 8080
+# 開 http://127.0.0.1:8080/</code></pre></div></li><li><code>--demo-out FILE</code>：產生專案介紹頁 <code>index.html</code>。</li></ul>
+<h2 id="doc-8-實作重點報告可寫">8 · 實作重點（報告可寫）</h2>
+<ol><li>自訂 <code>NoRedirect(HTTPRedirectHandler)</code> 擋掉自動導向，自己依 <code>-L</code> 手動跟，<code>-v</code> 才能印出每一站的 <code>&gt;</code>／<code>&lt;</code>。</li><li><code>HTTPError</code> 照常回傳 status + body，只有加 <code>--fail</code> 才回結束碼 22。</li><li>body 用 <code>sys.stdout.buffer</code> 寫 bytes（圖片／二進位不爛掉）；<code>-v</code> 全走 stderr，不污染 pipe／存檔。</li><li>mycurl2 的 parser 直接繼承 mycurl，請求核心直接呼叫 <code>do_request</code>，所以「功能一樣」是結構保證，不是口頭保證。</li></ol>
+<h2 id="doc-9-專案結構">9 · 專案結構</h2>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-5" data-copy-msg="已複製 text 程式碼">複製</button></div><pre><code id="doc-code-5">homework/HW01/mycurl/
+  mycurl.py        # 主程式（約 309 行，核心）
+  mycurl2.py       # 超集：import mycurl + --html-out/--serve/--demo-out
+  index.html       # 介紹頁（雙擊用瀏覽器開；線上版見上方連結）
+  mycurl.html      # mycurl.py 原始碼瀏覽頁
+  mycurl2.html     # mycurl2.py 原始碼瀏覽頁
+  test.sh          # 一鍵檢測腳本
+  test-report.txt  # 最新檢測紀錄
+  tests/           # 13 個單元測試（本機 http.server，不需外網）
+  README.md        # mycurl 詳細文件</code></pre></div>
+<h2 id="doc-10-測試testsh">10 · 測試（test.sh）</h2>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-6" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="doc-code-6">bash homework/HW01/mycurl/test.sh 2&gt;&amp;1 | tee homework/HW01/mycurl/test-report.txt</code></pre></div>
+<p>最新結果：<strong>PASS=14 FAIL=0，ALL CHECKS PASSED</strong>（含基本指令、13 個單元測試、實機請求、兩支輸出一致性、<code>--html-out</code>、<code>--serve</code>），完整過程見 <code>mycurl/test-report.txt</code>（也會自動內嵌進 <code>index.html</code> 最底下一節）。</p>
+        </article>
+        <aside class="toc" aria-label="文件目錄">
+          <p class="toc-title">文件目錄</p>
+          <ul><li class="toc-top"><a href="#doc-1-專案簡介動機與介紹">1 · 專案簡介（動機與介紹）</a></li><li class="toc-top"><a href="#doc-2-舉個例子">2 · 舉個例子</a></li><li class="toc-top"><a href="#doc-3-設備需求">3 · 設備需求</a></li><li class="toc-top"><a href="#doc-4-使用方法">4 · 使用方法</a></li><li class="toc-top"><a href="#doc-5-快速開始首次操作流程">5 · 快速開始（首次操作流程）</a></li><li class="toc-top"><a href="#doc-6-curl-對照表">6 · curl 對照表</a></li><li class="toc-top"><a href="#doc-7-mycurl2-多了什麼超集加值">7 · mycurl2 多了什麼（超集加值）</a></li><li class="toc-top"><a href="#doc-8-實作重點報告可寫">8 · 實作重點（報告可寫）</a></li><li class="toc-top"><a href="#doc-9-專案結構">9 · 專案結構</a></li><li class="toc-top"><a href="#doc-10-測試testsh">10 · 測試（test.sh）</a></li></ul>
+          <div class="toc-links"><a href="../works/hw01.html">回 HW1 互動展示 →</a><a href="../source/HW01/">原始碼資料夾 →</a><a href="homework.html">作業索引文件 →</a><a href="../index.html#catalog">回作品目錄 →</a></div>
+        </aside>
+      </div>
+    </section>
+
+    <div class="container">
+      <nav class="prev-next" aria-label="前後週導覽"><a class="is-empty" href="#main" tabindex="-1" aria-hidden="true"></a><a class="is-next" href="hw02.html"><span class="pn-label">下一週 → · HW2</span><span class="pn-title">校務系統 Web 應用（三個版本）</span></a></nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© <span data-year>2026</span> 現代軟體工程作業總覽 · HW11 · 所有資料取自 repo 內的原始 README 與程式。</p>
+      <div class="footer-links">
+        <a href="../index.html#catalog">作品目錄</a>
+        <a href="../docs/hw11.html">HW11 原始文件</a>
+        <a href="../index.html#run">本機啟動</a>
+        <a href="https://pypi.org/project/cafeteria-sim/" target="_blank" rel="noopener">PyPI cafeteria-sim ↗</a>
+      </div>
+    </div>
+  </footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HW9 · DINO RUN on Cloudflare + D1 · 現代軟體工程作品總覽</title>
+  <meta name="description" content="HW9（HW09）把 HW7 的小恐龍搬到 Cloudflare：Static Assets 前端 + Workers 排行榜 API + D1 資料庫，並提供單檔 HTML 分享版。">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <script>(function(){var t='light';try{var s=localStorage.getItem('hw11-theme');if(s==='dark'||s==='light'){t=s;}else if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}}catch(e){}document.documentElement.setAttribute('data-theme',t);document.documentElement.classList.add('js');})();</script>
+  <link rel="stylesheet" href="../assets/base.css">
+  <link rel="stylesheet" href="../assets/labs.css">
+  <style>:root { --accent: #be123c; }</style>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳至主要內容</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
+        <span class="brand-text">
+          <strong>現代軟體工程 · 作品總覽</strong>
+          <small>HW1–HW11 · 互動展示</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="主要導覽">
+        <a href="../index.html#catalog">作品目錄</a>
+        <a class="nav-secondary" href="../index.html#run">本機啟動</a>
+        <a class="nav-secondary" href="../index.html#stack">技術棧</a>
+        <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="切換深色／淺色主題" title="切換主題">
+          <span class="sun" aria-hidden="true">☀</span>
+          <span class="moon" aria-hidden="true">☾</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+  <div class="offline-banner" role="note">目前以 <code>file://</code> 直接開啟檔案：頁面與文件可以閱讀，但互動實驗、iframe 展示與 API 需要本機伺服器。請在 <code>homework/HW11</code> 執行 <code>python server.py</code>，再開 <code>http://127.0.0.1:8011/</code>。</div>
+  <main id="main">
+    <section class="work-hero">
+      <div class="container">
+        <nav class="crumbs" aria-label="麵包屑">
+          <a href="../index.html">首頁</a><span aria-hidden="true">/</span>
+          <a href="../index.html#catalog">作品目錄</a><span aria-hidden="true">/</span>
+          <span>HW9 · HW09</span>
+        </nav>
+        <div class="work-hero-grid">
+          <div>
+            <div class="work-kicker">
+              <span class="week-badge">WEEK 09 · HW09</span>
+              <span class="pill">22 tests PASS=22</span>
+              <span class="pill">互動展示</span>
+            </div>
+            <h1>DINO RUN on Cloudflare + D1</h1>
+            <p class="lede">把 HW7 的小恐龍搬到 Cloudflare：Static Assets 前端 + Workers 排行榜 API + D1 資料庫，並提供單檔 HTML 分享版。</p>
+            <div class="meta-chips"><span class="meta-chip"><b>主題</b>把 HW7 的小恐龍搬到 Cloudflare，排行榜上雲</span><span class="meta-chip"><b>技術</b>Cloudflare Workers、Static Assets、D1、Wrangler、JavaScript</span><span class="meta-chip"><b>測試</b>22 個測試（7 unit + 15 API/整合），PASS=22 FAIL=0</span><span class="meta-chip"><b>進入點</b><code>homework/HW09/</code>（<code>npm run dev</code>）</span></div>
+            <div class="work-actions">
+              <a class="btn btn-primary" href="../docs/hw09.html">讀完整原始 README</a>
+              <a class="btn btn-ghost" href="../source/HW09/">看原始碼資料夾 ↗</a>
+              <a class="btn btn-ghost" href="#lab">跳到互動展示 ↓</a>
+              <a class="btn btn-ghost" href="#overview">跳到重點整理 ↓</a>
+            </div>
+          </div>
+          <aside class="work-side-card" aria-label="週次導覽與快速連結">
+            <h2>切換週次</h2>
+            <div class="week-switcher" aria-label="切換週次"><a href="hw01.html">W01</a><a href="hw02.html">W02</a><a href="hw03.html">W03</a><a href="hw04.html">W04</a><a class="is-empty" href="hw05.html" title="HW5 未提供">W05</a><a href="hw06.html">W06</a><a href="hw07.html">W07</a><a href="hw08.html">W08</a><a class="is-current" href="hw09.html" aria-current="page">W09</a><a href="hw10.html">W10</a><a href="hw11.html">W11</a></div>
+            <h2>快速連結</h2>
+            <div class="side-links"><a href="../docs/hw09.html">完整原始 README <span>↗</span></a><a href="../source/HW09/">原始碼資料夾 <span>↗</span></a><a href="../index.html#catalog">回作品目錄 <span>→</span></a></div>
+            <h2 style="margin-top:16px">本機啟動</h2>
+            <pre class="terminal-pre" id="snippet-doc">cd homework/HW11
+python server.py
+# 開 http://127.0.0.1:8011/works/hw09.html</pre>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    
+<section class="interactive-section" id="lab" aria-labelledby="lab-title">
+  <div class="container">
+    <div class="interactive-head">
+      <p class="eyebrow">原始展示 · HW09 · 上雲版小恐龍</p>
+      <h2 id="lab-title">DINO RUN on Cloudflare：Workers + D1 版直接玩</h2>
+      <p>嵌入 HW09 的原始前端，並由本機伺服器模擬 Workers 的排行榜 API 契約；工具列可全螢幕或另開分頁。</p>
+    </div>
+    
+    <div class="demo-frame-lab" data-demo>
+      
+      <div class="demo-toolbar">
+        <div>
+          <strong>DINO RUN on Cloudflare：Workers + D1</strong>
+          <span class="muted">HW09 真實遊戲 · 同一套小恐龍 + Cloudflare 排行榜 API（22 tests）</span>
+        </div>
+        <div class="demo-actions">
+          <button class="btn btn-ghost btn-sm" type="button" data-demo-action="reload">重新載入</button>
+          <button class="btn btn-ghost btn-sm" type="button" data-demo-action="newtab">另開分頁 ↗</button>
+          <button class="btn btn-ghost btn-sm" type="button" data-demo-action="fullscreen">全螢幕</button>
+        </div>
+      </div>
+
+      <iframe class="demo-frame demo-frame-game" src="../demos/hw09/" data-default-src="../demos/hw09/" title="HW09 DINO RUN on Cloudflare 遊戲" loading="lazy"></iframe>
+      
+      <div class="game-meta" data-api-console>
+        <div class="panel-head" style="margin:0">
+          <strong>排行榜 API 測試台（HW09 · Workers + D1 版本）</strong>
+          <span class="status-dot" data-api-status>待命</span>
+        </div>
+        <div class="api-quick">
+          <span>快速測試：</span>
+          <button class="chip" type="button" data-api-get="/api/scores?limit=5">GET /api/scores?limit=5</button>
+          <button class="chip" type="button" data-api-get="/api/stats">GET /api/stats</button>
+          <button class="chip" type="button" data-api-get="/api/health">GET /api/health</button>
+        </div>
+        <form class="inline-form" data-score-form>
+          <label>名字 <input name="name" type="text" maxlength="16" value="訪客" autocomplete="off"></label>
+          <label>分數 <input name="score" type="number" min="0" max="1000000" step="1" value="128"></label>
+          <button class="btn btn-primary btn-sm" type="submit">POST 新增分數</button>
+        </form>
+        <pre class="terminal-pre" data-api-out style="margin:0;max-height:230px"></pre>
+        <p class="hint" style="margin:0">遊戲的 <code>game.js</code> 就是呼叫畫面上這幾個 <code>/api/…</code> 端點；分數會寫進 <code>HW11/.data/dino_scores.db</code>，HW7 與 HW9 兩個小恐龍共用同一份排行榜。名字限 1–16 字、分數限 0–1000000。</p>
+      </div>
+
+      <p class="frame-note">這是 HW09 的 <code>public/</code> 原始前端：玩法與 HW07 相同，但排行榜 API 的正式部署在 Cloudflare Workers + D1。本機展示由伺服器提供相同契約的 <code>/api/scores</code>、<code>/api/stats</code>、<code>/api/health</code>，所以分數會和 HW07 共用同一個 SQLite 檔。想看單檔 HTML 分享版與 <code>wrangler</code> 部署步驟，請見下方 README。</p>
+    </div>
+
+  </div>
+</section>
+
+
+    <section class="work-body" id="overview">
+      <div class="container">
+        <article class="prose" aria-label="本週重點整理">
+          <h3 id="ov-專案簡介">專案簡介</h3>
+<p>HW9 延續 HW7 的 DINO RUN，把「Python <code>ThreadingHTTPServer</code> + 本機 SQLite」換成「Cloudflare Worker + D1」，其餘前端與 API 契約盡量沿用：</p>
+<ul><li><strong>保留 HW7 的成果</strong>：Canvas 遊戲、<code>style.css</code>、<code>index.html</code>、Service Worker、PWA manifest 全部沿用。</li><li><strong>補上 HW7 的缺口</strong>：排行榜不再需要自己開伺服器，任何人打開同一網址都會看到同一份全球排行榜。</li><li><strong>保持 API 相容</strong>：<code>/api/health</code>、<code>/api/scores</code>、<code>/api/stats</code> 與 HW7 格式一致。</li><li><strong>增加分享方式</strong>：除 Cloudflare 完整版，還能產生單檔 HTML 放到 GitHub Pages。</li></ul>
+<h3 id="ov-系統架構">系統架構</h3>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#ov-code-1" data-copy-msg="已複製 text 程式碼">複製</button></div><pre><code id="ov-code-1">                        Browser
+                           │
+          ┌────────────────┴─────────────────┐
+          │                                  │
+          ▼                                  ▼
+  靜態資源請求                          /api/* 請求
+  / /style.css /game.js                 /api/health
+  /manifest.webmanifest                 /api/scores
+  /sw.js /icon.svg                      /api/stats
+          │                                  │
+          ▼                                  ▼
+  Cloudflare Static Assets          Cloudflare Worker
+  （public/ 目錄）                   （src/index.js）
+                                             │
+                                             ▼
+                                    Cloudflare D1
+                                    scores 資料表</code></pre></div>
+<blockquote><p>名詞區分：<strong>Cloudflare Worker</strong> 是跑在 Cloudflare 邊緣網路上的伺服器端程式；<br><strong>Service Worker</strong> 是瀏覽器裡的離線快取代理。兩者名字很像，但完全不同。</p></blockquote>
+<h3 id="ov-核心功能">核心功能</h3>
+<ul><li>無限跑酷、仙人掌與翼龍、速度與分數、晝夜變化、Web Audio 音效、手機觸控。</li><li>遊戲結束後可輸入 1～16 字名字，把分數送到 Cloudflare D1。</li><li>排行榜顯示 Top 10、總場次、最高分、平均分；同分時先送出的人排名較前。</li><li>API 使用 <code>ORDER BY score DESC, id ASC</code>，並以參數化查詢計算排名。</li><li>排行榜不快取（<code>Cache-Control: no-store</code>），避免看到過期結果。</li><li>輸入驗證、16 KiB body 上限、SQL injection 防護、XSS 防護、CORS。</li><li>單檔 HTML 版可放 GitHub Pages，透過 CORS 呼叫同一個 Worker API。</li></ul>
+<h3 id="ov-本機開發">本機開發</h3>
+<p>在 <code>homework/HW09</code> 資料夾執行：</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#ov-code-2" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="ov-code-2">npm install
+npm run db:migrate:local
+npm run dev
+# 開 http://localhost:8787/</code></pre></div>
+<p>常用指令：</p>
+<div class="table-wrap"><table><thead><tr><th>指令</th><th>作用</th></tr></thead><tbody><tr><td><code>npm run dev</code></td><td>套用本機 migration 並啟動 <code>wrangler dev</code></td></tr><tr><td><code>npm run db:migrate:local</code></td><td>對本機 D1 套用 <code>migrations/</code></td></tr><tr><td><code>npm run db:migrate:remote</code></td><td>對雲端 D1 套用 migration（部署前）</td></tr><tr><td><code>npm run deploy</code></td><td><code>wrangler deploy</code> 部署到 Cloudflare</td></tr><tr><td><code>npm test</code></td><td>執行 <code>bash test.sh</code> 全套測試</td></tr></tbody></table></div>
+<h3 id="ov-部署到自己的-cloudflare-帳號">部署到自己的 Cloudflare 帳號</h3>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#ov-code-3" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="ov-code-3">npx wrangler login
+npx wrangler d1 create hw9-dino-run
+# 將輸出的 database_id 填進 wrangler.jsonc
+npm run db:migrate:remote
+npm run deploy</code></pre></div>
+<p>部署後可用以下指令驗證：</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#ov-code-4" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="ov-code-4">curl https://你的-worker.workers.dev/api/health
+curl https://你的-worker.workers.dev/api/scores</code></pre></div>
+<p>沒有帳號也可使用 Wrangler temporary preview 帳號展示，但約 60 分鐘後失效；長期展示請照正式步驟部署到自己的帳號。</p>
+<h3 id="ov-單檔-html-分享版">單檔 HTML 分享版</h3>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#ov-code-5" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="ov-code-5">npm run build:standalone</code></pre></div>
+<p>產生 <code>HW09/index.html</code>（約 44 KB），內含遊戲 HTML、CSS、JavaScript、data URI 圖示，並連回同一個 Cloudflare Worker + D1。可放到 GitHub Pages 或任何靜態空間。</p>
+<h3 id="ov-api-規格">API 規格</h3>
+<div class="table-wrap"><table><thead><tr><th>Method</th><th>Path</th><th>說明</th></tr></thead><tbody><tr><td><code>GET</code></td><td><code>/api/health</code></td><td>回報 Workers + D1 健康狀態</td></tr><tr><td><code>GET</code></td><td><code>/api/scores?limit=10</code></td><td>Top N 排行榜與統計（<code>limit</code> 1～50）</td></tr><tr><td><code>GET</code></td><td><code>/api/stats</code></td><td>總場次、最高分、平均分</td></tr><tr><td><code>POST</code></td><td><code>/api/scores</code></td><td>新增分數，成功回 <code>201 Created</code> 與排名</td></tr></tbody></table></div>
+<p>錯誤狀態：<code>400</code> 格式／範圍錯誤、<code>404</code> 未知 API、<code>405</code> 方法不支援、<code>413</code> body 超過 16 KiB、<code>500</code> D1 失敗。所有 API 回應帶有<code>Cache-Control: no-store</code> 與 <code>X-Content-Type-Options: nosniff</code>。</p>
+<h3 id="ov-專案結構">專案結構</h3>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#ov-code-6" data-copy-msg="已複製 text 程式碼">複製</button></div><pre><code id="ov-code-6">HW09/
+├── index.html                    # 單檔分享版（由 build:standalone 產生）
+├── package.json
+├── wrangler.jsonc                # Worker、Static Assets、D1 綁定
+├── scripts/build-standalone.mjs  # 把 public/ 內嵌成單一 index.html
+├── migrations/0001_init.sql      # scores 資料表與排名索引
+├── src/index.js                  # Cloudflare Worker API
+├── public/                       # 由 Static Assets 託管
+│   ├── index.html
+│   ├── style.css
+│   ├── game.js
+│   ├── sw.js
+│   ├── manifest.webmanifest
+│   └── icon.svg
+└── tests/
+    ├── unit/validation.test.js   # 7 個純函式單元測試
+    ├── api/api.test.js           # 15 個 HTTP + D1 整合測試
+    └── test-report.txt</code></pre></div>
+<h3 id="ov-測試與成果">測試與成果</h3>
+<p>在 <code>homework/HW09</code> 執行：</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#ov-code-7" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="ov-code-7">bash test.sh
+# 或 npm test</code></pre></div>
+<p>目前結果：</p>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#ov-code-8" data-copy-msg="已複製 text 程式碼">複製</button></div><pre><code id="ov-code-8">測試案例：22（PASS=22 FAIL=0）
+測試步驟：PASS=7 FAIL=0
+ALL CHECKS PASSED</code></pre></div>
+<p><code>test.sh</code> 會檢查 JS 語法、套用本機 D1 migration、清空測試資料庫、執行 <code>wrangler deploy --dry-run</code>、產生單檔 HTML、啟動 <code>wrangler dev</code>，再跑單元測試與真實 HTTP + D1 整合測試。</p>
+<h3 id="ov-與-hw7-的差異">與 HW7 的差異</h3>
+<div class="table-wrap"><table><thead><tr><th>項目</th><th>HW7</th><th>HW9</th></tr></thead><tbody><tr><td>伺服器</td><td>Python <code>ThreadingHTTPServer</code></td><td>Cloudflare Worker</td></tr><tr><td>資料庫</td><td>本機 SQLite 檔案</td><td>Cloudflare D1（SQLite 相容）</td></tr><tr><td>靜態檔案</td><td>Python 自製靜態伺服器</td><td>Cloudflare Static Assets</td></tr><tr><td>排行榜範圍</td><td>只能在執行後端的那台機器</td><td>全球同一個網址</td></tr><tr><td>部署</td><td>自己的電腦或 VM</td><td><code>wrangler deploy</code></td></tr><tr><td>測試</td><td>18 unit + 19 system + 6 E2E</td><td>7 unit + 15 API/整合 + dry-run</td></tr><tr><td>API 契約</td><td><code>/api/health</code>、<code>/api/scores</code>、<code>/api/stats</code></td><td>相同</td></tr></tbody></table></div>
+<h3 id="ov-限制與備註">限制與備註</h3>
+<ul><li>沒有帳號系統與防作弊；前端可任意送出 0～1,000,000 的分數。</li><li>沒有速率限制；公開排行榜可能被大量請求洗版。</li><li>免費方案有限額，流量大時需升級。</li><li>temporary preview 有期限；長期展示請用自己的帳號重新部署。</li><li>離線時沒有全球排行榜，只保留本機最高分（刻意設計）。</li><li>尚未把 Playwright E2E 指向 Cloudflare 版本。</li></ul>
+        </article>
+        <aside class="toc" aria-label="本頁目錄">
+          <p class="toc-title">本頁目錄</p>
+          <ul><li class="toc-sub"><a href="#ov-專案簡介">專案簡介</a></li><li class="toc-sub"><a href="#ov-系統架構">系統架構</a></li><li class="toc-sub"><a href="#ov-核心功能">核心功能</a></li><li class="toc-sub"><a href="#ov-本機開發">本機開發</a></li><li class="toc-sub"><a href="#ov-部署到自己的-cloudflare-帳號">部署到自己的 Cloudflare 帳號</a></li><li class="toc-sub"><a href="#ov-單檔-html-分享版">單檔 HTML 分享版</a></li><li class="toc-sub"><a href="#ov-api-規格">API 規格</a></li><li class="toc-sub"><a href="#ov-專案結構">專案結構</a></li><li class="toc-sub"><a href="#ov-測試與成果">測試與成果</a></li><li class="toc-sub"><a href="#ov-與-hw7-的差異">與 HW7 的差異</a></li><li class="toc-sub"><a href="#ov-限制與備註">限制與備註</a></li></ul>
+          <div class="toc-links"><a href="../docs/hw09.html">完整原始 README →</a><a href="../source/HW09/">原始碼資料夾 →</a><a href="../index.html#catalog">回作品目錄 →</a></div>
+        </aside>
+      </div>
+    </section>
+
+    <div class="container">
+      <nav class="prev-next" aria-label="前後週導覽"><a class="" href="hw08.html"><span class="pn-label">← 上一週 · HW8</span><span class="pn-title">xfrescue XenForo 論壇備份</span></a><a class="is-next" href="hw10.html"><span class="pn-label">下一週 → · HW10</span><span class="pn-title">cafeteria-sim 排隊模擬套件</span></a></nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© <span data-year>2026</span> 現代軟體工程作業總覽 · HW11 · 所有資料取自 repo 內的原始 README 與程式。</p>
+      <div class="footer-links">
+        <a href="../index.html#catalog">作品目錄</a>
+        <a href="../docs/hw11.html">HW11 原始文件</a>
+        <a href="../index.html#run">本機啟動</a>
+        <a href="https://pypi.org/project/cafeteria-sim/" target="_blank" rel="noopener">PyPI cafeteria-sim ↗</a>
+      </div>
+    </div>
+  </footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

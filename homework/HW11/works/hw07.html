@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HW7 · DINO RUN 離線小恐龍 PWA · 現代軟體工程作品總覽</title>
+  <meta name="description" content="HW7（HW07）純原生 Canvas 無限跑酷：跳躍與蹲下、翼龍、日夜變化、Web Audio 音效，加上 SQLite 排行榜與 Service Worker 離線遊玩。">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <script>(function(){var t='light';try{var s=localStorage.getItem('hw11-theme');if(s==='dark'||s==='light'){t=s;}else if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}}catch(e){}document.documentElement.setAttribute('data-theme',t);document.documentElement.classList.add('js');})();</script>
+  <link rel="stylesheet" href="../assets/base.css">
+  <link rel="stylesheet" href="../assets/labs.css">
+  <style>:root { --accent: #15803d; }</style>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳至主要內容</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
+        <span class="brand-text">
+          <strong>現代軟體工程 · 作品總覽</strong>
+          <small>HW1–HW11 · 互動展示</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="主要導覽">
+        <a href="../index.html#catalog">作品目錄</a>
+        <a class="nav-secondary" href="../index.html#run">本機啟動</a>
+        <a class="nav-secondary" href="../index.html#stack">技術棧</a>
+        <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="切換深色／淺色主題" title="切換主題">
+          <span class="sun" aria-hidden="true">☀</span>
+          <span class="moon" aria-hidden="true">☾</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+  <div class="offline-banner" role="note">目前以 <code>file://</code> 直接開啟檔案：頁面與文件可以閱讀，但互動實驗、iframe 展示與 API 需要本機伺服器。請在 <code>homework/HW11</code> 執行 <code>python server.py</code>，再開 <code>http://127.0.0.1:8011/</code>。</div>
+  <main id="main">
+    <section class="work-hero">
+      <div class="container">
+        <nav class="crumbs" aria-label="麵包屑">
+          <a href="../index.html">首頁</a><span aria-hidden="true">/</span>
+          <a href="../index.html#catalog">作品目錄</a><span aria-hidden="true">/</span>
+          <span>HW7 · HW07</span>
+        </nav>
+        <div class="work-hero-grid">
+          <div>
+            <div class="work-kicker">
+              <span class="week-badge">WEEK 07 · HW07</span>
+              <span class="pill">43 tests</span>
+              <span class="pill">互動展示</span>
+            </div>
+            <h1>DINO RUN 離線小恐龍 PWA</h1>
+            <p class="lede">純原生 Canvas 無限跑酷：跳躍與蹲下、翼龍、日夜變化、Web Audio 音效，加上 SQLite 排行榜與 Service Worker 離線遊玩。</p>
+            <div class="meta-chips"><span class="meta-chip"><b>主題</b>Canvas 無限跑酷遊戲 + SQLite 排行榜 + PWA 離線遊玩</span><span class="meta-chip"><b>技術</b>HTML/CSS/JavaScript、Canvas、Service Worker、Python 標準庫、SQLite、Playwright</span><span class="meta-chip"><b>測試</b>18 單元 + 19 系統 + 6 E2E = 43 passed</span><span class="meta-chip"><b>進入點</b><code>homework/HW07/app.py</code></span></div>
+            <div class="work-actions">
+              <a class="btn btn-primary" href="../docs/hw07.html">讀完整原始 README</a>
+              <a class="btn btn-ghost" href="../source/HW07/">看原始碼資料夾 ↗</a>
+              <a class="btn btn-ghost" href="#lab">跳到互動展示 ↓</a>
+              <a class="btn btn-ghost" href="#overview">跳到重點整理 ↓</a>
+            </div>
+          </div>
+          <aside class="work-side-card" aria-label="週次導覽與快速連結">
+            <h2>切換週次</h2>
+            <div class="week-switcher" aria-label="切換週次"><a href="hw01.html">W01</a><a href="hw02.html">W02</a><a href="hw03.html">W03</a><a href="hw04.html">W04</a><a class="is-empty" href="hw05.html" title="HW5 未提供">W05</a><a href="hw06.html">W06</a><a class="is-current" href="hw07.html" aria-current="page">W07</a><a href="hw08.html">W08</a><a href="hw09.html">W09</a><a href="hw10.html">W10</a><a href="hw11.html">W11</a></div>
+            <h2>快速連結</h2>
+            <div class="side-links"><a href="../docs/hw07.html">完整原始 README <span>↗</span></a><a href="../source/HW07/">原始碼資料夾 <span>↗</span></a><a href="../index.html#catalog">回作品目錄 <span>→</span></a></div>
+            <h2 style="margin-top:16px">本機啟動</h2>
+            <pre class="terminal-pre" id="snippet-doc">cd homework/HW11
+python server.py
+# 開 http://127.0.0.1:8011/works/hw07.html</pre>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    
+<section class="interactive-section" id="lab" aria-labelledby="lab-title">
+  <div class="container">
+    <div class="interactive-head">
+      <p class="eyebrow">原始展示 · HW07 · 直接玩真的小恐龍</p>
+      <h2 id="lab-title">DINO RUN：在作品頁裡直接開玩</h2>
+      <p>嵌入 HW07 的原始遊戲（不是重製版）。玩完可送出名字到真正的 SQLite 排行榜，並用下方測試台查看 API 回傳。</p>
+    </div>
+    
+    <div class="demo-frame-lab" data-demo>
+      
+      <div class="demo-toolbar">
+        <div>
+          <strong>DINO RUN：離線小恐龍 PWA</strong>
+          <span class="muted">HW07 真實遊戲 · Canvas + Service Worker + SQLite 排行榜（43 tests）</span>
+        </div>
+        <div class="demo-actions">
+          <button class="btn btn-ghost btn-sm" type="button" data-demo-action="reload">重新載入</button>
+          <button class="btn btn-ghost btn-sm" type="button" data-demo-action="newtab">另開分頁 ↗</button>
+          <button class="btn btn-ghost btn-sm" type="button" data-demo-action="fullscreen">全螢幕</button>
+        </div>
+      </div>
+
+      <iframe class="demo-frame demo-frame-game" src="../demos/hw07/" data-default-src="../demos/hw07/" title="HW07 DINO RUN 小恐龍遊戲" loading="lazy"></iframe>
+      
+      <div class="game-meta" data-api-console>
+        <div class="panel-head" style="margin:0">
+          <strong>排行榜 API 測試台（HW07 · Python + SQLite 後端）</strong>
+          <span class="status-dot" data-api-status>待命</span>
+        </div>
+        <div class="api-quick">
+          <span>快速測試：</span>
+          <button class="chip" type="button" data-api-get="/api/scores?limit=5">GET /api/scores?limit=5</button>
+          <button class="chip" type="button" data-api-get="/api/stats">GET /api/stats</button>
+          <button class="chip" type="button" data-api-get="/api/health">GET /api/health</button>
+        </div>
+        <form class="inline-form" data-score-form>
+          <label>名字 <input name="name" type="text" maxlength="16" value="訪客" autocomplete="off"></label>
+          <label>分數 <input name="score" type="number" min="0" max="1000000" step="1" value="128"></label>
+          <button class="btn btn-primary btn-sm" type="submit">POST 新增分數</button>
+        </form>
+        <pre class="terminal-pre" data-api-out style="margin:0;max-height:230px"></pre>
+        <p class="hint" style="margin:0">遊戲的 <code>game.js</code> 就是呼叫畫面上這幾個 <code>/api/…</code> 端點；分數會寫進 <code>HW11/.data/dino_scores.db</code>，HW7 與 HW9 兩個小恐龍共用同一份排行榜。名字限 1–16 字、分數限 0–1000000。</p>
+      </div>
+
+      <p class="frame-note">操作：按 <strong>空白鍵 / ↑ / W</strong> 跳躍，<strong>↓ / S</strong> 蹲下閃避翼龍（手機可用畫面上的 JUMP / DUCK 按鈕與點擊跳躍）。遊戲結束後輸入名字送出，分數會立刻列入框內排行榜與下方 API 測試台；若 Service Worker 已註冊，重新整理後離線也能玩。原始靜態檔位於 <code>homework/HW07/static/</code>。</p>
+    </div>
+
+  </div>
+</section>
+
+
+    <section class="work-body" id="overview">
+      <div class="container">
+        <article class="prose" aria-label="本週重點整理">
+          <h3 id="ov-專案簡介">專案簡介</h3>
+<p>以 Google Chrome 斷線小恐龍為靈感實作的無限跑酷遊戲。前端使用原生 HTML／CSS／JavaScript + Canvas，沒有框架、CDN、外部圖片或音檔；後端使用 Python 3 標準庫 <code>ThreadingHTTPServer</code> + SQLite 提供靜態檔案與排行榜 API；Service Worker + PWA manifest 讓遊戲第一次載入後可離線遊玩。</p>
+<h3 id="ov-核心功能">核心功能</h3>
+<ul><li><strong>核心玩法</strong>：小恐龍自動向前跑，玩家跳躍與蹲下閃避障礙物；碰撞即結束，可立即重來。</li><li><strong>障礙物</strong>：仙人掌有小／大、單株／叢生；分數超過 240 後出現高、中、低翼龍。</li><li><strong>分數與難度</strong>：分數為 <code>floor(距離 / 10)</code>；速度從 360 px/s 線性增加到 820 px/s。</li><li><strong>畫面變化</strong>：每 700 分切換白天／夜晚，含雲朵、星空、地面細節與粒子效果。</li><li><strong>音效</strong>：Web Audio 即時合成，可開關，不需要外部音檔。</li><li><strong>最高分</strong>：個人最高分存在 <code>localStorage</code>，重新整理或離線都不會消失。</li><li><strong>SQLite 排行榜</strong>：遊戲結束後可輸入 1～16 字名字；排行榜顯示 Top 10、總場次、最高分與平均分。</li><li><strong>PWA 離線</strong>：Service Worker 快取 App Shell；<code>/api/</code> 不進快取，避免舊資料。</li><li><strong>手機支援</strong>：響應式版面、點擊跳躍、JUMP／DUCK 觸控按鈕。</li><li><strong>安全</strong>：限制 body 大小、驗證名字與分數、參數化 SQL、阻擋路徑穿越。</li></ul>
+<h3 id="ov-快速開始">快速開始</h3>
+<p>在 <code>homework/HW07</code> 資料夾執行：</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#ov-code-1" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="ov-code-1">python app.py
+# 開 http://127.0.0.1:8787/</code></pre></div>
+<p>常用參數：</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#ov-code-2" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="ov-code-2">python app.py --host 0.0.0.0 --port 8787
+python app.py --db data/scores.db</code></pre></div>
+<p>第一次啟動會自動建立 <code>data/scores.db</code>，不需要手動建表。</p>
+<h3 id="ov-操作方式">操作方式</h3>
+<div class="table-wrap"><table><thead><tr><th>操作</th><th>按鍵／方式</th></tr></thead><tbody><tr><td>開始／跳躍</td><td><code>Space</code>、<code>↑</code>、<code>W</code>、點擊畫面、JUMP 按鈕</td></tr><tr><td>蹲下</td><td><code>↓</code>、<code>S</code>、按住 DUCK 按鈕</td></tr><tr><td>暫停／繼續</td><td><code>P</code>、<code>Esc</code>、畫面下方「暫停」按鈕</td></tr><tr><td>重新開始</td><td>遊戲結束後按 <code>Space</code>、<code>R</code> 或「再玩一次」</td></tr><tr><td>音效開關</td><td><code>M</code> 或右上角音效按鈕</td></tr></tbody></table></div>
+<h3 id="ov-api">API</h3>
+<div class="table-wrap"><table><thead><tr><th>Method</th><th>Path</th><th>說明</th></tr></thead><tbody><tr><td><code>GET</code></td><td><code>/api/health</code></td><td>健康檢查</td></tr><tr><td><code>GET</code></td><td><code>/api/scores?limit=10</code></td><td>Top N 排行榜（<code>limit</code> 1～50）與統計</td></tr><tr><td><code>POST</code></td><td><code>/api/scores</code></td><td>新增分數，JSON：<code>{&quot;name&quot;:&quot;Dino&quot;,&quot;score&quot;:123}</code></td></tr><tr><td><code>GET</code></td><td><code>/api/stats</code></td><td>總場次、最高分、平均分</td></tr></tbody></table></div>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#ov-code-3" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="ov-code-3">curl http://127.0.0.1:8787/api/health
+curl &quot;http://127.0.0.1:8787/api/scores?limit=5&quot;
+curl -X POST http://127.0.0.1:8787/api/scores \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{&quot;name&quot;:&quot;Dino&quot;,&quot;score&quot;:321}&#x27;</code></pre></div>
+<h3 id="ov-專案結構">專案結構</h3>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#ov-code-4" data-copy-msg="已複製 text 程式碼">複製</button></div><pre><code id="ov-code-4">HW07/
+├─ app.py                  # Python 標準庫 HTTP server + SQLite + API
+├─ test.sh                 # 一鍵測試（單元 + 系統 + E2E + JS 語法）
+├─ data/scores.db          # 執行後自動產生（不進版控）
+├─ static/
+│  ├─ index.html           # 遊戲頁與排行榜介面
+│  ├─ style.css
+│  ├─ game.js              # Canvas 遊戲主程式
+│  ├─ sw.js                # Service Worker（離線快取）
+│  ├─ manifest.webmanifest
+│  └─ icon.svg
+└─ tests/
+   ├─ unit/test_core.py    # 18 個 server 核心單元測試
+   ├─ system/test_api.py   # 19 個 HTTP／Web API 系統測試
+   ├─ e2e/game.spec.js     # 6 個 Playwright E2E 測試
+   ├─ run_tests.sh
+   └─ test-report.txt</code></pre></div>
+<h3 id="ov-測試與成果">測試與成果</h3>
+<p>在 <code>homework/HW07</code> 執行：</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#ov-code-5" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="ov-code-5">bash test.sh</code></pre></div>
+<p>結果：</p>
+<ul><li>單元測試：<strong>18 passed</strong></li><li>系統測試：<strong>19 passed</strong></li><li>E2E 測試：<strong>6 passed</strong></li><li>JavaScript 語法檢查：<strong>OK</strong></li><li>總結：<strong>ALL CHECKS PASSED</strong>（合計 43 個測試通過）</li></ul>
+<p>測試隔離方式：單元測試使用暫存 DB；系統測試使用暫存目錄與隨機埠；E2E 使用 <code>.tmp/e2e.db</code>，不影響正式資料。</p>
+<h3 id="ov-限制與備註">限制與備註</h3>
+<ul><li>排行榜需要後端；只把 <code>static/</code> 放到 GitHub Pages 時只有遊戲與離線功能。</li><li>沒有帳號系統，名字可重複，排行榜是公開的。</li><li>音效受瀏覽器自動播放政策限制，需要先有使用者互動才會發聲。</li><li>E2E 目前只使用系統 Chrome，尚未涵蓋 Firefox、Safari 或跨作業系統矩陣。</li></ul>
+        </article>
+        <aside class="toc" aria-label="本頁目錄">
+          <p class="toc-title">本頁目錄</p>
+          <ul><li class="toc-sub"><a href="#ov-專案簡介">專案簡介</a></li><li class="toc-sub"><a href="#ov-核心功能">核心功能</a></li><li class="toc-sub"><a href="#ov-快速開始">快速開始</a></li><li class="toc-sub"><a href="#ov-操作方式">操作方式</a></li><li class="toc-sub"><a href="#ov-api">API</a></li><li class="toc-sub"><a href="#ov-專案結構">專案結構</a></li><li class="toc-sub"><a href="#ov-測試與成果">測試與成果</a></li><li class="toc-sub"><a href="#ov-限制與備註">限制與備註</a></li></ul>
+          <div class="toc-links"><a href="../docs/hw07.html">完整原始 README →</a><a href="../source/HW07/">原始碼資料夾 →</a><a href="../index.html#catalog">回作品目錄 →</a></div>
+        </aside>
+      </div>
+    </section>
+
+    <div class="container">
+      <nav class="prev-next" aria-label="前後週導覽"><a class="" href="hw06.html"><span class="pn-label">← 上一週 · HW6</span><span class="pn-title">Docker Compose 微服務系統</span></a><a class="is-next" href="hw08.html"><span class="pn-label">下一週 → · HW8</span><span class="pn-title">xfrescue XenForo 論壇備份</span></a></nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© <span data-year>2026</span> 現代軟體工程作業總覽 · HW11 · 所有資料取自 repo 內的原始 README 與程式。</p>
+      <div class="footer-links">
+        <a href="../index.html#catalog">作品目錄</a>
+        <a href="../docs/hw11.html">HW11 原始文件</a>
+        <a href="../index.html#run">本機啟動</a>
+        <a href="https://pypi.org/project/cafeteria-sim/" target="_blank" rel="noopener">PyPI cafeteria-sim ↗</a>
+      </div>
+    </div>
+  </footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

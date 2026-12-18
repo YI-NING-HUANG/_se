@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HW9 原始 README · HW9：DINO RUN on Cloudflare — Workers + D1 全球排行榜 · 現代軟體工程作品總覽</title>
+  <meta name="description" content="homework/HW09/README.md 的完整內容（由 HW11 展示站自動渲染）。">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <script>(function(){var t='light';try{var s=localStorage.getItem('hw11-theme');if(s==='dark'||s==='light'){t=s;}else if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}}catch(e){}document.documentElement.setAttribute('data-theme',t);document.documentElement.classList.add('js');})();</script>
+  <link rel="stylesheet" href="../assets/base.css">
+  <link rel="stylesheet" href="../assets/labs.css">
+  <style>:root { --accent: #be123c; }</style>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳至主要內容</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
+        <span class="brand-text">
+          <strong>現代軟體工程 · 作品總覽</strong>
+          <small>HW1–HW11 · 互動展示</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="主要導覽">
+        <a href="../index.html#catalog">作品目錄</a>
+        <a class="nav-secondary" href="../index.html#run">本機啟動</a>
+        <a class="nav-secondary" href="../index.html#stack">技術棧</a>
+        <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="切換深色／淺色主題" title="切換主題">
+          <span class="sun" aria-hidden="true">☀</span>
+          <span class="moon" aria-hidden="true">☾</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+  <div class="offline-banner" role="note">目前以 <code>file://</code> 直接開啟檔案：頁面與文件可以閱讀，但互動實驗、iframe 展示與 API 需要本機伺服器。請在 <code>homework/HW11</code> 執行 <code>python server.py</code>，再開 <code>http://127.0.0.1:8011/</code>。</div>
+  <main id="main">
+    <section class="work-hero">
+      <div class="container">
+        <nav class="crumbs" aria-label="麵包屑"><a href="../index.html">首頁</a><span aria-hidden="true">/</span><a href="../index.html#catalog">作品目錄</a><span aria-hidden="true">/</span><a href="../works/hw09.html">HW9 展示</a><span aria-hidden="true">/</span><span>原始 README</span></nav>
+        <div class="work-kicker"><span class="week-badge">HW09 · HW09</span><span class="pill">原始 README</span></div>
+        <h1>HW9：DINO RUN on Cloudflare — Workers + D1 全球排行榜</h1>
+        <p class="lede">這是 <code>homework/HW09/README.md</code> 的完整原始內容，連結與路徑已自動改寫成本站可開啟的位置；原始碼檔案由伺服器的 <code>/source/</code> 路由提供。</p>
+        <div class="work-actions"><a class="btn btn-primary" href="../works/hw09.html">← 回 HW9 互動展示</a><a class="btn btn-ghost" href="../source/HW09/">看原始碼資料夾 ↗</a><a class="btn btn-ghost" href="homework.html">作業索引文件</a></div>
+      </div>
+    </section>
+
+    <section class="work-body">
+      <div class="container">
+        <article class="prose doc-body" aria-label="原始文件內容">
+          <blockquote><p>把 HW7 的離線小恐龍搬上 Cloudflare：前端由 Static Assets 託管，<br>排行榜 API 跑在 Cloudflare Workers，分數存進 D1（SQLite）。</p><p>線上示範（Wrangler temporary preview 帳號，約 60 分鐘後失效）：<br><a href="https://hw9-dino-run.deciduous-device.workers.dev" target="_blank" rel="noopener">https://hw9-dino-run.deciduous-device.workers.dev</a></p><p>GitHub Pages 單檔版：<br><a href="https://yi-ning-huang.github.io/_se/homework/HW09/" target="_blank" rel="noopener">https://yi-ning-huang.github.io/_se/homework/HW09/</a></p><p>長期展示請照第 7 節部署到自己的 Cloudflare 帳號。</p><p>本機開發：<code>npm run dev</code> → <a href="http://localhost:8787" target="_blank" rel="noopener">http://localhost:8787</a></p></blockquote>
+<hr>
+<h2 id="doc-1-專案緣起延續哪個網站應用">1. 專案緣起：延續哪個網站應用</h2>
+<p>本專案延續先前作業的 <strong>DINO RUN 小恐龍網站應用</strong>；這個應用在目前 repo 中位於 <code>homework/HW07</code>。</p>
+<p>HW7 已經有完整遊戲、PWA 離線能力與 SQLite 排行榜，但它的 README 也留下一個明確限制：</p>
+<blockquote><p>「排行榜需要後端；若只把 <code>static/</code> 放到 GitHub Pages，只有遊戲與離線功能，沒有排行榜。」</p></blockquote>
+<p>HW9 的任務，就是把這個網站應用真正搬到雲端：</p>
+<ul><li><strong>保留 HW7 的成果</strong>：Canvas 遊戲、<code>style.css</code>、<code>index.html</code>、Service Worker、PWA manifest 全部沿用。</li><li><strong>補上 HW7 的缺口</strong>：把 Python 後端改成 Cloudflare Workers，把本機 SQLite 改成 Cloudflare D1。</li><li><strong>讓排行榜上網</strong>：任何人打開同一個網址，都會看到同一份全球排行榜，不需要自己開伺服器。</li><li><strong>保持 API 相容</strong>：HW9 的 <code>/api/health</code>、<code>/api/scores</code>、<code>/api/stats</code> 與 HW7 格式一致，前端幾乎不用改。</li><li><strong>增加分享方式</strong>：除了 Cloudflare 完整版，還能產生單檔 HTML，放到 GitHub Pages 或直接傳給別人。</li></ul>
+<blockquote><p>編號說明：目前 repo 沒有 <code>HW5</code> 資料夾，實際被延伸的網站應用是 <code>HW7</code> 的 DINO RUN。<br>若課程把同一個小恐龍應用編為 HW5，請以 <code>homework/HW07</code> 的內容為準。</p></blockquote>
+<p>一句話總結：<strong>HW7 做出了好玩的遊戲，HW9 讓它的排行榜真正上網。</strong></p>
+<hr>
+<h2 id="doc-2-用-cloudflare-製作了哪裡提供哪些功能">2. 用 Cloudflare 製作了哪裡、提供哪些功能</h2>
+<h3 id="doc-21-從-hw7-搬到-cloudflare-的部分">2.1 從 HW7 搬到 Cloudflare 的部分</h3>
+<div class="table-wrap"><table><thead><tr><th>原本在 HW7</th><th>HW9 改成</th><th>使用的 Cloudflare 服務</th></tr></thead><tbody><tr><td>Python <code>ThreadingHTTPServer</code></td><td>邊緣執行的 Worker 程式</td><td>Cloudflare Workers</td></tr><tr><td><code>static/</code> 由 Python 讀檔回傳</td><td>由 Cloudflare 全球節點直接提供</td><td>Workers Static Assets</td></tr><tr><td><code>data/scores.db</code>（本機 SQLite）</td><td>雲端 SQLite 相容資料庫</td><td>Cloudflare D1</td></tr><tr><td><code>python app.py</code> 啟動</td><td><code>wrangler dev</code> 本機模擬</td><td>Wrangler</td></tr><tr><td>手動開 Port、顧機器</td><td><code>wrangler deploy</code> 一鍵部署</td><td>Wrangler</td></tr><tr><td>終端機 log</td><td>後台可查請求與錯誤日誌</td><td>Workers Observability</td></tr></tbody></table></div>
+<p>具體來說，Cloudflare 上做了這些事：</p>
+<ul><li><strong>前端託管</strong>：把 <code>public/</code> 的 <code>index.html</code>、<code>style.css</code>、<code>game.js</code>、<code>sw.js</code>、<code>manifest.webmanifest</code>、<code>icon.svg</code> 全部交給 Static Assets。</li><li><strong>排行榜 API</strong>：用 <code>src/index.js</code> 實作 <code>/api/health</code>、<code>/api/scores</code>、<code>/api/stats</code>，部署成 Worker。</li><li><strong>全球資料庫</strong>：用 <code>migrations/0001_init.sql</code> 在 D1 建立 <code>scores</code> 資料表與排名索引。</li><li><strong>部署設定</strong>：用 <code>wrangler.jsonc</code> 綁定 <code>DB</code>（D1）與 <code>ASSETS</code>（靜態資產），設定 compatibility date 與 observability。</li><li><strong>跨網域分享</strong>：Worker 加上 CORS 與 <code>OPTIONS</code> preflight，讓 GitHub Pages 上的單檔 HTML 也能呼叫排行榜 API。</li><li><strong>單檔發布</strong>：用 <code>scripts/build-standalone.mjs</code> 把整個前端內嵌成一個 <code>index.html</code>，仍然連回同一個 Worker。</li></ul>
+<h3 id="doc-22-遊戲功能">2.2 遊戲功能</h3>
+<ul><li>無限跑酷：小恐龍自動前進，玩家按空白鍵／↑／W 跳躍，按 ↓／S 蹲下。</li><li>障礙物：仙人掌有小／大、單株／叢生；分數超過 240 後會出現不同高度的翼龍。</li><li>分數與難度：分數依距離計算，速度從 360 px/s 線性增加到 820 px/s。</li><li>畫面效果：白天／夜晚切換、雲朵、星空、地面細節、跳躍與落地粒子。</li><li>音效：用 Web Audio 即時合成，不需要外部音檔，可開關。</li><li>操作支援：鍵盤、滑鼠點擊、手機觸控 JUMP／DUCK 按鈕。</li><li>暫停與重來：<code>P</code>／<code>Esc</code> 暫停，遊戲結束後可立即重新開始。</li></ul>
+<h3 id="doc-23-全球排行榜功能">2.3 全球排行榜功能</h3>
+<ul><li>遊戲結束後可輸入 1～16 字的名字，把分數送到 Cloudflare D1。</li><li>排行榜顯示 Top 10、總場次、最高分、平均分。</li><li>送出後立刻回傳目前排名；同分時先送出的人排名較前。</li><li>排行榜 API 使用 <code>ORDER BY score DESC, id ASC</code>，並用參數化查詢計算排名。</li><li>名字會去除控制字元、合併多餘空白；分數限制為 0～1,000,000 的整數。</li><li>排行榜資料不快取（<code>Cache-Control: no-store</code>），避免看到過期結果。</li></ul>
+<h3 id="doc-24-api-與安全功能">2.4 API 與安全功能</h3>
+<ul><li><strong>輸入驗證</strong>：名字長度、分數範圍、<code>limit</code> 範圍、JSON 型別都檢查。</li><li><strong>Body 上限</strong>：請求超過 16 KiB 回傳 413，避免大量內容打爆 Worker。</li><li><strong>SQL injection 防護</strong>：所有 D1 查詢都使用 <code>bind()</code> 參數化。</li><li><strong>XSS 防護</strong>：前端用 <code>textContent</code> 顯示名字，不把使用者輸入當 HTML。</li><li><strong>一致的錯誤格式</strong>：400、404、405、413、500 都回傳 JSON 與 <code>ok: false</code>。</li><li><strong>CORS</strong>：允許靜態單檔版跨網域讀寫排行榜，並正確處理 preflight。</li><li><strong>可觀測性</strong>：D1 失敗時寫 <code>console.error</code>，可在 Cloudflare 後台查看。</li></ul>
+<h3 id="doc-25-分享與離線功能">2.5 分享與離線功能</h3>
+<ul><li><strong>Cloudflare 完整版</strong>：<code>https://hw9-dino-run.&lt;subdomain&gt;.workers.dev</code>，含 Static Assets、Worker、D1。</li><li><strong>單檔 HTML 版</strong>：<code>npm run build:standalone</code> 產生 <code>index.html</code>，可直接開、可放 GitHub Pages。</li><li><strong>GitHub Pages 連結</strong>：推上 GitHub 後可用 <code>https://yi-ning-huang.github.io/_se/homework/HW09/</code>。</li><li><strong>PWA 離線</strong>：Service Worker 快取 App Shell，離線仍可玩遊戲。</li><li><strong>離線排行榜策略</strong>：<code>/api/</code> 不進快取，離線時排行榜顯示「離線中」，恢復連線後重新整理即可同步。</li><li><strong>本機最高分</strong>：個人最高分存在 <code>localStorage</code>，即使排行榜暫時離線也不會消失。</li></ul>
+<hr>
+<h2 id="doc-3-系統架構">3. 系統架構</h2>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-1" data-copy-msg="已複製 text 程式碼">複製</button></div><pre><code id="doc-code-1">                        Browser
+                           │
+          ┌────────────────┴─────────────────┐
+          │                                  │
+          ▼                                  ▼
+  靜態資源請求                          /api/* 請求
+  / /style.css /game.js                 /api/health
+  /manifest.webmanifest                 /api/scores
+  /sw.js /icon.svg                      /api/stats
+          │                                  │
+          ▼                                  ▼
+  Cloudflare Static Assets          Cloudflare Worker
+  （public/ 目錄）                   （src/index.js）
+                                             │
+                                             ▼
+                                    Cloudflare D1
+                                    scores 資料表
+                                  （SQLite 相容關聯式資料庫）
+
+  Browser 內另有一個 Service Worker：
+  只快取上方靜態 App Shell；/api/* 直接走網路。
+
+  單檔 HTML 版（index.html）：
+  可直接放在 GitHub Pages，透過 CORS 呼叫同一個 Worker API。</code></pre></div>
+<h3 id="doc-一次送出分數的流程">一次「送出分數」的流程</h3>
+<ol><li>瀏覽器 <code>POST /api/scores</code>，body 為 <code>{&quot;name&quot;:&quot;Neo&quot;,&quot;score&quot;:320}</code>。</li><li>Static Assets 找不到 <code>/api/scores</code> 這個檔案，請求交給 Worker。</li><li>Worker 驗證 JSON、名字與分數，使用 parameterized statement 寫入 D1。</li><li>Worker 查詢同分且 id 較小的筆數，算出排名。</li><li>回傳 <code>201 Created</code>、新紀錄與排名。</li><li>前端重新 <code>GET /api/scores?limit=10</code>，更新排行榜。</li></ol>
+<blockquote><p>名詞區分：<strong>Cloudflare Worker</strong> 是跑在 Cloudflare 邊緣網路上的伺服器端程式；<br><strong>Service Worker</strong> 是瀏覽器裡的離線快取代理。兩者名字很像，但完全不同。</p></blockquote>
+<hr>
+<h2 id="doc-4-用到的-cloudflare-服務">4. 用到的 Cloudflare 服務</h2>
+<div class="table-wrap"><table><thead><tr><th>服務</th><th>在本專案的角色</th><th>設定位置</th></tr></thead><tbody><tr><td>Cloudflare Workers</td><td>執行 <code>/api/*</code>、驗證輸入、存取 D1、回傳 JSON</td><td><code>src/index.js</code>、<code>wrangler.jsonc</code></td></tr><tr><td>Workers Static Assets</td><td>託管 <code>public/</code> 的 HTML、CSS、JS、SVG、manifest</td><td><code>wrangler.jsonc</code> 的 <code>assets</code></td></tr><tr><td>Cloudflare D1</td><td>儲存全球排行榜資料（SQLite 語法）</td><td><code>wrangler.jsonc</code> 的 <code>d1_databases</code>、<code>migrations/</code></td></tr><tr><td>Wrangler</td><td>本機開發伺服器、D1 migration、打包與部署</td><td><code>package.json</code>、<code>wrangler.jsonc</code></td></tr><tr><td>Workers Observability</td><td>在 Cloudflare 後台查看 Worker 日誌與錯誤</td><td><code>observability.enabled</code></td></tr></tbody></table></div>
+<p>前端另外使用瀏覽器原生 Service Worker 與 PWA manifest，這不是 Cloudflare 服務，但兩者常被混淆，特別在此說明。</p>
+<hr>
+<h2 id="doc-5-專案結構">5. 專案結構</h2>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-2" data-copy-msg="已複製 text 程式碼">複製</button></div><pre><code id="doc-code-2">HW09/
+├── README.md                     # 本文件
+├── index.html                    # 單檔分享版（由 build:standalone 產生）
+├── package.json                  # npm scripts 與 Wrangler 開發依賴
+├── package-lock.json
+├── wrangler.jsonc                # Worker、Static Assets、D1 綁定
+├── .gitignore                    # 忽略 node_modules、.wrangler、claim URL
+├── scripts/
+│   └── build-standalone.mjs      # 把 public/ 內嵌成單一 index.html
+├── migrations/
+│   └── 0001_init.sql             # scores 資料表與排名索引
+├── src/
+│   └── index.js                  # Cloudflare Worker API
+├── public/                       # 由 Static Assets 託管
+│   ├── index.html                # 遊戲頁
+│   ├── style.css
+│   ├── game.js                   # Canvas 遊戲與排行榜前端
+│   ├── sw.js                     # Service Worker（不快取 /api/）
+│   ├── manifest.webmanifest      # PWA manifest
+│   └── icon.svg
+└── tests/
+    ├── unit/
+    │   └── validation.test.js    # 純函式單元測試（Node test runner）
+    ├── api/
+    │   └── api.test.js           # 真實 HTTP + D1 整合測試
+    └── test-report.txt           # 最近一次 test.sh 的完整報告</code></pre></div>
+<hr>
+<h2 id="doc-6-本機開發">6. 本機開發</h2>
+<h3 id="doc-需求">需求</h3>
+<div class="table-wrap"><table><thead><tr><th>項目</th><th>版本</th><th>說明</th></tr></thead><tbody><tr><td>Node.js</td><td>20 以上</td><td>執行 Wrangler 與 Node test runner</td></tr><tr><td>npm</td><td>10 以上</td><td>安裝開發依賴</td></tr><tr><td>瀏覽器</td><td>現代 Chrome／Edge／Firefox／Safari</td><td>玩遊戲與測 Service Worker</td></tr><tr><td>Cloudflare 帳號</td><td>部署時才需要</td><td>本機開發不需要登入</td></tr></tbody></table></div>
+<h3 id="doc-啟動步驟">啟動步驟</h3>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-3" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="doc-code-3">cd homework/HW09
+npm install
+
+# 第一次先建立本機 D1 資料表
+npm run db:migrate:local
+
+# 套用 migration 後啟動 Wrangler 本機伺服器
+npm run dev</code></pre></div>
+<p>開啟 <a href="http://localhost:8787/" target="_blank" rel="noopener">http://localhost:8787/</a>。</p>
+<p><code>npm run dev</code> 實際等於：</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-4" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="doc-code-4">npm run db:migrate:local
+wrangler dev --port 8787</code></pre></div>
+<p>本機 D1 資料庫放在 <code>.wrangler/state/</code>，不會碰到雲端資料。停止伺服器按 <code>Ctrl + C</code>。</p>
+<h3 id="doc-常用指令">常用指令</h3>
+<div class="table-wrap"><table><thead><tr><th>指令</th><th>作用</th></tr></thead><tbody><tr><td><code>npm run dev</code></td><td>套用本機 migration 並啟動 <code>wrangler dev</code></td></tr><tr><td><code>npm run db:migrate:local</code></td><td>對本機 D1 套用 <code>migrations/</code></td></tr><tr><td><code>npm run db:migrate:remote</code></td><td>對雲端 D1 套用 migration（部署前）</td></tr><tr><td><code>npm run deploy</code></td><td><code>wrangler deploy</code> 部署到 Cloudflare</td></tr><tr><td><code>npm test</code></td><td>執行 <code>bash test.sh</code> 全套測試</td></tr></tbody></table></div>
+<h3 id="doc-疑難排解">疑難排解</h3>
+<ul><li><strong><code>npm install</code> 出現 <code>EALLOWSCRIPTS</code></strong>：此環境的 npm 啟用了 allow-scripts 限制，可改用：<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-5" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="doc-code-5">env -u npm_config_allow_scripts npm install</code></pre></div></li><li><strong>連接埠 8787 被占用</strong>：改用 <code>wrangler dev --port 8788</code>。</li><li><strong>Wrangler 說找不到 D1</strong>：先跑 <code>npm run db:migrate:local</code>。</li><li><strong>Service Worker 快取舊版</strong>：重新整理兩次，或在 DevTools → Application → Service Workers 按 Unregister；<code>sw.js</code> 的 <code>VERSION</code> 已提升到 <code>dino-run-v2.0.0</code>。</li></ul>
+<hr>
+<h2 id="doc-7-部署到自己的-cloudflare-帳號">7. 部署到自己的 Cloudflare 帳號</h2>
+<blockquote><p>目前 <code>wrangler.jsonc</code> 裡的 <code>database_id</code> 是本次示範用 temporary preview 帳號建立的 D1。<br><strong>要部署到自己的帳號時，一定要換成你自己建立的 database_id。</strong></p></blockquote>
+<h3 id="doc-步驟">步驟</h3>
+<ol><li><strong>登入 Cloudflare</strong><div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-6" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="doc-code-6">npx wrangler login</code></pre></div><p>瀏覽器會開啟授權頁；完成後回到終端機。</p></li><li><strong>建立 D1 資料庫</strong><div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-7" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="doc-code-7">npx wrangler d1 create hw9-dino-run</code></pre></div><p>輸出會包含：</p><div class="code-block"><div class="code-head"><span>json</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-8" data-copy-msg="已複製 json 程式碼">複製</button></div><pre><code id="doc-code-8">{
+  &quot;binding&quot;: &quot;DB&quot;,
+  &quot;database_name&quot;: &quot;hw9-dino-run&quot;,
+  &quot;database_id&quot;: &quot;xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx&quot;
+}</code></pre></div></li><li><strong>把 <code>database_id</code> 填進 <code>wrangler.jsonc</code></strong><div class="code-block"><div class="code-head"><span>jsonc</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-9" data-copy-msg="已複製 jsonc 程式碼">複製</button></div><pre><code id="doc-code-9">&quot;d1_databases&quot;: [
+  {
+    &quot;binding&quot;: &quot;DB&quot;,
+    &quot;database_name&quot;: &quot;hw9-dino-run&quot;,
+    &quot;database_id&quot;: &quot;你的-database-id&quot;,
+    &quot;migrations_dir&quot;: &quot;migrations&quot;
+  }
+]</code></pre></div><p><code>binding</code> 必須保持 <code>DB</code>，因為 Worker 內使用 <code>env.DB</code>。</p></li><li><strong>對雲端 D1 套用 migration</strong><div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-10" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="doc-code-10">npm run db:migrate:remote</code></pre></div><p>確認輸出顯示 <code>0001_init.sql ✅</code>。</p></li><li><strong>部署 Worker</strong><div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-11" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="doc-code-11">npm run deploy</code></pre></div><p>成功後會印出 <code>https://hw9-dino-run.&lt;你的-subdomain&gt;.workers.dev</code>。若網址和原本不同，記得重新產生單檔版：</p><div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-12" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="doc-code-12">DINO_API_BASE=&quot;https://你的-worker.workers.dev&quot; npm run build:standalone</code></pre></div></li><li><strong>驗證</strong><div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-13" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="doc-code-13">curl https://hw9-dino-run.&lt;你的-subdomain&gt;.workers.dev/api/health
+curl https://hw9-dino-run.&lt;你的-subdomain&gt;.workers.dev/api/scores</code></pre></div></li></ol>
+<h3 id="doc-沒有帳號也想先看效果">沒有帳號也想先看效果？</h3>
+<p>Wrangler 支援 temporary preview 帳號：</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-14" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="doc-code-14">npx wrangler d1 create hw9-dino-run --temporary
+# 把輸出的 database_id 填進 wrangler.jsonc
+npx wrangler d1 migrations apply DB --remote --temporary
+npx wrangler deploy --temporary</code></pre></div>
+<p>Wrangler 會印出一個 claim URL 與約 60 分鐘的認領期限。temporary 帳號適合展示，不適合長期營運；若要保留資源，請在期限內認領，或直接用自己的 Cloudflare 帳號照上面的正式步驟部署。</p>
+<p>本次 HW9 的線上示範即是用這個方式建立。本次的 claim URL 會放在 <code>.claim-url.txt</code>（已列入 <code>.gitignore</code>），請在 60 分鐘內開啟並完成認領；逾期 temporary 帳號與資源會被刪除。</p>
+<h3 id="doc-temporary-與永久部署的差別">temporary 與「永久部署」的差別</h3>
+<div class="table-wrap"><table><thead><tr><th>類型</th><th>期限</th><th>網址</th><th>資料</th></tr></thead><tbody><tr><td>temporary preview（目前示範）</td><td>約 60 分鐘；未認領就刪除</td><td><code>*.workers.dev</code></td><td>D1 一起刪除</td></tr><tr><td>永久部署（自己的帳號）</td><td>不會過期</td><td>同上或自訂網域</td><td>D1 保留</td></tr></tbody></table></div>
+<p>「永久部署」不是要租一台伺服器，也不是要讓自己的電腦一直開著；它只是把 Worker 程式與 D1 資料庫放進你的 Cloudflare 帳號，之後由 Cloudflare 持續執行。認領 temporary 帳號（claim）或用自己的帳號執行 <code>wrangler deploy</code> 都算永久部署。</p>
+<p>認領後，原本的 <code>https://hw9-dino-run.deciduous-device.workers.dev</code> 通常會保留，D1 分數也會保留；之後要更新程式再跑 <code>npm run deploy</code> 即可。</p>
+<hr>
+<h2 id="doc-8-單檔-html-分享版github-pages-可直接開">8. 單檔 HTML 分享版（GitHub Pages 可直接開）</h2>
+<p>除了 Cloudflare 上的完整網站，本專案也提供一份<strong>只有一個 HTML 檔案</strong>的版本：</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-15" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="doc-code-15">npm run build:standalone</code></pre></div>
+<p>產生 <code>HW09/index.html</code>（約 44 KB），裡面包含：</p>
+<ul><li>遊戲 HTML 與全部 CSS。</li><li>全部遊戲 JavaScript。</li><li>data URI 圖示。</li><li><code>window.DINO_API_BASE = &quot;https://hw9-dino-run.deciduous-device.workers.dev&quot;</code>。</li></ul>
+<p>它仍然會呼叫同一個 Cloudflare Worker + D1 取得全球排行榜。Worker 已加上 CORS，所以從 GitHub Pages、其他靜態空間或本機開啟都能連線。</p>
+<h3 id="doc-放到-github-pages">放到 GitHub Pages</h3>
+<p>把 <code>HW09/</code> 推上 GitHub 後，若 Pages 從 repo 根目錄發布，網址會是：</p>
+<p><a href="https://yi-ning-huang.github.io/_se/homework/HW09/" target="_blank" rel="noopener">https://yi-ning-huang.github.io/_se/homework/HW09/</a></p>
+<p>這個網址會直接載入單檔版 <code>index.html</code>。其他人點連結就能玩，排行榜與 Cloudflare 版共用同一份 D1 資料。</p>
+<blockquote><p>單檔版可直接雙擊開啟；若瀏覽器對 <code>file://</code> 的跨網域請求較嚴格，建議改用 GitHub Pages 或任何靜態伺服器。</p></blockquote>
+<p>已用本機靜態伺服器 + 無頭 Chrome 實測單檔版：排行榜顯示「即時同步 Cloudflare D1 全球排行榜」、沒有 console error，按下開始後遊戲狀態為 <code>running</code>。</p>
+<h3 id="doc-換成自己的-worker-網址">換成自己的 Worker 網址</h3>
+<p>若重新部署後 Worker 網址不同，重新產生單檔版即可：</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-16" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="doc-code-16">DINO_API_BASE=&quot;https://你的-worker.workers.dev&quot; npm run build:standalone</code></pre></div>
+<p>Windows PowerShell：</p>
+<div class="code-block"><div class="code-head"><span>powershell</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-17" data-copy-msg="已複製 powershell 程式碼">複製</button></div><pre><code id="doc-code-17">$env:DINO_API_BASE=&quot;https://你的-worker.workers.dev&quot;; npm run build:standalone</code></pre></div>
+<h3 id="doc-單檔版與完整版的差異">單檔版與完整版的差異</h3>
+<div class="table-wrap"><table><thead><tr><th>項目</th><th>Cloudflare 完整版</th><th>單檔 HTML 版</th></tr></thead><tbody><tr><td>主要網址</td><td><code>https://hw9-dino-run.&lt;subdomain&gt;.workers.dev</code></td><td>GitHub Pages 或任何靜態空間</td></tr><tr><td>靜態檔案</td><td>Cloudflare Static Assets</td><td>全部內嵌在一個 HTML</td></tr><tr><td>排行榜</td><td>Worker + D1</td><td>相同，透過 CORS 呼叫 Worker</td></tr><tr><td>PWA／Service Worker</td><td>有</td><td>無（沒有獨立 <code>sw.js</code>）</td></tr><tr><td>離線遊戲</td><td>有</td><td>載入後可玩；重新整理需要網路</td></tr></tbody></table></div>
+<hr>
+<h2 id="doc-9-api-規格">9. API 規格</h2>
+<p>前端與 HW7 使用相同的 API 契約，因此 HW7 的 <code>game.js</code> 幾乎不用改。</p>
+<h3 id="doc-get-apihealth"><code>GET /api/health</code></h3>
+<div class="code-block"><div class="code-head"><span>json</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-18" data-copy-msg="已複製 json 程式碼">複製</button></div><pre><code id="doc-code-18">{
+  &quot;ok&quot;: true,
+  &quot;service&quot;: &quot;dino-run&quot;,
+  &quot;version&quot;: &quot;2.0&quot;,
+  &quot;runtime&quot;: &quot;cloudflare-workers&quot;,
+  &quot;database&quot;: &quot;d1&quot;
+}</code></pre></div>
+<h3 id="doc-get-apiscoreslimit10"><code>GET /api/scores?limit=10</code></h3>
+<ul><li><code>limit</code> 可省略，預設 10，範圍夾在 1～50。</li><li>非整數會回傳 400。</li></ul>
+<div class="code-block"><div class="code-head"><span>json</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-19" data-copy-msg="已複製 json 程式碼">複製</button></div><pre><code id="doc-code-19">{
+  &quot;ok&quot;: true,
+  &quot;scores&quot;: [
+    {
+      &quot;id&quot;: 1,
+      &quot;name&quot;: &quot;Neo&quot;,
+      &quot;score&quot;: 320,
+      &quot;created_at&quot;: &quot;2026-11-07T15:38:50.057Z&quot;
+    }
+  ],
+  &quot;stats&quot;: {
+    &quot;games&quot;: 1,
+    &quot;best&quot;: 320,
+    &quot;average&quot;: 320
+  }
+}</code></pre></div>
+<h3 id="doc-get-apistats"><code>GET /api/stats</code></h3>
+<div class="code-block"><div class="code-head"><span>json</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-20" data-copy-msg="已複製 json 程式碼">複製</button></div><pre><code id="doc-code-20">{
+  &quot;ok&quot;: true,
+  &quot;stats&quot;: { &quot;games&quot;: 1, &quot;best&quot;: 320, &quot;average&quot;: 320 }
+}</code></pre></div>
+<h3 id="doc-post-apiscores"><code>POST /api/scores</code></h3>
+<p>請求：</p>
+<div class="code-block"><div class="code-head"><span>json</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-21" data-copy-msg="已複製 json 程式碼">複製</button></div><pre><code id="doc-code-21">{ &quot;name&quot;: &quot;Neo&quot;, &quot;score&quot;: 320 }</code></pre></div>
+<p>成功：<code>201 Created</code></p>
+<div class="code-block"><div class="code-head"><span>json</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-22" data-copy-msg="已複製 json 程式碼">複製</button></div><pre><code id="doc-code-22">{
+  &quot;ok&quot;: true,
+  &quot;record&quot;: {
+    &quot;id&quot;: 1,
+    &quot;name&quot;: &quot;Neo&quot;,
+    &quot;score&quot;: 320,
+    &quot;created_at&quot;: &quot;2026-11-07T15:38:50.057Z&quot;
+  },
+  &quot;rank&quot;: 1
+}</code></pre></div>
+<p>錯誤狀態：</p>
+<div class="table-wrap"><table><thead><tr><th>狀態</th><th>情境</th></tr></thead><tbody><tr><td>400</td><td>JSON 格式錯誤、JSON 非物件、名字或分數不合法、<code>limit</code> 非整數</td></tr><tr><td>404</td><td>未知的 <code>/api/*</code> 路徑</td></tr><tr><td>405</td><td>不支援的 HTTP 方法（附 <code>Allow</code> header）</td></tr><tr><td>413</td><td>請求內容超過 16 KiB</td></tr><tr><td>500</td><td>D1 查詢／寫入失敗</td></tr></tbody></table></div>
+<p>所有 API 回應都帶有：</p>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-23" data-copy-msg="已複製 text 程式碼">複製</button></div><pre><code id="doc-code-23">Cache-Control: no-store
+X-Content-Type-Options: nosniff</code></pre></div>
+<h3 id="doc-curl-範例">curl 範例</h3>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-24" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="doc-code-24">curl -X POST https://你的網址/api/scores \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{&quot;name&quot;:&quot;Neo&quot;,&quot;score&quot;:320}&#x27;
+
+curl &quot;https://你的網址/api/scores?limit=10&quot;</code></pre></div>
+<hr>
+<h2 id="doc-10-d1-資料表與排名邏輯">10. D1 資料表與排名邏輯</h2>
+<p><code>migrations/0001_init.sql</code>：</p>
+<div class="code-block"><div class="code-head"><span>sql</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-25" data-copy-msg="已複製 sql 程式碼">複製</button></div><pre><code id="doc-code-25">CREATE TABLE IF NOT EXISTS scores (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  score INTEGER NOT NULL,
+  created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_scores_rank ON scores (score DESC, id ASC);</code></pre></div>
+<ul><li><code>AUTOINCREMENT</code>：確保同分時可以比較先後。</li><li>排行榜排序：<code>ORDER BY score DESC, id ASC</code>。</li><li>送出後的排名：<div class="code-block"><div class="code-head"><span>sql</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-26" data-copy-msg="已複製 sql 程式碼">複製</button></div><pre><code id="doc-code-26">SELECT COUNT(*) + 1 AS rank FROM scores
+WHERE score &gt; ? OR (score = ? AND id &lt; ?);</code></pre></div><p>也就是「分數比我高的人數 + 同分但比我早送出的人數 + 1」。</p></li><li>所有查詢都使用 <code>bind()</code> 參數化，不拼接使用者輸入。</li></ul>
+<p>新增 migration 時，在 <code>migrations/</code> 放入 <code>0002_xxx.sql</code>，再執行：</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-27" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="doc-code-27">npm run db:migrate:local    # 本機
+npm run db:migrate:remote   # 雲端</code></pre></div>
+<hr>
+<h2 id="doc-11-測試">11. 測試</h2>
+<p>一鍵執行：</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-28" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="doc-code-28">bash test.sh</code></pre></div>
+<p>或：</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-29" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="doc-code-29">npm test</code></pre></div>
+<h3 id="doc-testsh-做了什麼">test.sh 做了什麼</h3>
+<ol><li>檢查 <code>src/index.js</code>、<code>public/game.js</code>、<code>public/sw.js</code> 的 JavaScript 語法。</li><li>對本機 D1 套用 migration。</li><li>清空本機測試資料庫，確保測試可重現。</li><li>執行 <code>wrangler deploy --dry-run</code>，驗證打包與 <code>wrangler.jsonc</code> 設定（不會真的部署）。</li><li>執行 <code>npm run build:standalone</code>，確認單檔 HTML 能產生且沒有殘留外部 JS 參照。</li><li>啟動 <code>wrangler dev</code>，等待 <code>/api/health</code> 就緒。</li><li>執行單元測試與真實 HTTP + D1 整合測試。</li><li>彙總結果並寫入 <code>tests/test-report.txt</code>。</li></ol>
+<h3 id="doc-目前結果">目前結果</h3>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-30" data-copy-msg="已複製 text 程式碼">複製</button></div><pre><code id="doc-code-30">測試案例：22（PASS=22 FAIL=0）
+測試步驟：PASS=7 FAIL=0
+ALL CHECKS PASSED</code></pre></div>
+<ul><li>單元測試：7 個（<code>tests/unit/validation.test.js</code>）</li><li>API／整合測試：15 個（<code>tests/api/api.test.js</code>）</li><li>合計：22 個測試</li></ul>
+<h3 id="doc-測試涵蓋範圍">測試涵蓋範圍</h3>
+<div class="table-wrap"><table><thead><tr><th>類型</th><th>內容</th></tr></thead><tbody><tr><td>純函式</td><td>名字清洗、Unicode 長度、分數範圍、<code>limit</code> 預設與夾限</td></tr><tr><td>健康檢查</td><td><code>/api/health</code> 回報 Workers + D1</td></tr><tr><td>排行榜</td><td>空榜統計、寫入、排序、同分先後、Top N、<code>limit</code> 邊界</td></tr><tr><td>統計</td><td><code>/api/stats</code> 與排行榜資料一致</td></tr><tr><td>輸入安全</td><td>壞 JSON、陣列、超長名字、非法分數、16 KiB body 上限</td></tr><tr><td>HTTP 行為</td><td>404、405 + <code>Allow</code>、HEAD 無 body、<code>no-store</code>、<code>nosniff</code></td></tr><tr><td>CORS</td><td><code>OPTIONS</code> preflight 回 204，允許 GitHub Pages 單檔版跨網域呼叫</td></tr><tr><td>靜態資產</td><td>首頁、<code>game.js</code>、<code>sw.js</code> 由 Static Assets 正確提供</td></tr><tr><td>Service Worker</td><td>確認 <code>sw.js</code> 會跳過 <code>/api/</code>，且版本已更新</td></tr><tr><td>單檔版</td><td><code>build:standalone</code> 能產生內嵌式 <code>index.html</code></td></tr></tbody></table></div>
+<p>完整輸出在 <code>tests/test-report.txt</code>。</p>
+<h3 id="doc-為什麼不用瀏覽器-e2e">為什麼不用瀏覽器 E2E？</h3>
+<p>HW7 已經有 6 個 Playwright E2E 測試，驗證遊戲操作、排行榜 UI、離線與手機版。HW9 的改動集中在後端平台轉移與 API 相容性，因此測試重心放在：</p>
+<ul><li>Worker 的 HTTP 行為與 D1 整合；</li><li>前端沿用 HW7 已驗證過的遊戲程式，只改文案；</li><li>用 <code>wrangler dev</code> 實際啟動 Cloudflare 本機執行環境，而不是模擬函式。</li></ul>
+<p>若時間允許，下一步可以沿用 HW7 的 <code>tests/e2e/game.spec.js</code>，把 <code>baseURL</code> 指向 <code>wrangler dev</code> 或線上網址，補上跨平台 E2E。</p>
+<hr>
+<h2 id="doc-12-設計重點">12. 設計重點</h2>
+<h3 id="doc-平台轉移不是重寫">平台轉移，不是重寫</h3>
+<ul><li>保留 HW7 的前端與 API 契約，降低回歸風險。</li><li>只把「Python HTTP Server + SQLite」換成「Cloudflare Worker + D1」。</li><li>遊戲邏輯、Canvas、PWA、Service Worker 完全沿用。</li></ul>
+<h3 id="doc-安全性">安全性</h3>
+<ul><li><strong>SQL injection</strong>：全部使用 D1 <code>bind()</code> 參數化查詢。</li><li><strong>XSS</strong>：前端排行榜使用 <code>textContent</code> 插入名字，不解析 HTML。</li><li><strong>輸入驗證</strong>：名字 1～16 個 Unicode 字元、分數 0～1,000,000 整數。</li><li><strong>Body 大小</strong>：Content-Length 與實際 bytes 都檢查，超過 16 KiB 回 413。</li><li><strong>快取</strong>：排行榜 API 不回快取；Service Worker 不快取 <code>/api/</code>。</li><li><strong>最小權限</strong>：Worker 只有 D1 與 Static Assets 兩個 binding，沒有多餘服務。</li></ul>
+<h3 id="doc-可觀測性">可觀測性</h3>
+<ul><li><code>observability.enabled = true</code>，可在 Cloudflare 後台查看請求與 <code>console.error</code> 日誌。</li><li>D1 失敗時回傳一致的 JSON 錯誤，不把內部錯誤細節暴露給使用者。</li></ul>
+<h3 id="doc-成本與部署">成本與部署</h3>
+<ul><li>靜態檔案由 Cloudflare 邊緣節點提供，不需要自架 nginx。</li><li>Worker 與 D1 都有免費方案，適合課程專案與小型作品。</li><li>不需要 Docker、VM、反向代理或 TLS 憑證管理。</li></ul>
+<hr>
+<h2 id="doc-13-hw7-與-hw9-的差異">13. HW7 與 HW9 的差異</h2>
+<div class="table-wrap"><table><thead><tr><th>項目</th><th>HW7</th><th>HW9</th></tr></thead><tbody><tr><td>前端</td><td>原生 HTML／CSS／JS + Canvas</td><td>沿用，僅改文案</td></tr><tr><td>伺服器</td><td>Python <code>ThreadingHTTPServer</code></td><td>Cloudflare Worker</td></tr><tr><td>資料庫</td><td>本機 SQLite 檔案</td><td>Cloudflare D1（SQLite 相容）</td></tr><tr><td>靜態檔案</td><td>Python 自製靜態伺服器</td><td>Cloudflare Static Assets</td></tr><tr><td>排行榜範圍</td><td>只能在執行後端的那台機器</td><td>全球同一個網址</td></tr><tr><td>部署</td><td>自己的電腦或 VM</td><td><code>wrangler deploy</code></td></tr><tr><td>維運</td><td>需要開機、開 port、備份檔案</td><td>Cloudflare 代管</td></tr><tr><td>測試</td><td>18 unit + 19 system + 6 E2E</td><td>7 unit + 14 API 整合 + dry-run</td></tr><tr><td>離線</td><td>PWA + 本機最高分</td><td>相同，且排行榜 API 明確不快取</td></tr><tr><td>API 契約</td><td><code>/api/health</code>、<code>/api/scores</code>、<code>/api/stats</code></td><td>相同，前端可直接重用</td></tr></tbody></table></div>
+<hr>
+<h2 id="doc-14-已知限制">14. 已知限制</h2>
+<ul><li><strong>沒有帳號系統</strong>：名字可以重複，任何人都能送出分數。</li><li><strong>沒有防作弊</strong>：前端可以任意送出 0～1,000,000 的分數。若要正式營運，應加入伺服器端驗證、簽章或重播驗證。</li><li><strong>沒有速率限制</strong>：公開排行榜可能被大量請求洗版；可加上 Cloudflare Rate Limiting、Turnstile 或 Durable Object 計數。</li><li><strong>免費方案有限額</strong>：Workers 請求數、D1 讀寫列數與儲存空間依 Cloudflare 官方免費方案為準；流量大時需升級。</li><li><strong>temporary preview 有期限</strong>：本次示範使用 temporary 帳號，claim URL 約 60 分鐘內有效；長期展示請用自己的帳號重新部署。</li><li><strong>離線時沒有全球排行榜</strong>：這是刻意設計，避免顯示過期資料；離線時只保留本機最高分。</li><li><strong>尚未補跨瀏覽器 E2E</strong>：目前以 API 整合測試與 HW7 現有 E2E 為基礎，尚未把 Playwright 指向 Cloudflare 版本。</li></ul>
+<hr>
+<h2 id="doc-15-可以再往哪裡做">15. 可以再往哪裡做</h2>
+<ol><li><strong>防作弊與簽章</strong>：用 Web Crypto 對每局結果簽章，或把遊戲邏輯搬到 Worker 驗證。</li><li><strong>Cloudflare Turnstile</strong>：送出分數前加入人機驗證，降低機器人洗榜。</li><li><strong>Rate Limiting</strong>：用 Cloudflare Rate Limiting binding 限制每個 IP 的送出頻率。</li><li><strong>Durable Objects</strong>：做即時排行榜、線上觀戰或 WebSocket 更新。</li><li><strong>每週榜／好友榜</strong>：在 D1 加入賽季欄位與排程清理。</li><li><strong>帳號系統</strong>：接 Cloudflare Access、OAuth 或自製 JWT。</li><li><strong>CI/CD</strong>：用 GitHub Actions 執行 <code>bash test.sh</code>，通過後 <code>wrangler deploy</code>。</li><li><strong>自訂網域</strong>：在 Cloudflare Dashboard 綁定自己的網域，取代 <code>workers.dev</code>。</li><li><strong>E2E</strong>：把 HW7 的 Playwright 測試指向 <code>wrangler dev</code> 或正式網址。</li></ol>
+<hr>
+<h2 id="doc-16-參考資料">16. 參考資料</h2>
+<ul><li>Cloudflare Workers Static Assets：<a href="https://developers.cloudflare.com/workers/static-assets/" target="_blank" rel="noopener">https://developers.cloudflare.com/workers/static-assets/</a></li><li>Cloudflare D1：<a href="https://developers.cloudflare.com/d1/" target="_blank" rel="noopener">https://developers.cloudflare.com/d1/</a></li><li>Wrangler 指令：<a href="https://developers.cloudflare.com/workers/wrangler/" target="_blank" rel="noopener">https://developers.cloudflare.com/workers/wrangler/</a></li><li>Workers 入門：<a href="https://developers.cloudflare.com/workers/get-started/guide/" target="_blank" rel="noopener">https://developers.cloudflare.com/workers/get-started/guide/</a></li><li>HW7 DINO RUN：<code>../HW07/README.md</code></li></ul>
+<hr>
+<h2 id="doc-17-快速指令摘要">17. 快速指令摘要</h2>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-31" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="doc-code-31"># 本機開發
+npm install
+npm run db:migrate:local
+npm run dev
+
+# 測試
+bash test.sh
+
+# 產生單檔 HTML（GitHub Pages 用）
+npm run build:standalone
+
+# 自己的 Cloudflare 帳號部署
+npx wrangler login
+npx wrangler d1 create hw9-dino-run
+# 將新的 database_id 填入 wrangler.jsonc
+npm run db:migrate:remote
+npm run deploy</code></pre></div>
+        </article>
+        <aside class="toc" aria-label="文件目錄">
+          <p class="toc-title">文件目錄</p>
+          <ul><li class="toc-top"><a href="#doc-1-專案緣起延續哪個網站應用">1. 專案緣起：延續哪個網站應用</a></li><li class="toc-top"><a href="#doc-2-用-cloudflare-製作了哪裡提供哪些功能">2. 用 Cloudflare 製作了哪裡、提供哪些功能</a></li><li class="toc-sub"><a href="#doc-21-從-hw7-搬到-cloudflare-的部分">2.1 從 HW7 搬到 Cloudflare 的部分</a></li><li class="toc-sub"><a href="#doc-22-遊戲功能">2.2 遊戲功能</a></li><li class="toc-sub"><a href="#doc-23-全球排行榜功能">2.3 全球排行榜功能</a></li><li class="toc-sub"><a href="#doc-24-api-與安全功能">2.4 API 與安全功能</a></li><li class="toc-sub"><a href="#doc-25-分享與離線功能">2.5 分享與離線功能</a></li><li class="toc-top"><a href="#doc-3-系統架構">3. 系統架構</a></li><li class="toc-sub"><a href="#doc-一次送出分數的流程">一次「送出分數」的流程</a></li><li class="toc-top"><a href="#doc-4-用到的-cloudflare-服務">4. 用到的 Cloudflare 服務</a></li><li class="toc-top"><a href="#doc-5-專案結構">5. 專案結構</a></li><li class="toc-top"><a href="#doc-6-本機開發">6. 本機開發</a></li><li class="toc-sub"><a href="#doc-需求">需求</a></li><li class="toc-sub"><a href="#doc-啟動步驟">啟動步驟</a></li><li class="toc-sub"><a href="#doc-常用指令">常用指令</a></li><li class="toc-sub"><a href="#doc-疑難排解">疑難排解</a></li><li class="toc-top"><a href="#doc-7-部署到自己的-cloudflare-帳號">7. 部署到自己的 Cloudflare 帳號</a></li><li class="toc-sub"><a href="#doc-步驟">步驟</a></li><li class="toc-sub"><a href="#doc-沒有帳號也想先看效果">沒有帳號也想先看效果？</a></li><li class="toc-sub"><a href="#doc-temporary-與永久部署的差別">temporary 與「永久部署」的差別</a></li><li class="toc-top"><a href="#doc-8-單檔-html-分享版github-pages-可直接開">8. 單檔 HTML 分享版（GitHub Pages 可直接開）</a></li><li class="toc-sub"><a href="#doc-放到-github-pages">放到 GitHub Pages</a></li><li class="toc-sub"><a href="#doc-換成自己的-worker-網址">換成自己的 Worker 網址</a></li><li class="toc-sub"><a href="#doc-單檔版與完整版的差異">單檔版與完整版的差異</a></li><li class="toc-top"><a href="#doc-9-api-規格">9. API 規格</a></li><li class="toc-sub"><a href="#doc-get-apihealth">GET /api/health</a></li><li class="toc-sub"><a href="#doc-get-apiscoreslimit10">GET /api/scores?limit=10</a></li><li class="toc-sub"><a href="#doc-get-apistats">GET /api/stats</a></li><li class="toc-sub"><a href="#doc-post-apiscores">POST /api/scores</a></li><li class="toc-sub"><a href="#doc-curl-範例">curl 範例</a></li><li class="toc-top"><a href="#doc-10-d1-資料表與排名邏輯">10. D1 資料表與排名邏輯</a></li><li class="toc-top"><a href="#doc-11-測試">11. 測試</a></li><li class="toc-sub"><a href="#doc-testsh-做了什麼">test.sh 做了什麼</a></li><li class="toc-sub"><a href="#doc-目前結果">目前結果</a></li><li class="toc-sub"><a href="#doc-測試涵蓋範圍">測試涵蓋範圍</a></li><li class="toc-sub"><a href="#doc-為什麼不用瀏覽器-e2e">為什麼不用瀏覽器 E2E？</a></li><li class="toc-top"><a href="#doc-12-設計重點">12. 設計重點</a></li><li class="toc-sub"><a href="#doc-平台轉移不是重寫">平台轉移，不是重寫</a></li><li class="toc-sub"><a href="#doc-安全性">安全性</a></li><li class="toc-sub"><a href="#doc-可觀測性">可觀測性</a></li><li class="toc-sub"><a href="#doc-成本與部署">成本與部署</a></li><li class="toc-top"><a href="#doc-13-hw7-與-hw9-的差異">13. HW7 與 HW9 的差異</a></li><li class="toc-top"><a href="#doc-14-已知限制">14. 已知限制</a></li><li class="toc-top"><a href="#doc-15-可以再往哪裡做">15. 可以再往哪裡做</a></li><li class="toc-top"><a href="#doc-16-參考資料">16. 參考資料</a></li><li class="toc-top"><a href="#doc-17-快速指令摘要">17. 快速指令摘要</a></li></ul>
+          <div class="toc-links"><a href="../works/hw09.html">回 HW9 互動展示 →</a><a href="../source/HW09/">原始碼資料夾 →</a><a href="homework.html">作業索引文件 →</a><a href="../index.html#catalog">回作品目錄 →</a></div>
+        </aside>
+      </div>
+    </section>
+
+    <div class="container">
+      <nav class="prev-next" aria-label="前後週導覽"><a class="" href="hw08.html"><span class="pn-label">← 上一週 · HW8</span><span class="pn-title">xfrescue XenForo 論壇備份</span></a><a class="is-next" href="hw10.html"><span class="pn-label">下一週 → · HW10</span><span class="pn-title">cafeteria-sim 排隊模擬套件</span></a></nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© <span data-year>2026</span> 現代軟體工程作業總覽 · HW11 · 所有資料取自 repo 內的原始 README 與程式。</p>
+      <div class="footer-links">
+        <a href="../index.html#catalog">作品目錄</a>
+        <a href="../docs/hw11.html">HW11 原始文件</a>
+        <a href="../index.html#run">本機啟動</a>
+        <a href="https://pypi.org/project/cafeteria-sim/" target="_blank" rel="noopener">PyPI cafeteria-sim ↗</a>
+      </div>
+    </div>
+  </footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

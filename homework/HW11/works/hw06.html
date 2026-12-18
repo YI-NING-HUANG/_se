@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HW6 · Docker Compose 微服務系統 · 現代軟體工程作品總覽</title>
+  <meta name="description" content="HW6（HW06）nginx 逆代理 + Node.js、Flask、Rust Axum 與 PostgreSQL 的 5 服務系統：留言板 CRUD、跨服務健康檢查與運算 API。">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <script>(function(){var t='light';try{var s=localStorage.getItem('hw11-theme');if(s==='dark'||s==='light'){t=s;}else if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}}catch(e){}document.documentElement.setAttribute('data-theme',t);document.documentElement.classList.add('js');})();</script>
+  <link rel="stylesheet" href="../assets/base.css">
+  <link rel="stylesheet" href="../assets/labs.css">
+  <style>:root { --accent: #0369a1; }</style>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳至主要內容</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
+        <span class="brand-text">
+          <strong>現代軟體工程 · 作品總覽</strong>
+          <small>HW1–HW11 · 互動展示</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="主要導覽">
+        <a href="../index.html#catalog">作品目錄</a>
+        <a class="nav-secondary" href="../index.html#run">本機啟動</a>
+        <a class="nav-secondary" href="../index.html#stack">技術棧</a>
+        <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="切換深色／淺色主題" title="切換主題">
+          <span class="sun" aria-hidden="true">☀</span>
+          <span class="moon" aria-hidden="true">☾</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+  <div class="offline-banner" role="note">目前以 <code>file://</code> 直接開啟檔案：頁面與文件可以閱讀，但互動實驗、iframe 展示與 API 需要本機伺服器。請在 <code>homework/HW11</code> 執行 <code>python server.py</code>，再開 <code>http://127.0.0.1:8011/</code>。</div>
+  <main id="main">
+    <section class="work-hero">
+      <div class="container">
+        <nav class="crumbs" aria-label="麵包屑">
+          <a href="../index.html">首頁</a><span aria-hidden="true">/</span>
+          <a href="../index.html#catalog">作品目錄</a><span aria-hidden="true">/</span>
+          <span>HW6 · HW06</span>
+        </nav>
+        <div class="work-hero-grid">
+          <div>
+            <div class="work-kicker">
+              <span class="week-badge">WEEK 06 · HW06</span>
+              <span class="pill">5 服務 · CRUD</span>
+              <span class="pill">互動展示</span>
+            </div>
+            <h1>Docker Compose 微服務系統</h1>
+            <p class="lede">nginx 逆代理 + Node.js、Flask、Rust Axum 與 PostgreSQL 的 5 服務系統：留言板 CRUD、跨服務健康檢查與運算 API。</p>
+            <div class="meta-chips"><span class="meta-chip"><b>主題</b>nginx + Node.js + Python + Rust + PostgreSQL 的微服務系統</span><span class="meta-chip"><b>技術</b>Docker、Docker Compose、nginx、Node.js、Flask、Rust Axum、PostgreSQL 16</span><span class="meta-chip"><b>成果</b>5 個服務啟動，API 與資料庫 CRUD 實測通過</span><span class="meta-chip"><b>進入點</b><code>homework/HW06/docker-compose.yml</code></span></div>
+            <div class="work-actions">
+              <a class="btn btn-primary" href="../docs/hw06.html">讀完整原始 README</a>
+              <a class="btn btn-ghost" href="../source/HW06/">看原始碼資料夾 ↗</a>
+              <a class="btn btn-ghost" href="#lab">跳到互動展示 ↓</a>
+              <a class="btn btn-ghost" href="#overview">跳到重點整理 ↓</a>
+            </div>
+          </div>
+          <aside class="work-side-card" aria-label="週次導覽與快速連結">
+            <h2>切換週次</h2>
+            <div class="week-switcher" aria-label="切換週次"><a href="hw01.html">W01</a><a href="hw02.html">W02</a><a href="hw03.html">W03</a><a href="hw04.html">W04</a><a class="is-empty" href="hw05.html" title="HW5 未提供">W05</a><a class="is-current" href="hw06.html" aria-current="page">W06</a><a href="hw07.html">W07</a><a href="hw08.html">W08</a><a href="hw09.html">W09</a><a href="hw10.html">W10</a><a href="hw11.html">W11</a></div>
+            <h2>快速連結</h2>
+            <div class="side-links"><a href="../docs/hw06.html">完整原始 README <span>↗</span></a><a href="../source/HW06/">原始碼資料夾 <span>↗</span></a><a href="../index.html#catalog">回作品目錄 <span>→</span></a></div>
+            <h2 style="margin-top:16px">本機啟動</h2>
+            <pre class="terminal-pre" id="snippet-doc">cd homework/HW11
+python server.py
+# 開 http://127.0.0.1:8011/works/hw06.html</pre>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    
+<section class="interactive-section" id="lab" aria-labelledby="lab-title">
+  <div class="container">
+    <div class="interactive-head">
+      <p class="eyebrow">互動實驗室 · HW06 · 微服務架構與 API 模擬</p>
+      <h2 id="lab-title">點架構圖、送 API 請求：看懂 5 個服務怎麼分工</h2>
+      <p>左邊點節點看它在 <code>docker-compose.yml</code> 裡的角色；右邊點端點送請求，觀察 nginx 路由到 Node、Python、Rust 與 PostgreSQL 的結果。</p>
+    </div>
+    
+    <div class="lab">
+      <div class="lab-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <h3>微服務架構圖</h3>
+            <span class="hint" style="margin:0">點擊節點看它的職責</span>
+          </div>
+          <div class="arch-diagram" id="arch-diagram" role="group" aria-label="HW06 微服務架構">
+            <div class="arch-row">
+              <button class="arch-node arch-browser" type="button" data-node="browser"><strong>Browser</strong><small>HTML / CSS / JS</small></button>
+            </div>
+            <div class="arch-arrow" aria-hidden="true">↓ 所有請求送往 :8080</div>
+            <div class="arch-gateway">
+              <button class="arch-node" type="button" data-node="nginx"><strong>nginx</strong><small>reverse proxy :8080</small></button>
+            </div>
+            <div class="arch-arrow" aria-hidden="true">↓ 依路徑分流</div>
+            <div class="arch-split">
+              <button class="arch-node" type="button" data-node="node"><strong>Node.js</strong><small>Express :3000</small></button>
+              <button class="arch-node" type="button" data-node="python"><strong>Python</strong><small>Flask :5000</small></button>
+              <button class="arch-node" type="button" data-node="rust"><strong>Rust</strong><small>Axum :8000</small></button>
+            </div>
+            <div class="arch-arrow" aria-hidden="true">↓ pg 連線（Node → PostgreSQL）</div>
+            <div class="arch-row">
+              <button class="arch-node" type="button" data-node="postgres"><strong>PostgreSQL</strong><small>db :5432</small></button>
+            </div>
+          </div>
+          <div class="git-explainer" id="arch-info" aria-live="polite"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>API 模擬器</h3>
+            <span class="status-dot" id="hw06-status">待命</span>
+          </div>
+          <p class="hint" style="margin-top:0">點一個端點，看請求怎麼經過 nginx 抵達服務。這是<strong>前端模擬</strong>（依照實際路由與回應格式），不需要啟動 Docker；留言存在瀏覽器 <code>localStorage</code>。想跑真正的容器，請看下方 README 的 <code>docker compose up</code>。</p>
+          <div class="preset-row" style="margin-top:12px" role="group" aria-label="API 端點">
+            <button class="chip" type="button" data-hw06-endpoint="nginx-health">GET /nginx-health</button>
+            <button class="chip" type="button" data-hw06-endpoint="node-health">GET /api/health</button>
+            <button class="chip" type="button" data-hw06-endpoint="node-status">GET /api/status</button>
+            <button class="chip" type="button" data-hw06-endpoint="services">GET /api/services</button>
+            <button class="chip" type="button" data-hw06-endpoint="notes-list">GET /api/notes</button>
+            <button class="chip" type="button" data-hw06-endpoint="python-compute">POST /python/api/compute</button>
+            <button class="chip" type="button" data-hw06-endpoint="rust-fib">GET /rust/api/fib</button>
+          </div>
+          <div class="field-row" style="margin-top:12px">
+            <label class="field field-sm">Python 運算 n（0–1000）
+              <input id="hw06-compute-n" type="number" min="0" max="1000" step="1" value="10">
+            </label>
+            <label class="field field-sm">Rust fib n（0–90）
+              <input id="hw06-fib-n" type="number" min="0" max="90" step="1" value="20">
+            </label>
+          </div>
+          <div class="field-row" style="margin-top:10px">
+            <label class="field field-grow">新增留言 content
+              <input id="hw06-note-content" type="text" placeholder="測試 POST /api/notes" autocomplete="off">
+            </label>
+            <label class="field field-sm">author
+              <input id="hw06-note-author" type="text" value="web" autocomplete="off">
+            </label>
+          </div>
+          <div class="lab-actions">
+            <button class="btn btn-primary btn-sm" type="button" data-hw06-endpoint="notes-create">POST /api/notes（新增留言）</button>
+            <button class="btn btn-ghost btn-sm" type="button" data-hw06-endpoint="notes-list">重新載入留言</button>
+          </div>
+          <div class="request-line" id="hw06-request">尚未送出請求</div>
+          <pre class="terminal-pre" id="hw06-out"></pre>
+          <h4>留言板（模擬 Postgres notes 資料表）</h4>
+          <div class="note-list" id="hw06-notes"></div>
+          <div class="lab-actions">
+            <button class="btn btn-ghost btn-sm" type="button" data-notes-reset>還原種子留言</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+    <section class="work-body" id="overview">
+      <div class="container">
+        <article class="prose" aria-label="本週重點整理">
+          <h3 id="ov-專案簡介">專案簡介</h3>
+<p>以 Docker Compose 建置的迷你微服務系統，附一個可直接操作的 Web 介面，用來展示服務狀態、資料庫 CRUD 與各後端服務。對外只開放 nginx 的 <code>8080</code>，其餘服務僅在 Compose 內部網路互通。</p>
+<h3 id="ov-系統架構">系統架構</h3>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#ov-code-1" data-copy-msg="已複製 text 程式碼">複製</button></div><pre><code id="ov-code-1">                     Browser
+                        │  http://localhost:8080
+                        ▼
+              ┌──────────────────┐
+              │      nginx       │  web server + reverse proxy
+              │   (nginx:alpine) │
+              └────────┬─────────┘
+                       │ Compose 內部網路（服務名稱即 DNS）
+       ┌───────────────┼────────────────┬─────────────────┐
+       │               │                │                 │
+       ▼               ▼                ▼                 ▼
+   / 靜態頁面      /api/*           /python/*          /rust/*
+ frontend/      backend-node       backend-python     backend-rust
+ index.html        :3000              :5000              :8000
+                    │                                     │
+                    ▼                                     │
+              ┌───────────┐                               │
+              │    db     │  PostgreSQL 16                │
+              │  :5432    │  services / notes             │
+              └───────────┘                               │
+                    ▲                                     │
+                    └──── backend-node 聚合查詢各服務 ────┘</code></pre></div>
+<h3 id="ov-服務一覽">服務一覽</h3>
+<div class="table-wrap"><table><thead><tr><th>服務</th><th>映像 / 語言</th><th>功能</th><th>對外路徑</th></tr></thead><tbody><tr><td>nginx</td><td><code>nginx:alpine</code>（自建）</td><td>Web server + Reverse Proxy</td><td><code>http://localhost:8080/</code></td></tr><tr><td>backend-node</td><td><code>node:20-alpine</code>（自建）</td><td>主 API、聚合狀態、Notes CRUD</td><td><code>/api/health</code>、<code>/api/status</code>、<code>/api/notes</code>、<code>/api/services</code></td></tr><tr><td>backend-python</td><td><code>python:3.12-slim</code>（自建）</td><td>Flask 運算服務</td><td><code>/python/api/health</code>、<code>/python/api/info</code>、<code>/python/api/compute</code></td></tr><tr><td>backend-rust</td><td><code>rust:1.82-slim-bookworm</code> → <code>debian:bookworm-slim</code>（多階段）</td><td>Axum 高效能 fib 服務</td><td><code>/rust/api/health</code>、<code>/rust/api/hello</code>、<code>/rust/api/fib?n=30</code></td></tr><tr><td>db</td><td><code>postgres:16-alpine</code>（官方）</td><td>關聯式資料庫</td><td>僅內部 <code>db:5432</code></td></tr></tbody></table></div>
+<h3 id="ov-快速開始">快速開始</h3>
+<p>在 <code>homework/HW06</code> 資料夾執行：</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#ov-code-2" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="ov-code-2">docker compose up -d --build
+docker compose ps</code></pre></div>
+<p>開啟 <a href="http://localhost:8080/" target="_blank" rel="noopener">http://localhost:8080/</a> 可以看到系統架構、服務健康狀態、PostgreSQL 留言板、Python 運算、Rust fib 與服務清單。</p>
+<p>驗證 API：</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#ov-code-3" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="ov-code-3">curl http://localhost:8080/nginx-health
+curl http://localhost:8080/api/status
+curl http://localhost:8080/python/api/health
+curl http://localhost:8080/rust/api/health
+
+curl -X POST http://localhost:8080/api/notes \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{&quot;content&quot;:&quot;docker compose verification&quot;,&quot;author&quot;:&quot;tester&quot;}&#x27;
+
+curl &quot;http://localhost:8080/rust/api/fib?n=30&quot;</code></pre></div>
+<p>常用維運指令：</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#ov-code-4" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="ov-code-4">docker compose logs -f
+docker compose logs -f backend-node
+docker compose restart nginx
+docker compose exec db psql -U hw6user -d hw6db -c &quot;SELECT * FROM notes;&quot;
+docker compose down
+docker compose down -v   # 連同 pgdata 資料卷一起刪除</code></pre></div>
+<h3 id="ov-專案結構">專案結構</h3>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#ov-code-5" data-copy-msg="已複製 text 程式碼">複製</button></div><pre><code id="ov-code-5">HW06/
+├── docker-compose.yml          # 5 個服務的編排定義
+├── .dockerignore
+├── db/init.sql                 # services、notes 兩張表 + 種子資料
+├── nginx/
+│   ├── Dockerfile
+│   └── nginx.conf              # 靜態網頁 + 反向代理
+├── frontend/index.html         # Web 展示介面
+├── backend-node/
+│   ├── Dockerfile
+│   ├── package.json
+│   └── server.js               # health/status、notes CRUD、services
+├── backend-python/
+│   ├── Dockerfile
+│   ├── requirements.txt
+│   └── app.py                  # Flask：health/info/compute
+└── backend-rust/
+    ├── Dockerfile              # 多階段建置
+    ├── Cargo.toml
+    └── src/main.rs             # Axum：health/hello/fib</code></pre></div>
+<h3 id="ov-測試與成果">測試與成果</h3>
+<p>實際啟動結果：<code>db</code> 為 healthy，<code>nginx</code>、<code>node</code>、<code>python</code>、<code>rust</code> 皆為 Up；<code>/api/status</code> 回報 <code>postgres</code>、<code>python</code>、<code>rust</code> 依賴皆為 <code>ok</code>。Notes CRUD、Python factorial/fibonacci、Rust fib 與 nginx health 都已用 curl 實測。</p>
+<h3 id="ov-限制與備註">限制與備註</h3>
+<ul><li><code>init.sql</code> 只在 <code>pgdata</code> 首次初始化時執行；修改 SQL 後需 <code>docker compose down -v</code> 重建。</li><li><code>proxy_pass</code> 結尾有無 <code>/</code> 會改變轉發路徑，設定時需注意。</li><li>若 <code>8080</code> 被占用，可修改 compose 的埠映射，例如 <code>&quot;8090:80&quot;</code>。</li><li>此為教學與展示用系統，沒有正式的使用者認證與 TLS 設定。</li></ul>
+        </article>
+        <aside class="toc" aria-label="本頁目錄">
+          <p class="toc-title">本頁目錄</p>
+          <ul><li class="toc-sub"><a href="#ov-專案簡介">專案簡介</a></li><li class="toc-sub"><a href="#ov-系統架構">系統架構</a></li><li class="toc-sub"><a href="#ov-服務一覽">服務一覽</a></li><li class="toc-sub"><a href="#ov-快速開始">快速開始</a></li><li class="toc-sub"><a href="#ov-專案結構">專案結構</a></li><li class="toc-sub"><a href="#ov-測試與成果">測試與成果</a></li><li class="toc-sub"><a href="#ov-限制與備註">限制與備註</a></li></ul>
+          <div class="toc-links"><a href="../docs/hw06.html">完整原始 README →</a><a href="../source/HW06/">原始碼資料夾 →</a><a href="../index.html#catalog">回作品目錄 →</a></div>
+        </aside>
+      </div>
+    </section>
+
+    <div class="container">
+      <nav class="prev-next" aria-label="前後週導覽"><a class="" href="hw05.html"><span class="pn-label">← 上一週 · HW5</span><span class="pn-title">第五週未提供</span></a><a class="is-next" href="hw07.html"><span class="pn-label">下一週 → · HW7</span><span class="pn-title">DINO RUN 離線小恐龍 PWA</span></a></nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© <span data-year>2026</span> 現代軟體工程作業總覽 · HW11 · 所有資料取自 repo 內的原始 README 與程式。</p>
+      <div class="footer-links">
+        <a href="../index.html#catalog">作品目錄</a>
+        <a href="../docs/hw11.html">HW11 原始文件</a>
+        <a href="../index.html#run">本機啟動</a>
+        <a href="https://pypi.org/project/cafeteria-sim/" target="_blank" rel="noopener">PyPI cafeteria-sim ↗</a>
+      </div>
+    </div>
+  </footer>
+  <script src="../assets/app.js"></script>
+  <script src="../assets/hw06.js"></script>
+</body>
+</html>
