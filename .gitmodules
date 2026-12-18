@@ -1,3 +1,6 @@
 [submodule "homework/HW04/se_example"]
 	path = homework/HW04/se_example
 	url = https://github.com/leiuyushi0401-cpu/se_example.git
+[submodule "homework/HW13/lean-minilib"]
+	path = homework/HW13/lean-minilib
+	url = https://github.com/ccc-lean/lean-minilib.git
