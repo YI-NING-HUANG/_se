@@ -1,0 +1,18 @@
+{
+  "name": "interfaces-and-field-book",
+  "version": "1.0.0",
+  "private": true,
+  "description": "《介面與現場》— 以人為本的全端系統工程，可多人閱讀的互動網頁書",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs --watch",
+    "serve": "node serve.mjs",
+    "check": "node check.mjs"
+  },
+  "dependencies": {
+    "gray-matter": "^4.0.3",
+    "highlight.js": "^11.11.1",
+    "markdown-it": "^14.1.0"
+  }
+}

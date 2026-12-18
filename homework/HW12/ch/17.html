@@ -1,0 +1,756 @@
+<!doctype html>
+<html lang="zh-Hant-TW" data-theme="light" data-font="standard">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    try {
+      var saved = JSON.parse(localStorage.getItem('if-book:settings') || '{}');
+      var themes = ['light', 'dark', 'industrial'];
+      var fonts = ['standard', 'comfortable', 'large'];
+      var theme = themes.indexOf(saved.theme) >= 0 ? saved.theme : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      var font = fonts.indexOf(saved.font) >= 0 ? saved.font : 'standard';
+      document.documentElement.dataset.theme = theme;
+      document.documentElement.dataset.font = font;
+    } catch (error) {}
+  </script>
+  <title>資料庫、資料模型與多模態資料｜第 17 章｜介面與現場</title>
+  <meta name="description" content="資料模型是系統的長期骨架。選對儲存方式，比事後加索引或快取更能解決問題。">
+  <meta name="author" content="現代軟體工程課程">
+  <meta name="theme-color" content="#f7f4ee">
+  <meta property="og:title" content="資料庫、資料模型與多模態資料｜第 17 章｜介面與現場">
+  <meta property="og:description" content="資料模型是系統的長期骨架。選對儲存方式，比事後加索引或快取更能解決問題。">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_TW">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="../assets/site.webmanifest">
+  <link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body class="chapter-page" data-page="chapter" data-page-id="17" data-page-title="資料庫、資料模型與多模態資料">
+  <a class="skip-link" href="#main">跳至正文</a>
+  <header class="topbar" data-topbar>
+    <button class="icon-button menu-button" type="button" data-open-sidebar aria-label="打開目錄" aria-expanded="false"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <a class="brand" href="../index.html">
+      <span class="brand-mark"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+    <rect x="4" y="5" width="13" height="30" rx="3" fill="currentColor" opacity=".9"/>
+    <rect x="21" y="5" width="15" height="13" rx="3" fill="currentColor" opacity=".45"/>
+    <rect x="21" y="22" width="15" height="13" rx="3" fill="currentColor" opacity=".7"/>
+  </svg></span>
+      <span class="brand-text"><strong>介面與現場</strong><small>以人為本的全端系統工程</small></span>
+    </a>
+    <div class="breadcrumb" aria-label="麵包屑">
+        <a href="../index.html">目錄</a>
+        <span aria-hidden="true">/</span>
+        <span>第 4 篇</span>
+        <span aria-hidden="true">/</span>
+        <span class="breadcrumb-current">第 17 章</span>
+      </div>
+    
+    <div class="topbar-spacer"></div>
+    <span class="topbar-progress" data-topbar-progress>0%</span>
+    <div class="topbar-actions">
+      
+      <button class="icon-button" type="button" data-open-search aria-label="搜尋全書（Ctrl K）" data-tooltip="搜尋 Ctrl K"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+      <button class="icon-button" type="button" data-font-button aria-label="調整字級" data-tooltip="字級"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7V5h16v2M12 5v14M9 19h6"/></svg></button>
+      <button class="icon-button" type="button" data-theme-button aria-label="切換主題" data-tooltip="主題"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <button class="icon-button zen-button" type="button" data-zen-button aria-label="專注閱讀模式" aria-pressed="false" data-tooltip="專注"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
+      <button class="reader-button" type="button" data-reader-button aria-label="讀者與閱讀進度" aria-expanded="false">
+        <span class="reader-avatar" data-reader-avatar>訪</span>
+      </button>
+    </div>
+  </header>
+  <div class="reading-progress" aria-hidden="true"><span data-reading-progress></span></div>
+  <div class="font-popover popover" data-font-popover hidden>
+    <p class="popover-title">字級與行距</p>
+    <button type="button" data-font-option="standard"><span>標準</span><small>17px · 1.75</small></button>
+    <button type="button" data-font-option="comfortable"><span>舒適</span><small>18px · 1.85</small></button>
+    <button type="button" data-font-option="large"><span>大字</span><small>20px · 1.9</small></button>
+  </div>
+  <div class="popover reader-popover" data-reader-popover hidden>
+    <div class="popover-head">
+      <p class="popover-title">閱讀者</p>
+      <button class="icon-button" type="button" data-close-reader aria-label="關閉讀者選單"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="reader-list" data-reader-list></div>
+    <form class="reader-add" data-reader-add>
+      <label class="sr-only" for="new-reader-name">新增讀者名稱</label>
+      <input id="new-reader-name" name="name" type="text" maxlength="20" placeholder="新增讀者名稱" autocomplete="off">
+      <button type="submit" aria-label="新增讀者"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    </form>
+    <div class="reader-actions">
+      <button type="button" data-export-progress><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/></svg> 匯出進度</button>
+      <button type="button" data-import-progress><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 19h16"/></svg> 匯入進度</button>
+      <input type="file" accept="application/json" data-import-file hidden>
+    </div>
+    <p class="popover-note">進度只存在此瀏覽器。切換讀者就能分開記錄；也可以匯出 JSON 帶到另一台裝置。</p>
+  </div>
+  <div class="reading-layout">
+    <aside class="sidebar" id="sidebar" aria-label="全書目錄">
+    <div class="sidebar-head">
+      <a class="sidebar-brand" href="../index.html">
+        <span class="brand-mark brand-mark-small"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+    <rect x="4" y="5" width="13" height="30" rx="3" fill="currentColor" opacity=".9"/>
+    <rect x="21" y="5" width="15" height="13" rx="3" fill="currentColor" opacity=".45"/>
+    <rect x="21" y="22" width="15" height="13" rx="3" fill="currentColor" opacity=".7"/>
+  </svg></span>
+        <span><strong>介面與現場</strong><small>以人為本的全端系統工程</small></span>
+      </a>
+      <button class="icon-button sidebar-close" type="button" data-close-sidebar aria-label="收合目錄"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <a class="sidebar-role" href="../index.html#library" data-sidebar-role>角色：全部閱讀</a>
+    <nav class="book-nav">
+      <details class="nav-part" data-nav-part="1">
+        <summary>
+          <span class="nav-part-index">01</span>
+          <span class="nav-part-title">系統思維與需求</span>
+          <span class="nav-count">3</span>
+          <svg class="icon nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </summary>
+        <ol class="nav-chapters"><li><a class="nav-chapter" href="01.html"
+            data-chapter="01" data-roles="newbie industry"
+            >
+            <span class="read-dot" aria-hidden="true"></span>
+            <span class="nav-num">01</span>
+            <span class="nav-label">現代軟體系統的四維架構</span>
+          </a></li><li><a class="nav-chapter" href="02.html"
+            data-chapter="02" data-roles="newbie uiux industry"
+            >
+            <span class="read-dot" aria-hidden="true"></span>
+            <span class="nav-num">02</span>
+            <span class="nav-label">需求工程與 UX 使用者研究方法論</span>
+          </a></li><li><a class="nav-chapter" href="03.html"
+            data-chapter="03" data-roles="engineer industry"
+            >
+            <span class="read-dot" aria-hidden="true"></span>
+            <span class="nav-num">03</span>
+            <span class="nav-label">技術選型決策框架與長期成本權衡</span>
+          </a></li></ol>
+      </details><details class="nav-part" data-nav-part="2">
+        <summary>
+          <span class="nav-part-index">02</span>
+          <span class="nav-part-title">前端核心與工具鏈</span>
+          <span class="nav-count">5</span>
+          <svg class="icon nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </summary>
+        <ol class="nav-chapters"><li><a class="nav-chapter" href="04.html"
+            data-chapter="04" data-roles="newbie engineer"
+            >
+            <span class="read-dot" aria-hidden="true"></span>
+            <span class="nav-num">04</span>
+            <span class="nav-label">前端基礎語言與型別安全工程</span>
+          </a></li><li><a class="nav-chapter" href="05.html"
+            data-chapter="05" data-roles="newbie engineer"
+            >
+            <span class="read-dot" aria-hidden="true"></span>
+            <span class="nav-num">05</span>
+            <span class="nav-label">主流前端框架與現代渲染架構</span>
+          </a></li><li><a class="nav-chapter" href="06.html"
+            data-chapter="06" data-roles="engineer"
+            >
+            <span class="read-dot" aria-hidden="true"></span>
+            <span class="nav-num">06</span>
+            <span class="nav-label">前端建置工具、套件管理與 Monorepo 協作生態</span>
+          </a></li><li><a class="nav-chapter" href="07.html"
+            data-chapter="07" data-roles="engineer uiux"
+            >
+            <span class="read-dot" aria-hidden="true"></span>
+            <span class="nav-num">07</span>
+            <span class="nav-label">狀態管理、資料驗證與表單互動工程</span>
+          </a></li><li><a class="nav-chapter" href="08.html"
+            data-chapter="08" data-roles="newbie uiux engineer"
+            >
+            <span class="read-dot" aria-hidden="true"></span>
+            <span class="nav-num">08</span>
+            <span class="nav-label">樣式架構、設計系統與跨裝置自適應工程</span>
+          </a></li></ol>
+      </details><details class="nav-part" data-nav-part="3">
+        <summary>
+          <span class="nav-part-index">03</span>
+          <span class="nav-part-title">UI/UX 核心基地</span>
+          <span class="nav-count">6</span>
+          <svg class="icon nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </summary>
+        <ol class="nav-chapters"><li><a class="nav-chapter" href="09.html"
+            data-chapter="09" data-roles="newbie uiux industry"
+            >
+            <span class="read-dot" aria-hidden="true"></span>
+            <span class="nav-num">09</span>
+            <span class="nav-label">資訊架構、使用者流程與線框圖</span>
+          </a></li><li><a class="nav-chapter" href="10.html"
+            data-chapter="10" data-roles="newbie uiux engineer"
+            >
+            <span class="read-dot" aria-hidden="true"></span>
+            <span class="nav-num">10</span>
+            <span class="nav-label">視覺設計、版面配置與可讀性工程</span>
+          </a></li><li><a class="nav-chapter" href="11.html"
+            data-chapter="11" data-roles="newbie uiux industry"
+            >
+            <span class="read-dot" aria-hidden="true"></span>
+            <span class="nav-num">11</span>
+            <span class="nav-label">人機互動、認知負荷與防呆設計</span>
+          </a></li><li><a class="nav-chapter" href="12.html"
+            data-chapter="12" data-roles="uiux engineer industry"
+            >
+            <span class="read-dot" aria-hidden="true"></span>
+            <span class="nav-num">12</span>
+            <span class="nav-label">原型設計、可用性測試與設計交付</span>
+          </a></li><li><a class="nav-chapter" href="13.html"
+            data-chapter="13" data-roles="newbie uiux engineer industry"
+            >
+            <span class="read-dot" aria-hidden="true"></span>
+            <span class="nav-num">13</span>
+            <span class="nav-label">無障礙、多環境適應與感知效能</span>
+          </a></li><li><a class="nav-chapter" href="14.html"
+            data-chapter="14" data-roles="uiux engineer industry"
+            >
+            <span class="read-dot" aria-hidden="true"></span>
+            <span class="nav-num">14</span>
+            <span class="nav-label">數據驅動 UX、實驗設計與 AI 信任介面</span>
+          </a></li></ol>
+      </details><details class="nav-part" open data-nav-part="4">
+        <summary>
+          <span class="nav-part-index">04</span>
+          <span class="nav-part-title">後端架構</span>
+          <span class="nav-count">5</span>
+          <svg class="icon nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </summary>
+        <ol class="nav-chapters"><li><a class="nav-chapter" href="15.html"
+            data-chapter="15" data-roles="engineer industry"
+            >
+            <span class="read-dot" aria-hidden="true"></span>
+            <span class="nav-num">15</span>
+            <span class="nav-label">後端執行環境與框架選型</span>
+          </a></li><li><a class="nav-chapter" href="16.html"
+            data-chapter="16" data-roles="engineer uiux"
+            >
+            <span class="read-dot" aria-hidden="true"></span>
+            <span class="nav-num">16</span>
+            <span class="nav-label">API 設計、契約與即時資料流</span>
+          </a></li><li><a class="nav-chapter is-current" href="17.html"
+            data-chapter="17" data-roles="engineer industry"
+            aria-current="page">
+            <span class="read-dot" aria-hidden="true"></span>
+            <span class="nav-num">17</span>
+            <span class="nav-label">資料庫、資料模型與多模態資料</span>
+          </a></li><li><a class="nav-chapter" href="18.html"
+            data-chapter="18" data-roles="engineer industry"
+            >
+            <span class="read-dot" aria-hidden="true"></span>
+            <span class="nav-num">18</span>
+            <span class="nav-label">非同步任務、佇列與設定管理</span>
+          </a></li><li><a class="nav-chapter" href="19.html"
+            data-chapter="19" data-roles="engineer industry"
+            >
+            <span class="read-dot" aria-hidden="true"></span>
+            <span class="nav-num">19</span>
+            <span class="nav-label">身分驗證、授權與安全邊界</span>
+          </a></li></ol>
+      </details><details class="nav-part" data-nav-part="5">
+        <summary>
+          <span class="nav-part-index">05</span>
+          <span class="nav-part-title">工程實務與 DevOps</span>
+          <span class="nav-count">4</span>
+          <svg class="icon nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </summary>
+        <ol class="nav-chapters"><li><a class="nav-chapter" href="20.html"
+            data-chapter="20" data-roles="engineer uiux"
+            >
+            <span class="read-dot" aria-hidden="true"></span>
+            <span class="nav-num">20</span>
+            <span class="nav-label">測試策略、品質工程與自動化</span>
+          </a></li><li><a class="nav-chapter" href="21.html"
+            data-chapter="21" data-roles="engineer industry"
+            >
+            <span class="read-dot" aria-hidden="true"></span>
+            <span class="nav-num">21</span>
+            <span class="nav-label">容器化、CI/CD 與雲端部署</span>
+          </a></li><li><a class="nav-chapter" href="22.html"
+            data-chapter="22" data-roles="engineer industry"
+            >
+            <span class="read-dot" aria-hidden="true"></span>
+            <span class="nav-num">22</span>
+            <span class="nav-label">基礎設施即程式碼與內部開發者平台</span>
+          </a></li><li><a class="nav-chapter" href="23.html"
+            data-chapter="23" data-roles="engineer industry"
+            >
+            <span class="read-dot" aria-hidden="true"></span>
+            <span class="nav-num">23</span>
+            <span class="nav-label">可觀測性、SRE 與服務水準</span>
+          </a></li></ol>
+      </details><details class="nav-part" data-nav-part="6">
+        <summary>
+          <span class="nav-part-index">06</span>
+          <span class="nav-part-title">OT/IT 與工業現場</span>
+          <span class="nav-count">5</span>
+          <svg class="icon nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </summary>
+        <ol class="nav-chapters"><li><a class="nav-chapter" href="24.html"
+            data-chapter="24" data-roles="engineer industry"
+            >
+            <span class="read-dot" aria-hidden="true"></span>
+            <span class="nav-num">24</span>
+            <span class="nav-label">工業物聯網、協定與邊緣整合</span>
+          </a></li><li><a class="nav-chapter" href="25.html"
+            data-chapter="25" data-roles="engineer industry"
+            >
+            <span class="read-dot" aria-hidden="true"></span>
+            <span class="nav-num">25</span>
+            <span class="nav-label">邊緣運算與即時資料管線</span>
+          </a></li><li><a class="nav-chapter" href="26.html"
+            data-chapter="26" data-roles="uiux engineer industry"
+            >
+            <span class="read-dot" aria-hidden="true"></span>
+            <span class="nav-num">26</span>
+            <span class="nav-label">Web 化 HMI / SCADA 與工程監控儀表板</span>
+          </a></li><li><a class="nav-chapter" href="27.html"
+            data-chapter="27" data-roles="uiux engineer industry"
+            >
+            <span class="read-dot" aria-hidden="true"></span>
+            <span class="nav-num">27</span>
+            <span class="nav-label">數位孿生與瀏覽器端 3D 工程視覺化</span>
+          </a></li><li><a class="nav-chapter" href="28.html"
+            data-chapter="28" data-roles="engineer industry uiux"
+            >
+            <span class="read-dot" aria-hidden="true"></span>
+            <span class="nav-num">28</span>
+            <span class="nav-label">核心製造與企業系統現代化整合</span>
+          </a></li></ol>
+      </details><details class="nav-part" data-nav-part="7">
+        <summary>
+          <span class="nav-part-index">07</span>
+          <span class="nav-part-title">高可靠度與專題</span>
+          <span class="nav-count">4</span>
+          <svg class="icon nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </summary>
+        <ol class="nav-chapters"><li><a class="nav-chapter" href="29.html"
+            data-chapter="29" data-roles="engineer industry"
+            >
+            <span class="read-dot" aria-hidden="true"></span>
+            <span class="nav-num">29</span>
+            <span class="nav-label">安全關鍵系統、離線韌性與 OT/IT 資安</span>
+          </a></li><li><a class="nav-chapter" href="30.html"
+            data-chapter="30" data-roles="newbie uiux engineer"
+            >
+            <span class="read-dot" aria-hidden="true"></span>
+            <span class="nav-num">30</span>
+            <span class="nav-label">端到端實戰一：AI 驅動的全端 SaaS 平台</span>
+          </a></li><li><a class="nav-chapter" href="31.html"
+            data-chapter="31" data-roles="uiux engineer industry"
+            >
+            <span class="read-dot" aria-hidden="true"></span>
+            <span class="nav-num">31</span>
+            <span class="nav-label">端到端實戰二：跨裝置工業數位孿生與即時監控中樞</span>
+          </a></li><li><a class="nav-chapter" href="32.html"
+            data-chapter="32" data-roles="newbie uiux engineer"
+            >
+            <span class="read-dot" aria-hidden="true"></span>
+            <span class="nav-num">32</span>
+            <span class="nav-label">AI 輔助軟體、UI 生成與工程工作流的演進</span>
+          </a></li></ol>
+      </details>
+      <details class="nav-part nav-appendix" data-nav-appendix>
+        <summary>
+          <span class="nav-part-index">A–C</span>
+          <span class="nav-part-title">附錄</span>
+          <span class="nav-count">3</span>
+          <svg class="icon nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </summary>
+        <ol class="nav-chapters"><li><a class="nav-chapter" href="../appendix/a.html"
+        data-appendix="a" >
+        <span class="read-dot" aria-hidden="true"></span>
+        <span class="nav-num">A</span>
+        <span class="nav-label">前後端、UI/UX 與工程工具選型對照表</span>
+      </a></li><li><a class="nav-chapter" href="../appendix/b.html"
+        data-appendix="b" >
+        <span class="read-dot" aria-hidden="true"></span>
+        <span class="nav-num">B</span>
+        <span class="nav-label">工業通訊協定、圖控標準與 UI 設計規範速查</span>
+      </a></li><li><a class="nav-chapter" href="../appendix/c.html"
+        data-appendix="c" >
+        <span class="read-dot" aria-hidden="true"></span>
+        <span class="nav-num">C</span>
+        <span class="nav-label">系統上線前全維度檢核清單</span>
+      </a></li></ol>
+      </details>
+    </nav>
+    <div class="sidebar-progress">
+      <div class="sidebar-progress-top">
+        <span><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg> 閱讀進度</span>
+        <strong data-progress-label>0%</strong>
+      </div>
+      <div class="progress-track"><span class="progress-bar" data-progress-bar></span></div>
+      <p class="sidebar-progress-note" data-progress-count>已讀 0 / 32 章</p>
+      <p class="sidebar-shortcuts"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M10 13h.01M14 13h.01M18 13h.01M8 17h8"/></svg> <span><kbd>←</kbd><kbd>→</kbd> 翻章 · <kbd>Ctrl</kbd><kbd>K</kbd> 搜尋</span></p>
+    </div>
+  </aside>
+  <div class="sidebar-scrim" data-close-sidebar></div>
+    <main id="main" class="reader" tabindex="-1">
+      <article class="chapter" data-article data-page-id="17" data-page-kind="chapter">
+        <header class="chapter-head">
+    <div class="chapter-kicker">
+      <span class="part-pill part-4">第四篇</span>
+      <span class="chapter-kicker-text">第 17 章</span>
+      <span class="chapter-kicker-text">後端架構</span>
+    </div>
+    <h1 class="chapter-title">資料庫、資料模型與多模態資料</h1>
+    <p class="chapter-subtitle">關聯式、文件式與時序資料的選擇與整合</p>
+    <p class="chapter-summary">資料模型是系統的長期骨架。選對儲存方式，比事後加索引或快取更能解決問題。</p>
+    <div class="chapter-meta">
+      <span class="meta-item"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> 約 14 分鐘</span>
+      <span class="meta-item"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13l-7 7-9-9V4h7l9 9z"/><circle cx="7.5" cy="7.5" r="1"/></svg> 6 個關鍵詞</span>
+      <span class="meta-roles"><span class="role-chip role-engineer"><span class="role-dot"></span>軟體工程師</span><span class="role-chip role-industry"><span class="role-dot"></span>工業轉型者</span></span>
+    </div>
+    <div class="outcomes">
+    <p class="outcomes-label"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg> 讀完本章，你應該能</p>
+    <ul><li>依查詢模式與一致性需求選擇資料庫類型</li><li>設計可演進的 schema 與遷移流程</li><li>為時序與高頻資料設計降採樣與保留策略</li></ul>
+  </div>
+    <div class="chapter-tags"><span class="tag-chip">#資料庫</span><span class="tag-chip">#SQL</span><span class="tag-chip">#NoSQL</span><span class="tag-chip">#時序資料</span><span class="tag-chip">#Schema</span><span class="tag-chip">#遷移</span></div>
+  </header>
+        <div class="chapter-body"><div class="tabs" data-tabs data-chapter="17" data-active-tab="concept">
+    <div class="tabbar">
+      <div class="tabbar-inner" role="tablist" aria-label="四層閱讀：概念、實作、現場與設計決策">
+        <button class="tab-button is-active" type="button" role="tab"
+        id="tab-17-concept" aria-controls="panel-17-concept"
+        aria-selected="true" tabindex="0"
+        data-tab="concept">
+        <svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span class="tab-label">概念直覺</span>
+        <span class="tab-hint">為什麼</span>
+      </button><button class="tab-button" type="button" role="tab"
+        id="tab-17-code" aria-controls="panel-17-code"
+        aria-selected="false" tabindex="-1"
+        data-tab="code">
+        <svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M14 5l-4 14"/></svg>
+        <span class="tab-label">架構與實作</span>
+        <span class="tab-hint">怎麼做</span>
+      </button><button class="tab-button" type="button" role="tab"
+        id="tab-17-industry" aria-controls="panel-17-industry"
+        aria-selected="false" tabindex="-1"
+        data-tab="industry">
+        <svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V9l6 4V9l6 4V4h6v17H3z"/><path d="M7 17h2M13 17h2M19 17h1"/></svg>
+        <span class="tab-label">工程場域轉譯</span>
+        <span class="tab-hint">現場對照</span>
+      </button><button class="tab-button" type="button" role="tab"
+        id="tab-17-uiux" aria-controls="panel-17-uiux"
+        aria-selected="false" tabindex="-1"
+        data-tab="uiux">
+        <svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1.5a2.5 2.5 0 0 0 0-5H12a2 2 0 0 1 0-4h3a6 6 0 0 0 0-12h-3z"/><circle cx="7.5" cy="10" r="1"/><circle cx="9" cy="6.5" r="1"/><circle cx="13" cy="6" r="1"/></svg>
+        <span class="tab-label">UI/UX 與決策</span>
+        <span class="tab-hint">取捨</span>
+      </button>
+      </div>
+      <p class="tab-note"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12l9 5 9-5M3 16l9 5 9-5"/></svg> 同一章，四層讀法；章末決策卡由所有人共用。系統會記住你的偏好。</p>
+    </div>
+    <div class="tab-panels">
+      <section class="tab-panel is-active" role="tabpanel"
+        id="panel-17-concept" aria-labelledby="tab-17-concept"
+        data-tab-panel="concept" data-label="概念直覺">
+        <h2 id="17-1-先問查詢-再選資料庫" class="heading"><a class="heading-link" href="#17-1-先問查詢-再選資料庫">17.1 先問查詢，再選資料庫</h2><p>資料庫選型應從<strong>存取模式</strong>出發，而不是從流行度出發：</p>
+<div class="table-wrap"><table><thead>
+<tr>
+<th>需求</th>
+<th>傾向</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>交易一致性、複雜關聯</td>
+<td>關聯式（PostgreSQL、MySQL）</td>
+<td>ACID、JOIN、約束</td>
+</tr>
+<tr>
+<td>彈性文件、快速迭代</td>
+<td>文件式（MongoDB）</td>
+<td>schema 彈性、巢狀資料</td>
+</tr>
+<tr>
+<td>高頻時間序列</td>
+<td>時序資料庫（TimescaleDB、InfluxDB）</td>
+<td>壓縮、時間窗口查詢</td>
+</tr>
+<tr>
+<td>全文搜尋</td>
+<td>搜尋引擎（OpenSearch）</td>
+<td>倒排索引、相關性排序</td>
+</tr>
+<tr>
+<td>圖形關係</td>
+<td>圖資料庫（Neo4j）</td>
+<td>多跳關聯</td>
+</tr>
+</tbody>
+</table></div><p>多模態是常態：交易資料放 PostgreSQL，時序放 TimescaleDB，搜尋放 OpenSearch，透過事件同步。重點是<strong>每種資料有明確的擁有者與一致性邊界</strong>。</p>
+<h3 id="schema-設計的三個原則" class="heading"><a class="heading-link" href="#schema-設計的三個原則">Schema 設計的三個原則</h3><ol>
+<li><strong>約束放在資料庫</strong>：唯一鍵、外鍵、檢查約束比應用層更可靠。</li>
+<li><strong>遷移要可回滾</strong>：每次變更都要有前進與回復策略。</li>
+<li><strong>避免過早正規化或反正規化</strong>：先依查詢模式設計，再用索引與快取優化。</li>
+</ol>
+<h2 id="17-2-時序資料的現實" class="heading"><a class="heading-link" href="#17-2-時序資料的現實">17.2 時序資料的現實</h2><p>設備每秒產生資料，但使用者通常只需要每分鐘或每小時的趨勢。若把所有原始資料都塞進交易資料庫，查詢會越來越慢。</p>
+<ul>
+<li><strong>保留策略</strong>：原始資料保留 7 天，聚合資料保留 2 年。</li>
+<li><strong>降採樣</strong>：1 秒 → 1 分鐘 → 1 小時，依查詢需求。</li>
+<li><strong>分區</strong>：依時間分區，方便刪除與歸檔。</li>
+<li><strong>壓縮</strong>：時序資料庫通常有更好的壓縮率。</li>
+<li><strong>延遲與亂序</strong>：設備時鐘可能不準，資料可能遲到；要定義浮水印與更正策略。</li>
+</ul>
+
+      </section><section class="tab-panel" role="tabpanel"
+        id="panel-17-code" aria-labelledby="tab-17-code"
+        data-tab-panel="code" data-label="架構與實作" hidden>
+        <h2 id="17-3-交易-schema-與時序查詢" class="heading"><a class="heading-link" href="#17-3-交易-schema-與時序查詢">17.3 交易 schema 與時序查詢</h2><pre class="hljs"><code class="language-sql"><span class="hljs-keyword">create table</span> devices (
+  id text <span class="hljs-keyword">primary key</span>,
+  line_id text <span class="hljs-keyword">not null</span>,
+  name text <span class="hljs-keyword">not null</span>,
+  unit text <span class="hljs-keyword">not null</span>,
+  created_at timestamptz <span class="hljs-keyword">not null</span> <span class="hljs-keyword">default</span> now()
+);
+
+<span class="hljs-keyword">create table</span> readings (
+  id bigserial <span class="hljs-keyword">primary key</span>,
+  device_id text <span class="hljs-keyword">not null</span> <span class="hljs-keyword">references</span> devices(id),
+  pressure <span class="hljs-type">double precision</span> <span class="hljs-keyword">not null</span> <span class="hljs-keyword">check</span> (pressure <span class="hljs-keyword">between</span> <span class="hljs-number">1</span> <span class="hljs-keyword">and</span> <span class="hljs-number">8</span>),
+  observed_at timestamptz <span class="hljs-keyword">not null</span>,
+  quality text <span class="hljs-keyword">not null</span> <span class="hljs-keyword">check</span> (quality <span class="hljs-keyword">in</span> (<span class="hljs-string">&#x27;good&#x27;</span>, <span class="hljs-string">&#x27;stale&#x27;</span>, <span class="hljs-string">&#x27;bad&#x27;</span>)),
+  received_at timestamptz <span class="hljs-keyword">not null</span> <span class="hljs-keyword">default</span> now()
+);
+
+<span class="hljs-keyword">create</span> index readings_device_time_idx
+  <span class="hljs-keyword">on</span> readings (device_id, observed_at <span class="hljs-keyword">desc</span>);
+</code></pre>
+<pre class="hljs"><code class="language-sql"><span class="hljs-comment">-- 每 5 分鐘聚合，查最近 24 小時</span>
+<span class="hljs-keyword">select</span>
+  time_bucket(<span class="hljs-string">&#x27;5 minutes&#x27;</span>, observed_at) <span class="hljs-keyword">as</span> bucket,
+  <span class="hljs-built_in">avg</span>(pressure) <span class="hljs-keyword">as</span> avg_pressure,
+  <span class="hljs-built_in">max</span>(pressure) <span class="hljs-keyword">as</span> max_pressure,
+  <span class="hljs-built_in">count</span>(<span class="hljs-operator">*</span>) <span class="hljs-keyword">filter</span> (<span class="hljs-keyword">where</span> quality <span class="hljs-operator">&lt;&gt;</span> <span class="hljs-string">&#x27;good&#x27;</span>) <span class="hljs-keyword">as</span> bad_samples
+<span class="hljs-keyword">from</span> readings
+<span class="hljs-keyword">where</span> device_id <span class="hljs-operator">=</span> $<span class="hljs-number">1</span>
+  <span class="hljs-keyword">and</span> observed_at <span class="hljs-operator">&gt;=</span> now() <span class="hljs-operator">-</span> <span class="hljs-type">interval</span> <span class="hljs-string">&#x27;24 hours&#x27;</span>
+<span class="hljs-keyword">group</span> <span class="hljs-keyword">by</span> bucket
+<span class="hljs-keyword">order</span> <span class="hljs-keyword">by</span> bucket <span class="hljs-keyword">desc</span>;
+</code></pre>
+<h3 id="遷移的安全做法" class="heading"><a class="heading-link" href="#遷移的安全做法">遷移的安全做法</h3><ol>
+<li>先新增欄位，允許 null。</li>
+<li>雙寫或背景回填。</li>
+<li>切換讀取路徑。</li>
+<li>驗證資料一致。</li>
+<li>最後才移除舊欄位。</li>
+</ol>
+<p>在生產環境，避免在同一個遷移中同時改 schema 與大量資料。把變更拆成可觀測、可回滾的步驟。</p>
+
+      </section><section class="tab-panel" role="tabpanel"
+        id="panel-17-industry" aria-labelledby="tab-17-industry"
+        data-tab-panel="industry" data-label="工程場域轉譯" hidden>
+        <h2 id="historian-與-it-資料庫的差異" class="heading"><a class="heading-link" href="#historian-與-it-資料庫的差異">Historian 與 IT 資料庫的差異</h2><p>工業現場的 Historian 通常負責高頻、長期、不可變的製程資料；IT 資料庫則負責交易、主檔與報表。兩者不是替代關係。</p>
+<h3 id="整合時要注意" class="heading"><a class="heading-link" href="#整合時要注意">整合時要注意</h3><ul>
+<li><strong>時間同步</strong>：設備、閘道、伺服器時鐘是否一致？是否有 NTP？</li>
+<li><strong>品質碼</strong>：數值是否有效？設備是否離線？</li>
+<li><strong>單位</strong>：bar、kPa、psi 是否已標準化？</li>
+<li><strong>延遲</strong>：Historian 可能批次寫入，前端看到的資料不是即時。</li>
+<li><strong>保留與法規</strong>：哪些資料需要保留幾年？誰可以修改？</li>
+</ul>
+<h3 id="資料品質檢查" class="heading"><a class="heading-link" href="#資料品質檢查">資料品質檢查</h3><ul>
+<li class="checklist-item"><span class="checklist-box" aria-hidden="true"></span>每筆資料都有 <code>observed_at</code> 與 <code>received_at</code>。</li>
+<li class="checklist-item"><span class="checklist-box" aria-hidden="true"></span>數值與品質碼一起儲存。</li>
+<li class="checklist-item"><span class="checklist-box" aria-hidden="true"></span>離線期間的資料有標記，不會被誤認為正常。</li>
+<li class="checklist-item"><span class="checklist-box" aria-hidden="true"></span>重複資料有去重策略。</li>
+<li class="checklist-item"><span class="checklist-box" aria-hidden="true"></span>單位與設備主檔一致。</li>
+<li class="checklist-item"><span class="checklist-box" aria-hidden="true"></span>查詢有時間範圍限制，避免全表掃描。</li>
+</ul>
+
+      </section><section class="tab-panel" role="tabpanel"
+        id="panel-17-uiux" aria-labelledby="tab-17-uiux"
+        data-tab-panel="uiux" data-label="UI/UX 與決策" hidden>
+        <h2 id="資料表就是高風險介面" class="heading"><a class="heading-link" href="#資料表就是高風險介面">資料表就是高風險介面</h2><p>表格看似簡單，卻最容易在真實資料下崩壞：長文字、空值、極端數字、時區、排序與分頁。</p>
+<h3 id="資料表設計檢查" class="heading"><a class="heading-link" href="#資料表設計檢查">資料表設計檢查</h3><ul>
+<li class="checklist-item"><span class="checklist-box" aria-hidden="true"></span>預設排序對使用者有意義（通常是時間或優先級）。</li>
+<li class="checklist-item"><span class="checklist-box" aria-hidden="true"></span>數字右對齊，單位一致。</li>
+<li class="checklist-item"><span class="checklist-box" aria-hidden="true"></span>空值顯示「—」或「無資料」，不要留白。</li>
+<li class="checklist-item"><span class="checklist-box" aria-hidden="true"></span>長文字有截斷與完整檢視方式。</li>
+<li class="checklist-item"><span class="checklist-box" aria-hidden="true"></span>分頁或虛擬滾動不會讓使用者失去位置。</li>
+<li class="checklist-item"><span class="checklist-box" aria-hidden="true"></span>篩選與排序狀態保存在 URL，可分享與返回。</li>
+<li class="checklist-item"><span class="checklist-box" aria-hidden="true"></span>載入新資料時，不會讓捲動位置跳動。</li>
+</ul>
+<h3 id="圖表不是資料的裝飾" class="heading"><a class="heading-link" href="#圖表不是資料的裝飾">圖表不是資料的裝飾</h3><ul>
+<li>標示單位與時間範圍。</li>
+<li>顯示資料品質與缺口。</li>
+<li>不要用雙 Y 軸誤導關聯。</li>
+<li>提供表格或下載作為替代。</li>
+<li>色彩與線型要能在色覺差異下區分。</li>
+</ul>
+<blockquote>
+<p>使用者需要的不是「所有資料」，而是「現在該做什麼決定」所需的那一筆資料。</p>
+</blockquote>
+
+      </section>
+    </div>
+  </div><aside class="decision-card" id="decision">
+      <div class="decision-head">
+        <span class="decision-kicker"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h7M15 18h5"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="13" cy="18" r="2"/></svg> 決策權衡</span>
+        <h3>本章決策權衡</h3>
+      </div>
+      <div class="decision-body"><div class="table-wrap"><table><thead>
+<tr>
+<th>決策</th>
+<th>收益</th>
+<th>代價</th>
+<th>建議</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>單一 PostgreSQL</td>
+<td>簡單、交易一致</td>
+<td>時序與搜尋較吃力</td>
+<td>初期、資料量中等</td>
+</tr>
+<tr>
+<td>多資料庫</td>
+<td>各司其職</td>
+<td>同步與維運複雜</td>
+<td>明確的規模與查詢需求</td>
+</tr>
+<tr>
+<td>正規化</td>
+<td>一致性高</td>
+<td>查詢需 JOIN</td>
+<td>交易核心</td>
+</tr>
+<tr>
+<td>反正規化</td>
+<td>查詢快</td>
+<td>更新複雜、易不一致</td>
+<td>讀多寫少、報表</td>
+</tr>
+<tr>
+<td>原始資料全保留</td>
+<td>可追溯</td>
+<td>成本高</td>
+<td>法規或除錯需求</td>
+</tr>
+</tbody>
+</table></div><p><strong>預設建議</strong>：從 PostgreSQL 開始，將時序與搜尋需求可視化後再拆分。任何資料庫決策都要附上保留策略與遷移計畫。</p>
+</div>
+    </aside></div>
+        <footer class="chapter-footer">
+    <div class="read-panel">
+      <div>
+        <p class="read-panel-title">讀完了嗎？</p>
+        <p class="read-panel-note" data-read-status>本章尚未標記</p>
+      </div>
+      <button class="btn btn-primary" type="button" data-mark-read aria-pressed="false">
+        <svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg> <span data-mark-read-label>標記本章已讀</span>
+      </button>
+    </div>
+    <div class="chapter-tools">
+      <button class="btn btn-quiet" type="button" data-share><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg> 分享本章</button>
+      <button class="btn btn-quiet" type="button" data-print><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg> 列印 / PDF</button>
+      <a class="btn btn-quiet" href="../index.html#library"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg> 回到目錄</a>
+    </div>
+    <nav class="chapter-pager" aria-label="章節翻頁"><a class="pager-card pager-prev" href="16.html">
+        <svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+        <span><small>上一章</small><strong>API 設計、契約與即時資料流</strong></span>
+      </a><a class="pager-card pager-next" href="18.html">
+        <span><small>下一章</small><strong>非同步任務、佇列與設定管理</strong></span>
+        <svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a></nav>
+  </footer>
+      </article>
+    </main>
+    <aside class="toc-rail" aria-label="本章導覽">
+    <div class="toc-inner">
+      <div class="toc-head">
+        <span><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> 本章導覽</span>
+        <span class="toc-current" data-toc-current>概念直覺</span>
+      </div>
+      <nav class="toc-nav"><div class="toc-group" data-toc-group="concept">
+          <p class="toc-group-label">概念直覺</p>
+          <a class="toc-link toc-level-2" href="#17-1-先問查詢-再選資料庫"
+                data-toc-tab="concept" data-toc-link="17-1-先問查詢-再選資料庫">17.1 先問查詢，再選資料庫</a><a class="toc-link toc-level-3" href="#schema-設計的三個原則"
+                data-toc-tab="concept" data-toc-link="schema-設計的三個原則">Schema 設計的三個原則</a><a class="toc-link toc-level-2" href="#17-2-時序資料的現實"
+                data-toc-tab="concept" data-toc-link="17-2-時序資料的現實">17.2 時序資料的現實</a>
+        </div><div class="toc-group" data-toc-group="code" hidden>
+          <p class="toc-group-label">架構與實作</p>
+          <a class="toc-link toc-level-2" href="#17-3-交易-schema-與時序查詢"
+                data-toc-tab="code" data-toc-link="17-3-交易-schema-與時序查詢">17.3 交易 schema 與時序查詢</a><a class="toc-link toc-level-3" href="#遷移的安全做法"
+                data-toc-tab="code" data-toc-link="遷移的安全做法">遷移的安全做法</a>
+        </div><div class="toc-group" data-toc-group="industry" hidden>
+          <p class="toc-group-label">工程場域轉譯</p>
+          <a class="toc-link toc-level-2" href="#historian-與-it-資料庫的差異"
+                data-toc-tab="industry" data-toc-link="historian-與-it-資料庫的差異">Historian 與 IT 資料庫的差異</a><a class="toc-link toc-level-3" href="#整合時要注意"
+                data-toc-tab="industry" data-toc-link="整合時要注意">整合時要注意</a><a class="toc-link toc-level-3" href="#資料品質檢查"
+                data-toc-tab="industry" data-toc-link="資料品質檢查">資料品質檢查</a>
+        </div><div class="toc-group" data-toc-group="uiux" hidden>
+          <p class="toc-group-label">UI/UX 與決策</p>
+          <a class="toc-link toc-level-2" href="#資料表就是高風險介面"
+                data-toc-tab="uiux" data-toc-link="資料表就是高風險介面">資料表就是高風險介面</a><a class="toc-link toc-level-3" href="#資料表設計檢查"
+                data-toc-tab="uiux" data-toc-link="資料表設計檢查">資料表設計檢查</a><a class="toc-link toc-level-3" href="#圖表不是資料的裝飾"
+                data-toc-tab="uiux" data-toc-link="圖表不是資料的裝飾">圖表不是資料的裝飾</a>
+        </div></nav>
+      <a class="toc-decision" href="#decision"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h7M15 18h5"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="13" cy="18" r="2"/></svg> 跳至決策權衡卡</a>
+      <div class="toc-pages"><a class="toc-page-link" href="16.html" data-prev-link><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg><span><small>上一章</small>API 設計、契約與即時資料流</span></a><a class="toc-page-link" href="18.html" data-next-link><span><small>下一章</small>非同步任務、佇列與設定管理</span><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+      <p class="toc-shortcuts"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M10 13h.01M14 13h.01M18 13h.01M8 17h8"/></svg> <kbd>←</kbd> <kbd>→</kbd> 翻章<br><kbd>Ctrl</kbd> <kbd>K</kbd> 搜尋全書</p>
+    </div>
+  </aside>
+  </div>
+  
+  <footer class="site-footer">
+    <div class="footer-main">
+      <div class="footer-brand">
+        <span class="brand-mark brand-mark-small"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+    <rect x="4" y="5" width="13" height="30" rx="3" fill="currentColor" opacity=".9"/>
+    <rect x="21" y="5" width="15" height="13" rx="3" fill="currentColor" opacity=".45"/>
+    <rect x="21" y="22" width="15" height="13" rx="3" fill="currentColor" opacity=".7"/>
+  </svg></span>
+        <div><strong>介面與現場</strong><p>以人為本的全端系統工程</p></div>
+      </div>
+      <p class="footer-note">這本書本身就是一個範例：內容是工程，載體是前端，閱讀體驗是 UI/UX。</p>
+      <div class="footer-links">
+        <a href="../index.html#library">全書目錄</a>
+        <a href="../index.html#paths">學習路徑</a>
+        <a href="../index.html#appendices">附錄</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>2026 互動版 · 現代軟體工程課程</span>
+      <span>閱讀進度儲存在你的瀏覽器；可切換讀者或匯出 JSON。</span>
+    </div>
+  </footer>
+  <div class="search-layer" data-search-layer hidden>
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-dialog" role="dialog" aria-modal="true" aria-labelledby="search-title">
+      <div class="search-head">
+        <svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <label class="sr-only" id="search-title" for="global-search">搜尋全書</label>
+        <input id="global-search" type="search" placeholder="搜尋工具、概念或現場問題…" autocomplete="off" spellcheck="false" data-search-input>
+        <kbd>Esc</kbd>
+      </div>
+      <div class="search-body">
+        <div class="search-hints" data-search-hints>
+          <p class="search-section-title">熱門搜尋</p>
+          <div class="search-chips">
+            <button type="button" class="search-chip" data-search-chip="Figma">Figma</button><button type="button" class="search-chip" data-search-chip="MQTT">MQTT</button><button type="button" class="search-chip" data-search-chip="防呆">防呆</button><button type="button" class="search-chip" data-search-chip="色盲對比">色盲對比</button><button type="button" class="search-chip" data-search-chip="Design Tokens">Design Tokens</button><button type="button" class="search-chip" data-search-chip="HMI">HMI</button><button type="button" class="search-chip" data-search-chip="A/B 測試">A/B 測試</button><button type="button" class="search-chip" data-search-chip="WCAG">WCAG</button>
+          </div>
+          <p class="search-section-title">快速前往</p>
+          <div class="search-quick">
+            <a href="../ch/01.html">第 1 章 · 四維架構</a>
+            <a href="../ch/09.html">第 9 章 · 資訊架構</a>
+            <a href="../ch/26.html">第 26 章 · Web HMI</a>
+            <a href="../ch/30.html">第 30 章 · SaaS 專題</a>
+          </div>
+        </div>
+        <div class="search-results" data-search-results aria-live="polite"></div>
+      </div>
+      <div class="search-foot">
+        <span><kbd>↑</kbd><kbd>↓</kbd> 選擇 · <kbd>Enter</kbd> 開啟 · <kbd>Esc</kbd> 關閉</span>
+        <span>32 章 · 3 附錄 · 全文檢索</span>
+      </div>
+    </div>
+  </div>
+  <div class="toast" role="status" aria-live="polite" data-toast></div>
+  <script src="../assets/book-data.js"></script>
+  <script src="../assets/app.js"></script>
+  <noscript><style>.tab-panel[hidden]{display:block!important}.tabbar{display:none}.toc-group[hidden]{display:block!important}</style></noscript>
+</body>
+</html>

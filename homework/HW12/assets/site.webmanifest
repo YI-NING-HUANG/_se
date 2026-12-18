@@ -1,0 +1,19 @@
+{
+  "name": "介面與現場：以人為本的全端系統工程",
+  "short_name": "介面與現場",
+  "description": "7 篇 32 章，把 UI/UX 設計思維貫穿全端開發與 OT/IT 實戰的互動網頁書。",
+  "lang": "zh-Hant-TW",
+  "start_url": "../index.html",
+  "scope": "../",
+  "display": "standalone",
+  "background_color": "#f5f1e8",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

@@ -14,3 +14,4 @@
 | 9 | [HW9](HW09/) | DINO RUN on Cloudflare |
 | 10 | [HW10](HW10/) | cafeteria-sim 套件 |
 | 11 | [HW11](HW11/) | PyPI 發佈與 AI 使用說明 |
+| 12 | [HW12](HW12/) | 《介面與現場》互動網頁書：7 篇 32 章，支援多人閱讀 |
