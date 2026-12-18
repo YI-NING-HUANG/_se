@@ -2015,3 +2015,70 @@ body.is-file-protocol .offline-banner {
     white-space: normal;
   }
 }
+
+/* ---------- Backend-required guide (static hosting vs local server) ---------- */
+
+.backend-guide {
+  margin: 0 0 18px;
+  padding: 16px 18px;
+  border: 1px solid color-mix(in srgb, var(--warn) 38%, var(--line));
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--warn) 8%, var(--surface));
+  box-shadow: var(--shadow-sm);
+}
+
+.backend-guide-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.backend-guide-head strong {
+  font-size: 0.92rem;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.backend-guide-detail {
+  margin-top: 10px;
+}
+
+.backend-guide-detail > p {
+  margin: 0 0 10px;
+  font-size: 0.82rem;
+  line-height: 1.68;
+  color: var(--ink-2);
+}
+
+.backend-guide-detail code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--surface) 72%, var(--bg-soft));
+  color: var(--ink-2);
+}
+
+.backend-guide-detail .terminal-pre {
+  margin: 8px 0;
+}
+
+.backend-guide-detail .hint {
+  margin-top: 8px;
+}
+
+.backend-guide.is-online {
+  border-color: color-mix(in srgb, var(--ok) 38%, var(--line));
+  background: color-mix(in srgb, var(--ok) 8%, var(--surface));
+}
+
+.backend-guide.is-online .backend-guide-detail {
+  display: none;
+}
+
+.backend-guide.is-static {
+  border-color: color-mix(in srgb, var(--err) 34%, var(--line));
+  background: color-mix(in srgb, var(--err) 6%, var(--surface));
+}

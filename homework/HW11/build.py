@@ -811,12 +811,37 @@ def offline_banner() -> str:
     )
 
 
+def backend_guide(week: int, note: str, *, partial: bool = False) -> str:
+    url = f"http://127.0.0.1:8011/works/hw{week:02d}.html"
+    title = "完整功能（排行榜／API）需要本機後端" if partial else "完整功能需要本機後端"
+    return f"""
+    <div class="backend-guide" data-backend-guide data-health="../api/health" role="note">
+      <div class="backend-guide-head">
+        <strong>{title}</strong>
+        <span class="status-dot" data-backend-status>檢查後端中…</span>
+      </div>
+      <div class="backend-guide-detail">
+        <p>{note} 靜態託管（GitHub Pages）或直接雙擊 HTML（file://）沒有這個後端；請下載 repo 後在本機啟動（在 repo 根目錄）：</p>
+        <pre class="terminal-pre">cd homework/HW11
+python server.py
+# Windows 也可直接雙擊 homework\\HW11\\start.bat；macOS / Linux 可在 HW11 用 bash start.sh
+# 啟動後開 {url}</pre>
+        <div class="lab-actions" style="margin-top:6px">
+          <button class="btn btn-primary btn-sm" type="button" data-copy="cd homework/HW11&#10;python server.py" data-copy-msg="已複製啟動指令">複製啟動指令</button>
+          <button class="btn btn-ghost btn-sm" type="button" data-copy="{url}" data-copy-msg="已複製本機網址">複製本機網址</button>
+        </div>
+        <p class="hint">同一區網的其他電腦可用終端機印出的 LAN 網址（例如 <code>http://192.168.x.x:8011/works/hw{week:02d}.html</code>）。完整步驟見 README 與本頁下方「限制與備註」。</p>
+      </div>
+    </div>
+"""
+
+
 # ---------------------------------------------------------------------------
 # Interactive lab HTML
 # ---------------------------------------------------------------------------
 
 
-def lab_shell(eyebrow: str, title: str, intro: str, inner: str) -> str:
+def lab_shell(eyebrow: str, title: str, intro: str, inner: str, backend: str = "") -> str:
     return f"""
 <section class="interactive-section" id="lab" aria-labelledby="lab-title">
   <div class="container">
@@ -825,6 +850,7 @@ def lab_shell(eyebrow: str, title: str, intro: str, inner: str) -> str:
       <h2 id="lab-title">{title}</h2>
       <p>{intro}</p>
     </div>
+    {backend}
     {inner}
   </div>
 </section>
@@ -1104,6 +1130,7 @@ def lab_hw01() -> str:
         "送一個真正的 HTTP 請求：mycurl 請求工作台",
         "表單會組出 <code>mycurl/mycurl.py</code> 的指令，並由本機伺服器實際執行。stdout、stderr、結束碼與 <code>-o</code> 存下的檔案都原樣顯示；下方再用圖表與速查表說清楚每個參數、工具，以及為什麼原版 CLI 不能直接放進瀏覽器。",
         inner,
+        backend=backend_guide(1, "「執行 mycurl」由 <code>server.py</code> 啟動真的 <code>mycurl.py</code> 子行程；沒有後端時無法執行。"),
     )
 
 
@@ -1234,6 +1261,7 @@ def lab_hw02() -> str:
         "校務系統 v1.2：選課、擋修、登分、開課都在這裡操作",
         "三個角色共用同一份 SQLite 種子資料：學生選課與看成績、老師登分、管理員開課。每個按鈕背後都是真的 Python 函式呼叫。",
         inner,
+        backend=backend_guide(2, "學生選課／擋修、老師登分與管理員開課都直接呼叫真的 <code>app3/school.py</code> 與 SQLite；沒有後端時實驗室無法載入與操作。"),
     )
 
 
@@ -1320,6 +1348,7 @@ def demo_lab_hw07() -> str:
         "DINO RUN：在作品頁裡直接開玩",
         "嵌入 HW07 的原始遊戲（不是重製版）。玩完可送出名字到真正的 SQLite 排行榜，並用下方測試台查看 API 回傳。",
         inner,
+        backend=backend_guide(7, "遊戲本身是靜態檔，線上仍可玩；送出分數、排行榜與 API 測試台需要 <code>server.py</code> 的 Python + SQLite 後端。", partial=True),
     )
 
 
@@ -1365,6 +1394,7 @@ def demo_lab_hw09() -> str:
         "DINO RUN on Cloudflare：Workers + D1 版直接玩",
         "嵌入 HW09 的原始前端，並由本機伺服器模擬 Workers 的排行榜 API 契約；工具列可全螢幕或另開分頁。",
         inner,
+        backend=backend_guide(9, "遊戲本身是靜態檔，線上仍可玩；排行榜 API 測試台在本機由 <code>server.py</code> 提供與 Workers 相同契約，需要 Python 後端。", partial=True),
     )
 
 
@@ -1693,6 +1723,7 @@ def lab_hw10() -> str:
         "調整參數、重播顧客動線，再讓最佳化找出最低成本人力",
         "伺服器端直接執行 <code>cafeteria_sim</code>：拉動滑桿改變到達率、窗口與服務時間，看指標、時間軸動畫、窗口比較與人力最佳化怎麼變。",
         inner,
+        backend=backend_guide(10, "「執行模擬／比較／最佳化」由 <code>server.py</code> 執行真的 <code>cafeteria_sim</code> 套件；沒有後端時無法執行。"),
     )
 
 

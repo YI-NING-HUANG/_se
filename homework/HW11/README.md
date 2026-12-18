@@ -191,6 +191,8 @@ bash homework/HW01/mycurl/test.sh 2>&1 | tee homework/HW01/mycurl/test-report.tx
 - body 以 bytes 寫入 stdout，圖片與二進位內容不會損壞。
 - 互動實驗室由 `server.py` 代跑真 CLI，安全起見不開放 `-d @file`、`-O`、`-u`、`-A`、`-k`、`-s`、
   `--max-redirs` 與任意存檔路徑；純靜態頁面（GitHub Pages）沒有後端，只能閱讀與複製指令。
+- **完整功能開法**：在 `homework/HW11` 執行 `python server.py`（Windows 也可雙擊 `start.bat`），
+  開 `http://127.0.0.1:8011/works/hw01.html`；同一區網可用終端機印出的 LAN 網址。
 
 [回目錄](#toc) ｜ [完整內容](../HW01/README.md) ｜ [線上展示](https://yi-ning-huang.github.io/_se/homework/HW01/mycurl/)
 
@@ -271,6 +273,8 @@ homework/HW02/
 
 - 以教學與展示為目的，沒有正式的身分驗證、密碼雜湊或權限控管。
 - 資料庫為本機 SQLite 檔案，不適合直接當成正式校務系統部署。
+- **完整功能開法**：互動實驗室直接呼叫真的 `app3/school.py`，需要本機後端；在 `homework/HW11`
+  執行 `python server.py` 後開 `http://127.0.0.1:8011/works/hw02.html`（GitHub Pages 只有靜態展示）。
 
 [回目錄](#toc) ｜ [完整內容](../HW02/README.md) ｜ [線上展示](https://yi-ning-huang.github.io/_se/homework/HW02/docs/)
 
@@ -756,6 +760,8 @@ E2E 使用 `.tmp/e2e.db`，不影響正式資料。
 ### 限制與備註
 
 - 排行榜需要後端；只把 `static/` 放到 GitHub Pages 時只有遊戲與離線功能。
+- **完整功能開法**：要送出分數與使用排行榜 API，請在 `homework/HW11` 執行 `python server.py`，
+  開 `http://127.0.0.1:8011/works/hw07.html`；線上靜態頁只保留遊戲本身與說明。
 - 沒有帳號系統，名字可重複，排行榜是公開的。
 - 音效受瀏覽器自動播放政策限制，需要先有使用者互動才會發聲。
 - E2E 目前只使用系統 Chrome，尚未涵蓋 Firefox、Safari 或跨作業系統矩陣。
@@ -1103,6 +1109,8 @@ ALL CHECKS PASSED
 - temporary preview 有期限；長期展示請用自己的帳號重新部署。
 - 離線時沒有全球排行榜，只保留本機最高分（刻意設計）。
 - 尚未把 Playwright E2E 指向 Cloudflare 版本。
+- **完整功能開法**：本頁排行榜 API 測試台由本機 `server.py` 提供 Workers 契約；在 `homework/HW11`
+  執行 `python server.py` 後開 `http://127.0.0.1:8011/works/hw09.html`（線上靜態頁只保留遊戲）。
 
 [回目錄](#toc) ｜ [完整內容](../HW09/README.md) ｜ [GitHub Pages 單檔版](https://yi-ning-huang.github.io/_se/homework/HW09/)
 
@@ -1336,6 +1344,8 @@ python -m cafeteria_sim run --json --seed 42
 - 假設人力在模擬期間固定，不處理輪班、休息與跨時段人力調整。
 - 模擬結果為隨機估計；正式決策建議增加 `replications` 並報告信賴區間
   （目前輸出平均值與百分位，未提供信賴區間）。
+- **完整功能開法**：互動實驗室由 `server.py` 執行真的 `cafeteria_sim`；在 `homework/HW11`
+  執行 `python server.py` 後開 `http://127.0.0.1:8011/works/hw10.html`（GitHub Pages 沒有後端）。
 
 [回目錄](#toc) ｜ [完整內容](../HW10/README.md) ｜ [PyPI 套件頁](https://pypi.org/project/cafeteria-sim/)
 

@@ -83,6 +83,26 @@ python server.py
       <p>嵌入 HW07 的原始遊戲（不是重製版）。玩完可送出名字到真正的 SQLite 排行榜，並用下方測試台查看 API 回傳。</p>
     </div>
     
+    <div class="backend-guide" data-backend-guide data-health="../api/health" role="note">
+      <div class="backend-guide-head">
+        <strong>完整功能（排行榜／API）需要本機後端</strong>
+        <span class="status-dot" data-backend-status>檢查後端中…</span>
+      </div>
+      <div class="backend-guide-detail">
+        <p>遊戲本身是靜態檔，線上仍可玩；送出分數、排行榜與 API 測試台需要 <code>server.py</code> 的 Python + SQLite 後端。 靜態託管（GitHub Pages）或直接雙擊 HTML（file://）沒有這個後端；請下載 repo 後在本機啟動（在 repo 根目錄）：</p>
+        <pre class="terminal-pre">cd homework/HW11
+python server.py
+# Windows 也可直接雙擊 homework\HW11\start.bat；macOS / Linux 可在 HW11 用 bash start.sh
+# 啟動後開 http://127.0.0.1:8011/works/hw07.html</pre>
+        <div class="lab-actions" style="margin-top:6px">
+          <button class="btn btn-primary btn-sm" type="button" data-copy="cd homework/HW11&#10;python server.py" data-copy-msg="已複製啟動指令">複製啟動指令</button>
+          <button class="btn btn-ghost btn-sm" type="button" data-copy="http://127.0.0.1:8011/works/hw07.html" data-copy-msg="已複製本機網址">複製本機網址</button>
+        </div>
+        <p class="hint">同一區網的其他電腦可用終端機印出的 LAN 網址（例如 <code>http://192.168.x.x:8011/works/hw07.html</code>）。完整步驟見 README 與本頁下方「限制與備註」。</p>
+      </div>
+    </div>
+
+    
     <div class="demo-frame-lab" data-demo>
       
       <div class="demo-toolbar">
@@ -175,7 +195,7 @@ curl -X POST http://127.0.0.1:8787/api/scores \
 <ul><li>單元測試：<strong>18 passed</strong></li><li>系統測試：<strong>19 passed</strong></li><li>E2E 測試：<strong>6 passed</strong></li><li>JavaScript 語法檢查：<strong>OK</strong></li><li>總結：<strong>ALL CHECKS PASSED</strong>（合計 43 個測試通過）</li></ul>
 <p>測試隔離方式：單元測試使用暫存 DB；系統測試使用暫存目錄與隨機埠；E2E 使用 <code>.tmp/e2e.db</code>，不影響正式資料。</p>
 <h3 id="ov-限制與備註">限制與備註</h3>
-<ul><li>排行榜需要後端；只把 <code>static/</code> 放到 GitHub Pages 時只有遊戲與離線功能。</li><li>沒有帳號系統，名字可重複，排行榜是公開的。</li><li>音效受瀏覽器自動播放政策限制，需要先有使用者互動才會發聲。</li><li>E2E 目前只使用系統 Chrome，尚未涵蓋 Firefox、Safari 或跨作業系統矩陣。</li></ul>
+<ul><li>排行榜需要後端；只把 <code>static/</code> 放到 GitHub Pages 時只有遊戲與離線功能。</li><li><strong>完整功能開法</strong>：要送出分數與使用排行榜 API，請在 <code>homework/HW11</code> 執行 <code>python server.py</code>，開 <code>http://127.0.0.1:8011/works/hw07.html</code>；線上靜態頁只保留遊戲本身與說明。</li><li>沒有帳號系統，名字可重複，排行榜是公開的。</li><li>音效受瀏覽器自動播放政策限制，需要先有使用者互動才會發聲。</li><li>E2E 目前只使用系統 Chrome，尚未涵蓋 Firefox、Safari 或跨作業系統矩陣。</li></ul>
 <h3 id="ov-補充原始題目對照">補充：原始題目對照</h3>
 <ul><li><strong>原始題目重點（依 HW07/README.md）</strong>：純原生 Canvas 無限跑酷 PWA；Server 以 Python 標準庫 + SQLite 提供排行榜 API，並有 Server 單元測試、Web API 系統測試與 Playwright E2E 測試。</li><li><strong>本頁已呈現</strong>：上方 iframe 直接跑 HW07 原始遊戲，含跳躍／蹲下、翼龍、日夜變化、音效與 PWA；排行榜 API 測試台可送出／查詢真的 SQLite 分數。</li><li><strong>未直接呈現</strong>：完整測試（Server 單元測試、Web API、Playwright E2E）與 Service Worker 離線切換需在原始碼環境執行；測試範圍與結果見原始 README 與測試報告。</li></ul>
         </article>

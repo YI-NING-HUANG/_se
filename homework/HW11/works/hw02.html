@@ -83,6 +83,26 @@ python server.py
       <p>三個角色共用同一份 SQLite 種子資料：學生選課與看成績、老師登分、管理員開課。每個按鈕背後都是真的 Python 函式呼叫。</p>
     </div>
     
+    <div class="backend-guide" data-backend-guide data-health="../api/health" role="note">
+      <div class="backend-guide-head">
+        <strong>完整功能需要本機後端</strong>
+        <span class="status-dot" data-backend-status>檢查後端中…</span>
+      </div>
+      <div class="backend-guide-detail">
+        <p>學生選課／擋修、老師登分與管理員開課都直接呼叫真的 <code>app3/school.py</code> 與 SQLite；沒有後端時實驗室無法載入與操作。 靜態託管（GitHub Pages）或直接雙擊 HTML（file://）沒有這個後端；請下載 repo 後在本機啟動（在 repo 根目錄）：</p>
+        <pre class="terminal-pre">cd homework/HW11
+python server.py
+# Windows 也可直接雙擊 homework\HW11\start.bat；macOS / Linux 可在 HW11 用 bash start.sh
+# 啟動後開 http://127.0.0.1:8011/works/hw02.html</pre>
+        <div class="lab-actions" style="margin-top:6px">
+          <button class="btn btn-primary btn-sm" type="button" data-copy="cd homework/HW11&#10;python server.py" data-copy-msg="已複製啟動指令">複製啟動指令</button>
+          <button class="btn btn-ghost btn-sm" type="button" data-copy="http://127.0.0.1:8011/works/hw02.html" data-copy-msg="已複製本機網址">複製本機網址</button>
+        </div>
+        <p class="hint">同一區網的其他電腦可用終端機印出的 LAN 網址（例如 <code>http://192.168.x.x:8011/works/hw02.html</code>）。完整步驟見 README 與本頁下方「限制與備註」。</p>
+      </div>
+    </div>
+
+    
     <div data-school-app>
       <div class="school-top" style="margin-bottom:14px">
         <div class="role-switch" role="group" aria-label="角色切換">
@@ -236,7 +256,7 @@ python homework/HW02/app1/app.py --serve 8080
 <h3 id="ov-測試與成果">測試與成果</h3>
 <p>三個版本皆為 <strong>PASS=13 FAIL=0，ALL CHECKS PASSED</strong>。測試分門別類收在 <code>test/</code>，<code>test-all.sh</code> 可一次全跑，詳見 <code>test/README.md</code>。</p>
 <h3 id="ov-限制與備註">限制與備註</h3>
-<ul><li>以教學與展示為目的，沒有正式的身分驗證、密碼雜湊或權限控管。</li><li>資料庫為本機 SQLite 檔案，不適合直接當成正式校務系統部署。</li></ul>
+<ul><li>以教學與展示為目的，沒有正式的身分驗證、密碼雜湊或權限控管。</li><li>資料庫為本機 SQLite 檔案，不適合直接當成正式校務系統部署。</li><li><strong>完整功能開法</strong>：互動實驗室直接呼叫真的 <code>app3/school.py</code>，需要本機後端；在 <code>homework/HW11</code>執行 <code>python server.py</code> 後開 <code>http://127.0.0.1:8011/works/hw02.html</code>（GitHub Pages 只有靜態展示）。</li></ul>
 <h3 id="ov-補充原始題目對照">補充：原始題目對照</h3>
 <ul><li><strong>原始題目重點（依 HW02/README.md 的版本門檻）</strong>：校務系統分三版演進（v1.0 選課核心 → v1.1 成績／GPA → v1.2 老師登分與管理員開課）；每版都要有自己的 <code>test.sh</code>／<code>test-report.txt</code>，該版全過才能開下一版，且下一版要含上一版回歸測試。</li><li><strong>本頁已呈現</strong>：上方實驗室直接呼叫真的 v1.2 <code>app3/school.py</code>，可操作學生選課／擋修／課表／成績、老師登分與管理員開課；資料寫在 HW11 的 SQLite，不會改到原作業資料。</li><li><strong>未直接呈現</strong>：v1.0、v1.1 的獨立介面與三份版本測試報告不在此重播；請看原始碼資料夾與 <code>test/</code> 的 <code>test.sh</code>、<code>test2.sh</code>、<code>test3.sh</code>、<code>test-all.sh</code>。</li></ul>
         </article>

@@ -111,7 +111,7 @@ python homework/HW01/mycurl/mycurl2.py --demo-out index.html</code></pre></div>
 <div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-5" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="doc-code-5">bash homework/HW01/mycurl/test.sh 2&gt;&amp;1 | tee homework/HW01/mycurl/test-report.txt</code></pre></div>
 <p>最新結果：<strong>PASS=14 FAIL=0，ALL CHECKS PASSED</strong>，包含基本指令、13 個單元測試、實機請求、兩支程式輸出一致性、<code>--html-out</code> 與 <code>--serve</code>。完整過程見 <code>mycurl/test-report.txt</code>。</p>
 <h3 id="doc-限制與備註">限制與備註</h3>
-<ul><li>只支援 HTTP/HTTPS 基本功能，不處理 HTTP/2、cookie jar、multipart 上傳等進階功能。</li><li><code>-v</code> 全走 stderr，不污染 pipe 或存檔內容。</li><li>body 以 bytes 寫入 stdout，圖片與二進位內容不會損壞。</li><li>互動實驗室由 <code>server.py</code> 代跑真 CLI，安全起見不開放 <code>-d @file</code>、<code>-O</code>、<code>-u</code>、<code>-A</code>、<code>-k</code>、<code>-s</code>、<code>--max-redirs</code> 與任意存檔路徑；純靜態頁面（GitHub Pages）沒有後端，只能閱讀與複製指令。</li></ul>
+<ul><li>只支援 HTTP/HTTPS 基本功能，不處理 HTTP/2、cookie jar、multipart 上傳等進階功能。</li><li><code>-v</code> 全走 stderr，不污染 pipe 或存檔內容。</li><li>body 以 bytes 寫入 stdout，圖片與二進位內容不會損壞。</li><li>互動實驗室由 <code>server.py</code> 代跑真 CLI，安全起見不開放 <code>-d @file</code>、<code>-O</code>、<code>-u</code>、<code>-A</code>、<code>-k</code>、<code>-s</code>、<code>--max-redirs</code> 與任意存檔路徑；純靜態頁面（GitHub Pages）沒有後端，只能閱讀與複製指令。</li><li><strong>完整功能開法</strong>：在 <code>homework/HW11</code> 執行 <code>python server.py</code>（Windows 也可雙擊 <code>start.bat</code>），開 <code>http://127.0.0.1:8011/works/hw01.html</code>；同一區網可用終端機印出的 LAN 網址。</li></ul>
 <p><a href="#toc">回目錄</a> ｜ <a href="hw01.html">完整內容</a> ｜ <a href="https://yi-ning-huang.github.io/_se/homework/HW01/mycurl/" target="_blank" rel="noopener">線上展示</a></p>
 <hr>
 <a id="hw2"></a>
@@ -143,7 +143,7 @@ python homework/HW02/app1/app.py --serve 8080
 <h3 id="doc-測試與成果-2">測試與成果</h3>
 <p>三個版本皆為 <strong>PASS=13 FAIL=0，ALL CHECKS PASSED</strong>。測試分門別類收在 <code>test/</code>，<code>test-all.sh</code> 可一次全跑，詳見 <code>test/README.md</code>。</p>
 <h3 id="doc-限制與備註-2">限制與備註</h3>
-<ul><li>以教學與展示為目的，沒有正式的身分驗證、密碼雜湊或權限控管。</li><li>資料庫為本機 SQLite 檔案，不適合直接當成正式校務系統部署。</li></ul>
+<ul><li>以教學與展示為目的，沒有正式的身分驗證、密碼雜湊或權限控管。</li><li>資料庫為本機 SQLite 檔案，不適合直接當成正式校務系統部署。</li><li><strong>完整功能開法</strong>：互動實驗室直接呼叫真的 <code>app3/school.py</code>，需要本機後端；在 <code>homework/HW11</code>執行 <code>python server.py</code> 後開 <code>http://127.0.0.1:8011/works/hw02.html</code>（GitHub Pages 只有靜態展示）。</li></ul>
 <p><a href="#toc">回目錄</a> ｜ <a href="hw02.html">完整內容</a> ｜ <a href="https://yi-ning-huang.github.io/_se/homework/HW02/docs/" target="_blank" rel="noopener">線上展示</a></p>
 <hr>
 <a id="hw3"></a>
@@ -388,7 +388,7 @@ curl -X POST http://127.0.0.1:8787/api/scores \
 <ul><li>單元測試：<strong>18 passed</strong></li><li>系統測試：<strong>19 passed</strong></li><li>E2E 測試：<strong>6 passed</strong></li><li>JavaScript 語法檢查：<strong>OK</strong></li><li>總結：<strong>ALL CHECKS PASSED</strong>（合計 43 個測試通過）</li></ul>
 <p>測試隔離方式：單元測試使用暫存 DB；系統測試使用暫存目錄與隨機埠；E2E 使用 <code>.tmp/e2e.db</code>，不影響正式資料。</p>
 <h3 id="doc-限制與備註-5">限制與備註</h3>
-<ul><li>排行榜需要後端；只把 <code>static/</code> 放到 GitHub Pages 時只有遊戲與離線功能。</li><li>沒有帳號系統，名字可重複，排行榜是公開的。</li><li>音效受瀏覽器自動播放政策限制，需要先有使用者互動才會發聲。</li><li>E2E 目前只使用系統 Chrome，尚未涵蓋 Firefox、Safari 或跨作業系統矩陣。</li></ul>
+<ul><li>排行榜需要後端；只把 <code>static/</code> 放到 GitHub Pages 時只有遊戲與離線功能。</li><li><strong>完整功能開法</strong>：要送出分數與使用排行榜 API，請在 <code>homework/HW11</code> 執行 <code>python server.py</code>，開 <code>http://127.0.0.1:8011/works/hw07.html</code>；線上靜態頁只保留遊戲本身與說明。</li><li>沒有帳號系統，名字可重複，排行榜是公開的。</li><li>音效受瀏覽器自動播放政策限制，需要先有使用者互動才會發聲。</li><li>E2E 目前只使用系統 Chrome，尚未涵蓋 Firefox、Safari 或跨作業系統矩陣。</li></ul>
 <p><a href="#toc">回目錄</a> ｜ <a href="hw07.html">完整內容</a></p>
 <hr>
 <a id="hw8"></a>
@@ -529,7 +529,7 @@ ALL CHECKS PASSED</code></pre></div>
 <h3 id="doc-與-hw7-的差異">與 HW7 的差異</h3>
 <div class="table-wrap"><table><thead><tr><th>項目</th><th>HW7</th><th>HW9</th></tr></thead><tbody><tr><td>伺服器</td><td>Python <code>ThreadingHTTPServer</code></td><td>Cloudflare Worker</td></tr><tr><td>資料庫</td><td>本機 SQLite 檔案</td><td>Cloudflare D1（SQLite 相容）</td></tr><tr><td>靜態檔案</td><td>Python 自製靜態伺服器</td><td>Cloudflare Static Assets</td></tr><tr><td>排行榜範圍</td><td>只能在執行後端的那台機器</td><td>全球同一個網址</td></tr><tr><td>部署</td><td>自己的電腦或 VM</td><td><code>wrangler deploy</code></td></tr><tr><td>測試</td><td>18 unit + 19 system + 6 E2E</td><td>7 unit + 15 API/整合 + dry-run</td></tr><tr><td>API 契約</td><td><code>/api/health</code>、<code>/api/scores</code>、<code>/api/stats</code></td><td>相同</td></tr></tbody></table></div>
 <h3 id="doc-限制與備註-7">限制與備註</h3>
-<ul><li>沒有帳號系統與防作弊；前端可任意送出 0～1,000,000 的分數。</li><li>沒有速率限制；公開排行榜可能被大量請求洗版。</li><li>免費方案有限額，流量大時需升級。</li><li>temporary preview 有期限；長期展示請用自己的帳號重新部署。</li><li>離線時沒有全球排行榜，只保留本機最高分（刻意設計）。</li><li>尚未把 Playwright E2E 指向 Cloudflare 版本。</li></ul>
+<ul><li>沒有帳號系統與防作弊；前端可任意送出 0～1,000,000 的分數。</li><li>沒有速率限制；公開排行榜可能被大量請求洗版。</li><li>免費方案有限額，流量大時需升級。</li><li>temporary preview 有期限；長期展示請用自己的帳號重新部署。</li><li>離線時沒有全球排行榜，只保留本機最高分（刻意設計）。</li><li>尚未把 Playwright E2E 指向 Cloudflare 版本。</li><li><strong>完整功能開法</strong>：本頁排行榜 API 測試台由本機 <code>server.py</code> 提供 Workers 契約；在 <code>homework/HW11</code>執行 <code>python server.py</code> 後開 <code>http://127.0.0.1:8011/works/hw09.html</code>（線上靜態頁只保留遊戲）。</li></ul>
 <p><a href="#toc">回目錄</a> ｜ <a href="hw09.html">完整內容</a> ｜ <a href="https://yi-ning-huang.github.io/_se/homework/HW09/" target="_blank" rel="noopener">GitHub Pages 單檔版</a></p>
 <hr>
 <a id="hw10"></a>
@@ -654,7 +654,7 @@ print(plan.best.order_windows, plan.best.pickup_servers, plan.best.hourly_cost)<
 <div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-49" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="doc-code-49">python -m unittest discover -s tests -v
 python -m cafeteria_sim run --json --seed 42</code></pre></div>
 <h3 id="doc-限制與備註-8">限制與備註</h3>
-<ul><li>菜單只有一種服務時間分布，沒有區分不同餐點的差異。</li><li>顧客以最短隊伍選擇窗口，沒有考慮品牌偏好或熟客動線。</li><li>耐心時間固定用指數分布，尚未支援常數或歷史資料擬合。</li><li>假設人力在模擬期間固定，不處理輪班、休息與跨時段人力調整。</li><li>模擬結果為隨機估計；正式決策建議增加 <code>replications</code> 並報告信賴區間（目前輸出平均值與百分位，未提供信賴區間）。</li></ul>
+<ul><li>菜單只有一種服務時間分布，沒有區分不同餐點的差異。</li><li>顧客以最短隊伍選擇窗口，沒有考慮品牌偏好或熟客動線。</li><li>耐心時間固定用指數分布，尚未支援常數或歷史資料擬合。</li><li>假設人力在模擬期間固定，不處理輪班、休息與跨時段人力調整。</li><li>模擬結果為隨機估計；正式決策建議增加 <code>replications</code> 並報告信賴區間（目前輸出平均值與百分位，未提供信賴區間）。</li><li><strong>完整功能開法</strong>：互動實驗室由 <code>server.py</code> 執行真的 <code>cafeteria_sim</code>；在 <code>homework/HW11</code>執行 <code>python server.py</code> 後開 <code>http://127.0.0.1:8011/works/hw10.html</code>（GitHub Pages 沒有後端）。</li></ul>
 <p><a href="#toc">回目錄</a> ｜ <a href="hw10.html">完整內容</a> ｜ <a href="https://pypi.org/project/cafeteria-sim/" target="_blank" rel="noopener">PyPI 套件頁</a></p>
 <hr>
 <a id="hw11"></a>

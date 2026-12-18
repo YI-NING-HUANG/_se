@@ -83,6 +83,26 @@ python server.py
       <p>嵌入 HW09 的原始前端，並由本機伺服器模擬 Workers 的排行榜 API 契約；工具列可全螢幕或另開分頁。</p>
     </div>
     
+    <div class="backend-guide" data-backend-guide data-health="../api/health" role="note">
+      <div class="backend-guide-head">
+        <strong>完整功能（排行榜／API）需要本機後端</strong>
+        <span class="status-dot" data-backend-status>檢查後端中…</span>
+      </div>
+      <div class="backend-guide-detail">
+        <p>遊戲本身是靜態檔，線上仍可玩；排行榜 API 測試台在本機由 <code>server.py</code> 提供與 Workers 相同契約，需要 Python 後端。 靜態託管（GitHub Pages）或直接雙擊 HTML（file://）沒有這個後端；請下載 repo 後在本機啟動（在 repo 根目錄）：</p>
+        <pre class="terminal-pre">cd homework/HW11
+python server.py
+# Windows 也可直接雙擊 homework\HW11\start.bat；macOS / Linux 可在 HW11 用 bash start.sh
+# 啟動後開 http://127.0.0.1:8011/works/hw09.html</pre>
+        <div class="lab-actions" style="margin-top:6px">
+          <button class="btn btn-primary btn-sm" type="button" data-copy="cd homework/HW11&#10;python server.py" data-copy-msg="已複製啟動指令">複製啟動指令</button>
+          <button class="btn btn-ghost btn-sm" type="button" data-copy="http://127.0.0.1:8011/works/hw09.html" data-copy-msg="已複製本機網址">複製本機網址</button>
+        </div>
+        <p class="hint">同一區網的其他電腦可用終端機印出的 LAN 網址（例如 <code>http://192.168.x.x:8011/works/hw09.html</code>）。完整步驟見 README 與本頁下方「限制與備註」。</p>
+      </div>
+    </div>
+
+    
     <div class="demo-frame-lab" data-demo>
       
       <div class="demo-toolbar">
@@ -208,7 +228,7 @@ ALL CHECKS PASSED</code></pre></div>
 <h3 id="ov-與-hw7-的差異">與 HW7 的差異</h3>
 <div class="table-wrap"><table><thead><tr><th>項目</th><th>HW7</th><th>HW9</th></tr></thead><tbody><tr><td>伺服器</td><td>Python <code>ThreadingHTTPServer</code></td><td>Cloudflare Worker</td></tr><tr><td>資料庫</td><td>本機 SQLite 檔案</td><td>Cloudflare D1（SQLite 相容）</td></tr><tr><td>靜態檔案</td><td>Python 自製靜態伺服器</td><td>Cloudflare Static Assets</td></tr><tr><td>排行榜範圍</td><td>只能在執行後端的那台機器</td><td>全球同一個網址</td></tr><tr><td>部署</td><td>自己的電腦或 VM</td><td><code>wrangler deploy</code></td></tr><tr><td>測試</td><td>18 unit + 19 system + 6 E2E</td><td>7 unit + 15 API/整合 + dry-run</td></tr><tr><td>API 契約</td><td><code>/api/health</code>、<code>/api/scores</code>、<code>/api/stats</code></td><td>相同</td></tr></tbody></table></div>
 <h3 id="ov-限制與備註">限制與備註</h3>
-<ul><li>沒有帳號系統與防作弊；前端可任意送出 0～1,000,000 的分數。</li><li>沒有速率限制；公開排行榜可能被大量請求洗版。</li><li>免費方案有限額，流量大時需升級。</li><li>temporary preview 有期限；長期展示請用自己的帳號重新部署。</li><li>離線時沒有全球排行榜，只保留本機最高分（刻意設計）。</li><li>尚未把 Playwright E2E 指向 Cloudflare 版本。</li></ul>
+<ul><li>沒有帳號系統與防作弊；前端可任意送出 0～1,000,000 的分數。</li><li>沒有速率限制；公開排行榜可能被大量請求洗版。</li><li>免費方案有限額，流量大時需升級。</li><li>temporary preview 有期限；長期展示請用自己的帳號重新部署。</li><li>離線時沒有全球排行榜，只保留本機最高分（刻意設計）。</li><li>尚未把 Playwright E2E 指向 Cloudflare 版本。</li><li><strong>完整功能開法</strong>：本頁排行榜 API 測試台由本機 <code>server.py</code> 提供 Workers 契約；在 <code>homework/HW11</code>執行 <code>python server.py</code> 後開 <code>http://127.0.0.1:8011/works/hw09.html</code>（線上靜態頁只保留遊戲）。</li></ul>
 <h3 id="ov-補充原始題目對照">補充：原始題目對照</h3>
 <ul><li><strong>原始題目重點（依 HW09/README.md）</strong>：把 HW07 的 DINO RUN 搬上 Cloudflare：Static Assets 託管前端、Workers 實作排行榜 API、D1 儲存分數，並提供 Wrangler 部署與單檔 HTML 分享版。</li><li><strong>本頁已呈現</strong>：上方 iframe 直接跑 HW09 原始前端與排行榜測試台；本機由 <code>server.py</code> 提供相同契約的 <code>/api/scores</code>、<code>/api/stats</code>、<code>/api/health</code>，資料與 HW07 共用 SQLite。</li><li><strong>未直接呈現</strong>：真正的 Cloudflare Workers／D1 部署與 <code>wrangler deploy</code> 需在自己的 Cloudflare 帳號執行；頁面示範的是相同 API 契約的本機版本，部署步驟見原始 README。</li></ul>
         </article>

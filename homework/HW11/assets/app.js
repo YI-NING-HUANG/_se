@@ -278,6 +278,42 @@
     }
   });
 
+  /* Backend guide: report whether the local Python server is available */
+  document.querySelectorAll("[data-backend-guide]").forEach(function (box) {
+    var status = box.querySelector("[data-backend-status]");
+    var health = box.getAttribute("data-health") || "../api/health";
+
+    function mark(kind, text) {
+      if (status) {
+        status.textContent = text;
+        status.className = "status-dot " + (kind === "ok" ? "is-ok" : "is-err");
+      }
+      box.classList.toggle("is-online", kind === "ok");
+      box.classList.toggle("is-static", kind !== "ok");
+    }
+
+    if (location.protocol === "file:") {
+      mark("static", "本機檔案模式 · 沒有後端");
+      return;
+    }
+
+    fetch(health, { cache: "no-store" })
+      .then(function (response) {
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        return response.json();
+      })
+      .then(function (data) {
+        if (data && data.ok) {
+          mark("ok", "本機後端已連線 · 完整功能可用");
+        } else {
+          mark("static", "目前沒有後端（靜態託管）");
+        }
+      })
+      .catch(function () {
+        mark("static", "目前沒有後端（靜態託管）");
+      });
+  });
+
   /* Reveal on scroll */
   var revealNodes = Array.prototype.slice.call(document.querySelectorAll(".reveal"));
   if (revealNodes.length) {
