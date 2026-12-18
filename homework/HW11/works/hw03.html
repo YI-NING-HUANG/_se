@@ -178,10 +178,12 @@ ALL CHECKS PASSED</code></pre></div>
 <p>HW3 曾對 RPG Maker Web 論壇做低量觀測。該站 <code>robots.txt</code> 對一般爬蟲全面<code>Disallow: /</code>，因此 ForumKeep 預設的 <code>respect</code> 模式回報 blocked、抓取 0 頁。這是工具預期的正確行為，不是程式錯誤；專案也沒有使用 <code>--robots ignore</code> 強行繞過。</p>
 <h3 id="ov-限制與備註">限制與備註</h3>
 <ul><li>不執行 JavaScript，純前端動態載入的內容不會被發現。</li><li>不處理登入、會員、私訊、投票、發文等互動功能。</li><li>CSS 解析是輕量實作，不保證涵蓋所有 CSS 語法。</li><li>預設只抓與種子同主機的素材；跨網域 CDN 需明確設定。</li><li>不是 WARC 工具；原始 HTML 與素材分開保存，離線網站是另外產生的。</li></ul>
+<h3 id="ov-補充原始題目對照">補充：原始題目對照</h3>
+<ul><li><strong>原始題目重點（依 HW03/README.md）</strong>：以 Python 標準庫實作公開、唯讀論壇離線保存工具：BFS 沿站內連結抓頁、SQLite 續傳、下載圖片／附件／CSS／字型、產生離線靜態網站，並有 <code>status</code>／<code>verify</code>／<code>export</code>、遵守 <code>robots.txt</code> 與限速。</li><li><strong>本頁已呈現</strong>：上方 iframe 是真正的離線展示站，可直接點擊首頁、論壇列表、討論串、搜尋與素材頁。</li><li><strong>未直接呈現</strong>：實際爬取、續傳、素材下載與 <code>verify</code> 是 CLI 流程，靜態 iframe 無法執行；示範站也不包含登入、會員、私訊等非公開內容。</li></ul>
         </article>
         <aside class="toc" aria-label="本頁目錄">
           <p class="toc-title">本頁目錄</p>
-          <ul><li class="toc-sub"><a href="#ov-專案簡介">專案簡介</a></li><li class="toc-sub"><a href="#ov-核心功能">核心功能</a></li><li class="toc-sub"><a href="#ov-快速開始">快速開始</a></li><li class="toc-sub"><a href="#ov-輸出結構">輸出結構</a></li><li class="toc-sub"><a href="#ov-測試與成果">測試與成果</a></li><li class="toc-sub"><a href="#ov-實際場域測試">實際場域測試</a></li><li class="toc-sub"><a href="#ov-限制與備註">限制與備註</a></li></ul>
+          <ul><li class="toc-sub"><a href="#ov-專案簡介">專案簡介</a></li><li class="toc-sub"><a href="#ov-核心功能">核心功能</a></li><li class="toc-sub"><a href="#ov-快速開始">快速開始</a></li><li class="toc-sub"><a href="#ov-輸出結構">輸出結構</a></li><li class="toc-sub"><a href="#ov-測試與成果">測試與成果</a></li><li class="toc-sub"><a href="#ov-實際場域測試">實際場域測試</a></li><li class="toc-sub"><a href="#ov-限制與備註">限制與備註</a></li><li class="toc-sub"><a href="#ov-補充原始題目對照">補充：原始題目對照</a></li></ul>
           <div class="toc-links"><a href="../docs/hw03.html">完整原始 README →</a><a href="../source/HW03/">原始碼資料夾 →</a><a href="../index.html#catalog">回作品目錄 →</a></div>
         </aside>
       </div>

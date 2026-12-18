@@ -237,10 +237,12 @@ python homework/HW02/app1/app.py --serve 8080
 <p>三個版本皆為 <strong>PASS=13 FAIL=0，ALL CHECKS PASSED</strong>。測試分門別類收在 <code>test/</code>，<code>test-all.sh</code> 可一次全跑，詳見 <code>test/README.md</code>。</p>
 <h3 id="ov-限制與備註">限制與備註</h3>
 <ul><li>以教學與展示為目的，沒有正式的身分驗證、密碼雜湊或權限控管。</li><li>資料庫為本機 SQLite 檔案，不適合直接當成正式校務系統部署。</li></ul>
+<h3 id="ov-補充原始題目對照">補充：原始題目對照</h3>
+<ul><li><strong>原始題目重點（依 HW02/README.md 的版本門檻）</strong>：校務系統分三版演進（v1.0 選課核心 → v1.1 成績／GPA → v1.2 老師登分與管理員開課）；每版都要有自己的 <code>test.sh</code>／<code>test-report.txt</code>，該版全過才能開下一版，且下一版要含上一版回歸測試。</li><li><strong>本頁已呈現</strong>：上方實驗室直接呼叫真的 v1.2 <code>app3/school.py</code>，可操作學生選課／擋修／課表／成績、老師登分與管理員開課；資料寫在 HW11 的 SQLite，不會改到原作業資料。</li><li><strong>未直接呈現</strong>：v1.0、v1.1 的獨立介面與三份版本測試報告不在此重播；請看原始碼資料夾與 <code>test/</code> 的 <code>test.sh</code>、<code>test2.sh</code>、<code>test3.sh</code>、<code>test-all.sh</code>。</li></ul>
         </article>
         <aside class="toc" aria-label="本頁目錄">
           <p class="toc-title">本頁目錄</p>
-          <ul><li class="toc-sub"><a href="#ov-專案簡介">專案簡介</a></li><li class="toc-sub"><a href="#ov-版本對照">版本對照</a></li><li class="toc-sub"><a href="#ov-快速開始">快速開始</a></li><li class="toc-sub"><a href="#ov-版本門檻">版本門檻</a></li><li class="toc-sub"><a href="#ov-專案結構">專案結構</a></li><li class="toc-sub"><a href="#ov-測試與成果">測試與成果</a></li><li class="toc-sub"><a href="#ov-限制與備註">限制與備註</a></li></ul>
+          <ul><li class="toc-sub"><a href="#ov-專案簡介">專案簡介</a></li><li class="toc-sub"><a href="#ov-版本對照">版本對照</a></li><li class="toc-sub"><a href="#ov-快速開始">快速開始</a></li><li class="toc-sub"><a href="#ov-版本門檻">版本門檻</a></li><li class="toc-sub"><a href="#ov-專案結構">專案結構</a></li><li class="toc-sub"><a href="#ov-測試與成果">測試與成果</a></li><li class="toc-sub"><a href="#ov-限制與備註">限制與備註</a></li><li class="toc-sub"><a href="#ov-補充原始題目對照">補充：原始題目對照</a></li></ul>
           <div class="toc-links"><a href="../docs/hw02.html">完整原始 README →</a><a href="../source/HW02/">原始碼資料夾 →</a><a href="../index.html#catalog">回作品目錄 →</a></div>
         </aside>
       </div>

@@ -845,6 +845,180 @@ def lab_hw01() -> str:
         f'<button class="chip" type="button" data-preset="{key}">{label}</button>'
         for key, label in presets
     )
+    extra_html = """
+      <div class="explain-stack">
+        <div class="panel explain-panel">
+          <div class="panel-head">
+            <h3>一眼看懂 mycurl：用途、來龍去脈與動機</h3>
+            <span class="badge ok">Python 標準庫 · 零依賴</span>
+          </div>
+          <div class="concept-grid">
+            <div class="concept-card">
+              <span class="concept-tag">用途</span>
+              <strong>最小可用版的 curl</strong>
+              <p>在終端機給它 URL 與選項，發出 GET／POST 等 HTTP 請求，把回應內容印到螢幕、存成檔案，或檢查狀態碼與標頭。</p>
+            </div>
+            <div class="concept-card">
+              <span class="concept-tag">來龍去脈</span>
+              <strong>HW1 → mycurl → mycurl2 → HW11</strong>
+              <p>HW1 作業要求做一個類 curl 的程式。先用 <code>urllib + ssl + argparse</code> 做出 CLI 核心，再把同一套核心包成 HTML 報告與本機網頁介面，最後由這個總覽網站做成互動工作台。</p>
+            </div>
+            <div class="concept-card">
+              <span class="concept-tag">動機</span>
+              <strong>親手做一圈最常用的 HTTP</strong>
+              <p>curl 功能龐大、原始碼複雜。只用標準庫從零做出核心，才能搞懂請求／回應、標頭、導向、逾時、結束碼，以及 stdout／stderr 分流的實務細節。</p>
+            </div>
+          </div>
+          <div class="flow-diagram" role="img" aria-label="互動頁執行流程：瀏覽器表單送給 server.py，server.py 啟動 mycurl.py 子行程，mycurl.py 向目標 URL 發 HTTP 請求，結果原路回傳到頁面">
+            <div class="flow-step">
+              <span class="flow-num">1</span>
+              <strong>瀏覽器表單</strong>
+              <small>方法、URL、標頭、body、選項</small>
+            </div>
+            <span class="flow-arrow" aria-hidden="true">→</span>
+            <div class="flow-step">
+              <span class="flow-num">2</span>
+              <strong>server.py</strong>
+              <small>白名單檢查、組出 argv</small>
+            </div>
+            <span class="flow-arrow" aria-hidden="true">→</span>
+            <div class="flow-step is-core">
+              <span class="flow-num">3</span>
+              <strong>mycurl.py 子行程</strong>
+              <small>真正的原版程式，在暫存資料夾執行</small>
+            </div>
+            <span class="flow-arrow" aria-hidden="true">→</span>
+            <div class="flow-step">
+              <span class="flow-num">4</span>
+              <strong>目標 URL</strong>
+              <small>HTTP 請求／回應</small>
+            </div>
+            <span class="flow-arrow" aria-hidden="true">→</span>
+            <div class="flow-step">
+              <span class="flow-num">5</span>
+              <strong>回傳頁面</strong>
+              <small>exit code、stdout、stderr、存檔預覽</small>
+            </div>
+          </div>
+          <p class="hint">步驟 3 是真的執行 <code>homework/HW01/mycurl/mycurl.py</code>，不是用 JavaScript 重製；所以 stdout、stderr、結束碼都與 CLI 一致。純靜態頁（例如 GitHub Pages）沒有步驟 2 的伺服器，只能閱讀與複製指令，不能實際執行。</p>
+          <div class="code-strip" aria-label="結束碼對齊 curl">
+            <span><b>0</b>成功</span>
+            <span><b>2</b>參數錯誤</span>
+            <span><b>7</b>連線失敗</span>
+            <span><b>22</b>HTTP 錯誤（+ --fail）</span>
+            <span><b>23</b>寫檔失敗</span>
+            <span><b>26</b>讀檔失敗</span>
+            <span><b>28</b>逾時</span>
+          </div>
+        </div>
+
+        <div class="lab-grid">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>參數速查表</h3>
+              <span class="badge">18 個 CLI 參數</span>
+            </div>
+            <div class="table-wrap">
+              <table class="plain-table flag-table">
+                <thead><tr><th>參數</th><th>作用</th><th>互動頁</th></tr></thead>
+                <tbody>
+                  <tr><td><code>URL</code></td><td>目標網址；可填完整 <code>http(s)://</code> 或本頁相對路徑 <code>/api/echo</code>（自動接上本機伺服器）</td><td><span class="badge ok">可操作</span></td></tr>
+                  <tr><td><code>-X, --request</code></td><td>指定 HTTP 方法；有 <code>-d</code>／<code>--json</code> 預設 POST，否則 GET</td><td><span class="badge ok">可操作</span></td></tr>
+                  <tr><td><code>-H, --header</code></td><td>自訂請求標頭 <code>Key: Value</code>，可重複</td><td><span class="badge ok">可操作</span></td></tr>
+                  <tr><td><code>-d, --data</code></td><td>送出表單／原始 body，可重複以 <code>&amp;</code> 連接；<code>@檔案</code> 從檔案讀取</td><td><span class="badge warn">受控</span> 不允許 <code>@file</code></td></tr>
+                  <tr><td><code>--json JSON</code></td><td>送 JSON body，並自動加 <code>Content-Type: application/json</code></td><td><span class="badge ok">可操作</span></td></tr>
+                  <tr><td><code>-o, --output</code></td><td>把回應 body 存到檔案（改印到螢幕以外的地方）</td><td><span class="badge warn">受控</span> 短檔名白名單</td></tr>
+                  <tr><td><code>-O, --remote-name</code></td><td>用 URL 最後一段當作存檔檔名</td><td><span class="badge">僅 CLI</span></td></tr>
+                  <tr><td><code>-i, --include</code></td><td>輸出包含回應標頭</td><td><span class="badge ok">可操作</span></td></tr>
+                  <tr><td><code>-v, --verbose</code></td><td>把請求／回應過程印到 stderr（<code>&gt;</code>／<code>&lt;</code>）</td><td><span class="badge ok">可操作</span></td></tr>
+                  <tr><td><code>-L, --location</code></td><td>跟隨 3xx 重新導向</td><td><span class="badge ok">可操作</span></td></tr>
+                  <tr><td><code>--max-redirs N</code></td><td>搭配 <code>-L</code>，最多跟隨幾次導向（預設 5）</td><td><span class="badge">僅 CLI</span></td></tr>
+                  <tr><td><code>--timeout SEC</code></td><td>請求逾時秒數（預設 30）</td><td><span class="badge warn">受控</span> 本頁固定 20 秒</td></tr>
+                  <tr><td><code>-u, --user user:pass</code></td><td>HTTP Basic 認證</td><td><span class="badge">僅 CLI</span></td></tr>
+                  <tr><td><code>-A, --user-agent</code></td><td>自訂 User-Agent（預設 <code>mycurl/0.1.0</code>）</td><td><span class="badge warn">替代</span> 可用 <code>-H</code> 設 User-Agent</td></tr>
+                  <tr><td><code>-k, --insecure</code></td><td>略過 SSL 憑證驗證（測試用）</td><td><span class="badge">僅 CLI</span></td></tr>
+                  <tr><td><code>--fail</code></td><td>HTTP ≥ 400 時結束碼 22，且不在 stdout 輸出 body</td><td><span class="badge ok">可操作</span></td></tr>
+                  <tr><td><code>-s, --silent</code></td><td>安靜模式，不輸出錯誤訊息</td><td><span class="badge">僅 CLI</span></td></tr>
+                  <tr><td><code>--version</code></td><td>顯示 mycurl 版本</td><td><span class="badge">僅 CLI</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="hint">狀態說明：<span class="badge ok">可操作</span> 表單可送出；<span class="badge warn">受控</span> 使用固定值或白名單；<span class="badge">僅 CLI</span> 因安全或體驗考量未開放，請在本機終端機執行。另有 <code>--help</code> 會列出全部參數。</p>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><h3>為什麼原版不能直接放進瀏覽器？</h3></div>
+            <div class="why-grid">
+              <div class="why-card">
+                <strong>沒有本機行程與檔案系統</strong>
+                <p>原版是 CLI：需要 Python 子行程、工作目錄、stdout／stderr、檔案讀寫與 exit code；瀏覽器沙箱不提供這些。</p>
+              </div>
+              <div class="why-card">
+                <strong>fetch 不是 curl</strong>
+                <p>跨網域受 CORS 限制、不能設定 User-Agent／Host／Cookie 等禁止標頭、不能像 <code>-k</code> 一樣略過 TLS 驗證，也拿不到 curl 式結束碼與原始導向鏈。</p>
+              </div>
+              <div class="why-card">
+                <strong>公開網站的安全界線</strong>
+                <p><code>-d @file</code> 讀本機檔、任意 <code>-o</code>／<code>-O</code> 寫檔、<code>-u</code> 輸入帳密、<code>-k</code> 關閉憑證檢查，都不適合開放給任何人。</p>
+              </div>
+            </div>
+            <h4>三種執行方式對照</h4>
+            <div class="table-wrap">
+              <table class="plain-table compare-table">
+                <thead><tr><th>能力</th><th>原版 CLI</th><th>HW11 互動頁</th><th>純靜態頁</th></tr></thead>
+                <tbody>
+                  <tr><td>跑真正的 <code>mycurl.py</code></td><td><span class="badge ok">可</span></td><td><span class="badge ok">可（server 代跑）</span></td><td><span class="badge err">不可</span></td></tr>
+                  <tr><td>任意外網 URL</td><td><span class="badge ok">可</span></td><td><span class="badge ok">可（伺服器代為連線）</span></td><td><span class="badge err">不可（CORS）</span></td></tr>
+                  <tr><td>全部 CLI 參數</td><td><span class="badge ok">可</span></td><td><span class="badge warn">部分（安全白名單）</span></td><td><span class="badge err">不可</span></td></tr>
+                  <tr><td>讀寫任意本機檔案</td><td><span class="badge ok">可</span></td><td><span class="badge err">不開放</span></td><td><span class="badge err">不可</span></td></tr>
+                  <tr><td>看 exit code／stdout／stderr</td><td><span class="badge ok">可</span></td><td><span class="badge ok">可</span></td><td><span class="badge err">不可</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="hint">本頁由 <code>server.py</code> 在暫存資料夾啟動子行程，固定 <code>--timeout 20</code>、子行程上限 25 秒；<code>-o</code> 只接受 <code>.html/.json/.txt/.md/.out</code> 短檔名，<code>-d @file</code> 直接拒絕。</p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>工具一覽：這包裡有哪些東西</h3>
+            <span class="badge">homework/HW01/mycurl/</span>
+          </div>
+          <div class="tool-grid">
+            <div class="tool-card">
+              <code>mycurl.py</code>
+              <strong>主程式 CLI</strong>
+              <p>argparse 參數解析、urllib 請求、手動跟隨導向、bytes 輸出與結束碼；核心約 309 行。</p>
+            </div>
+            <div class="tool-card">
+              <code>mycurl2.py</code>
+              <strong>超集與網頁加值</strong>
+              <p>直接沿用 mycurl 核心，另加 <code>--html-out FILE</code>（HTML 報告）、<code>--serve [PORT]</code>（只聽 127.0.0.1，預設 8080）、<code>--demo-out FILE</code>（產生介紹頁）與 <code>--source</code>／<code>--title</code>。</p>
+            </div>
+            <div class="tool-card">
+              <code>test.sh</code>
+              <strong>一鍵檢測</strong>
+              <p>檢查版本、說明、單元測試、實機請求、兩支程式輸出一致性與網頁加值；最新結果 PASS=14 FAIL=0。</p>
+            </div>
+            <div class="tool-card">
+              <code>tests/</code>
+              <strong>13 個單元測試</strong>
+              <p>自帶本機 <code>http.server</code>，測試 GET／POST／標頭／導向／404／<code>-o</code>／<code>--fail</code>；不需外網。</p>
+            </div>
+            <div class="tool-card">
+              <code>index.html</code>
+              <strong>介紹頁</strong>
+              <p>由 <code>mycurl2.py --demo-out</code> 產生，含 curl 對照、使用範例、實作重點與測試結果。</p>
+            </div>
+            <div class="tool-card">
+              <code>mycurl.html</code> / <code>mycurl2.html</code>
+              <strong>原始碼瀏覽頁</strong>
+              <p>可直接在瀏覽器讀兩支程式的原始碼；詳細說明在 <code>mycurl/README.md</code>。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+"""
     inner = f"""
     <div class="lab">
       <div class="lab-grid">
@@ -922,12 +1096,13 @@ def lab_hw01() -> str:
           <p class="hint">執行時由伺服器把 <code>mycurl/mycurl.py</code> 放進暫存資料夾、以真正的子行程跑一次（逾時 25 秒）。URL 填相對路徑會自動接上本伺服器；<code>-d @file</code> 與任意參數不會被接受。</p>
         </div>
       </div>
+      {extra_html}
     </div>
 """
     return lab_shell(
         "互動實驗室 · HW01 · Python 標準庫",
         "送一個真正的 HTTP 請求：mycurl 請求工作台",
-        "表單會組出 <code>mycurl/mycurl.py</code> 的指令，並由本機伺服器實際執行。stdout、stderr、結束碼與 <code>-o</code> 存下的檔案都原樣顯示。",
+        "表單會組出 <code>mycurl/mycurl.py</code> 的指令，並由本機伺服器實際執行。stdout、stderr、結束碼與 <code>-o</code> 存下的檔案都原樣顯示；下方再用圖表與速查表說清楚每個參數、工具，以及為什麼原版 CLI 不能直接放進瀏覽器。",
         inner,
     )
 
@@ -1884,6 +2059,56 @@ def prev_next_html(n: int, base: str = "", docs: bool = False) -> str:
     return f'<nav class="prev-next" aria-label="前後週導覽">{cell(prev_w, False)}{cell(next_w, True)}</nav>'
 
 
+WEEK_SUPPLEMENTS: dict[int, str] = {
+    1: """### 補充：原始題目對照與展示邊界
+
+- **原始題目重點（依 HW01/README.md）**：用 Python 標準庫實作類 curl CLI，涵蓋 `-X/-H/-d/--json/-o/-O/-i/-v/-L/--max-redirs/--timeout/-u/-A/-k/--fail/-s` 與 curl 對齊的結束碼；`mycurl2.py` 另加 `--html-out`、`--serve`、`--demo-out`。
+- **本頁已呈現**：上方實驗室直接執行真的 `mycurl.py`，可操作方法、URL、標頭、body、`-i/-v/-L/--fail/-o`，並看到真實 exit code、stdout、stderr 與存檔預覽；參數、工具與流程圖也在上方完整列出。
+- **未直接呈現**：`-d @file`、`-O`、`-u`、`-A`、`-k`、`-s`、`--max-redirs` 與任意存檔路徑未放進表單（安全與輸入考量），請在本機終端機使用；`--serve` 會另開 8080，需自行執行。詳細原因與替代方式見上方「為什麼原版不能直接放進瀏覽器？」。
+- **純靜態頁限制**：GitHub Pages 沒有 `server.py` 可代跑，只能閱讀文件與複製指令。""",
+    2: """### 補充：原始題目對照
+
+- **原始題目重點（依 HW02/README.md 的版本門檻）**：校務系統分三版演進（v1.0 選課核心 → v1.1 成績／GPA → v1.2 老師登分與管理員開課）；每版都要有自己的 `test.sh`／`test-report.txt`，該版全過才能開下一版，且下一版要含上一版回歸測試。
+- **本頁已呈現**：上方實驗室直接呼叫真的 v1.2 `app3/school.py`，可操作學生選課／擋修／課表／成績、老師登分與管理員開課；資料寫在 HW11 的 SQLite，不會改到原作業資料。
+- **未直接呈現**：v1.0、v1.1 的獨立介面與三份版本測試報告不在此重播；請看原始碼資料夾與 `test/` 的 `test.sh`、`test2.sh`、`test3.sh`、`test-all.sh`。""",
+    3: """### 補充：原始題目對照
+
+- **原始題目重點（依 HW03/README.md）**：以 Python 標準庫實作公開、唯讀論壇離線保存工具：BFS 沿站內連結抓頁、SQLite 續傳、下載圖片／附件／CSS／字型、產生離線靜態網站，並有 `status`／`verify`／`export`、遵守 `robots.txt` 與限速。
+- **本頁已呈現**：上方 iframe 是真正的離線展示站，可直接點擊首頁、論壇列表、討論串、搜尋與素材頁。
+- **未直接呈現**：實際爬取、續傳、素材下載與 `verify` 是 CLI 流程，靜態 iframe 無法執行；示範站也不包含登入、會員、私訊等非公開內容。""",
+    4: """### 補充：原始題目對照
+
+- **原始題目重點（依 HW04/README.md 的題目對應）**：完成 GitHub Flow／Forking Workflow 的 1 分支、2 合併、3 fork、4 pull request。
+- **本頁已呈現**：上方模擬器重播 fork → `developGitBranch` → commit `004c1a0` → fast-forward merge → PR #1，可前進／後退並看分支圖與累積的終端機指令；頁面也連到真實的 fork、分支與 PR。
+- **未直接呈現**：在 GitHub 網頁上按 Fork、開 PR 與維護者合併是真實平台操作，無法在靜態頁內重演；以連到的 GitHub 紀錄為證。""",
+    6: """### 補充：原始題目對照
+
+- **原始題目重點（依 HW06/README.md）**：以 Docker Compose 建置 nginx + Node.js + Python + Rust + PostgreSQL 五服務系統，包含 Dockerfile（Rust multi-stage）、nginx 反向代理、留言板 CRUD 與跨服務健康檢查 API。
+- **本頁已呈現**：架構圖可點節點看職責；API 模擬器依實際路由與回應格式示範 nginx → 三後端 → PostgreSQL 的互動。
+- **未直接呈現**：實驗室的 API 與留言板是前端模擬（資料存在瀏覽器 `localStorage`），沒有真的啟動容器；真正的 `docker compose up`、PostgreSQL 與多階段建置需在本機 Docker 執行，步驟見原始 README。""",
+    7: """### 補充：原始題目對照
+
+- **原始題目重點（依 HW07/README.md）**：純原生 Canvas 無限跑酷 PWA；Server 以 Python 標準庫 + SQLite 提供排行榜 API，並有 Server 單元測試、Web API 系統測試與 Playwright E2E 測試。
+- **本頁已呈現**：上方 iframe 直接跑 HW07 原始遊戲，含跳躍／蹲下、翼龍、日夜變化、音效與 PWA；排行榜 API 測試台可送出／查詢真的 SQLite 分數。
+- **未直接呈現**：完整測試（Server 單元測試、Web API、Playwright E2E）與 Service Worker 離線切換需在原始碼環境執行；測試範圍與結果見原始 README 與測試報告。""",
+    8: """### 補充：原始題目對照
+
+- **原始題目重點（依 HW08/README.md 的「價值主張（對應作業需求）」）**：以 Python 標準庫做 XenForo 論壇備份：討論串／文章／作者／附件／外部檔案、SQLite 續傳、SHA-256 驗證、離線靜態站與全文搜尋，並以真實 273 篇公告串與 28 個資源實測。
+- **本頁已呈現**：上方 iframe 是真正的備份成果離線站，包含討論區、273 篇貼文、素材清單與 `search.json` 全文搜尋。
+- **未直接呈現**：實際 crawl、download、archive API 與 `verify` 是 CLI／網路流程，靜態 iframe 不會執行；官方論壇 `robots.txt` 限制與 `respect`／`warn` 差異見原始 README。""",
+    9: """### 補充：原始題目對照
+
+- **原始題目重點（依 HW09/README.md）**：把 HW07 的 DINO RUN 搬上 Cloudflare：Static Assets 託管前端、Workers 實作排行榜 API、D1 儲存分數，並提供 Wrangler 部署與單檔 HTML 分享版。
+- **本頁已呈現**：上方 iframe 直接跑 HW09 原始前端與排行榜測試台；本機由 `server.py` 提供相同契約的 `/api/scores`、`/api/stats`、`/api/health`，資料與 HW07 共用 SQLite。
+- **未直接呈現**：真正的 Cloudflare Workers／D1 部署與 `wrangler deploy` 需在自己的 Cloudflare 帳號執行；頁面示範的是相同 API 契約的本機版本，部署步驟見原始 README。""",
+    10: """### 補充：原始題目對照
+
+- **原始題目重點（依 HW10/README.md）**：以 SimPy 做學餐排隊離散事件模擬套件 `cafeteria-sim`：多點餐窗口、共用／獨立取餐、balk／renege、暖機、重現性、窗口數比較與成本最佳化，並發佈到 PyPI（目前 0.1.1）。
+- **本頁已呈現**：上方實驗室直接以伺服器執行真的 `cafeteria_sim` 套件，可調參數看排隊曲線、窗口比較與成本方案；原始碼與 PyPI 版本資訊在下方 README。
+- **未直接呈現**：`pip install cafeteria-sim`、CLI 子指令、wheel 建置與 Twine 發佈流程不在網頁內執行；請在本機依 README 的指令操作。""",
+}
+
+
 def build_work_page(w: dict, meta: dict[str, str], section_md: str) -> str:
     n = w["n"]
     folder = w["folder"]
@@ -1923,6 +2148,9 @@ def build_work_page(w: dict, meta: dict[str, str], section_md: str) -> str:
     lab_html = LAB_BUILDERS[w["lab"]]() if w["lab"] in LAB_BUILDERS else ""
 
     body_md = "\n".join(section_md)
+    supplement = WEEK_SUPPLEMENTS.get(n)
+    if supplement:
+        body_md = f"{body_md}\n\n{supplement}"
     prose_html, toc = render_markdown(
         body_md,
         SITE,

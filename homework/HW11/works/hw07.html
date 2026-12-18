@@ -176,10 +176,12 @@ curl -X POST http://127.0.0.1:8787/api/scores \
 <p>測試隔離方式：單元測試使用暫存 DB；系統測試使用暫存目錄與隨機埠；E2E 使用 <code>.tmp/e2e.db</code>，不影響正式資料。</p>
 <h3 id="ov-限制與備註">限制與備註</h3>
 <ul><li>排行榜需要後端；只把 <code>static/</code> 放到 GitHub Pages 時只有遊戲與離線功能。</li><li>沒有帳號系統，名字可重複，排行榜是公開的。</li><li>音效受瀏覽器自動播放政策限制，需要先有使用者互動才會發聲。</li><li>E2E 目前只使用系統 Chrome，尚未涵蓋 Firefox、Safari 或跨作業系統矩陣。</li></ul>
+<h3 id="ov-補充原始題目對照">補充：原始題目對照</h3>
+<ul><li><strong>原始題目重點（依 HW07/README.md）</strong>：純原生 Canvas 無限跑酷 PWA；Server 以 Python 標準庫 + SQLite 提供排行榜 API，並有 Server 單元測試、Web API 系統測試與 Playwright E2E 測試。</li><li><strong>本頁已呈現</strong>：上方 iframe 直接跑 HW07 原始遊戲，含跳躍／蹲下、翼龍、日夜變化、音效與 PWA；排行榜 API 測試台可送出／查詢真的 SQLite 分數。</li><li><strong>未直接呈現</strong>：完整測試（Server 單元測試、Web API、Playwright E2E）與 Service Worker 離線切換需在原始碼環境執行；測試範圍與結果見原始 README 與測試報告。</li></ul>
         </article>
         <aside class="toc" aria-label="本頁目錄">
           <p class="toc-title">本頁目錄</p>
-          <ul><li class="toc-sub"><a href="#ov-專案簡介">專案簡介</a></li><li class="toc-sub"><a href="#ov-核心功能">核心功能</a></li><li class="toc-sub"><a href="#ov-快速開始">快速開始</a></li><li class="toc-sub"><a href="#ov-操作方式">操作方式</a></li><li class="toc-sub"><a href="#ov-api">API</a></li><li class="toc-sub"><a href="#ov-專案結構">專案結構</a></li><li class="toc-sub"><a href="#ov-測試與成果">測試與成果</a></li><li class="toc-sub"><a href="#ov-限制與備註">限制與備註</a></li></ul>
+          <ul><li class="toc-sub"><a href="#ov-專案簡介">專案簡介</a></li><li class="toc-sub"><a href="#ov-核心功能">核心功能</a></li><li class="toc-sub"><a href="#ov-快速開始">快速開始</a></li><li class="toc-sub"><a href="#ov-操作方式">操作方式</a></li><li class="toc-sub"><a href="#ov-api">API</a></li><li class="toc-sub"><a href="#ov-專案結構">專案結構</a></li><li class="toc-sub"><a href="#ov-測試與成果">測試與成果</a></li><li class="toc-sub"><a href="#ov-限制與備註">限制與備註</a></li><li class="toc-sub"><a href="#ov-補充原始題目對照">補充：原始題目對照</a></li></ul>
           <div class="toc-links"><a href="../docs/hw07.html">完整原始 README →</a><a href="../source/HW07/">原始碼資料夾 →</a><a href="../index.html#catalog">回作品目錄 →</a></div>
         </aside>
       </div>

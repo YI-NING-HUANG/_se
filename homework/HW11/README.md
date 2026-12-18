@@ -41,15 +41,21 @@
 | 測試 | `test.sh`：PASS=14 FAIL=0（含 13 個單元測試） |
 | 原始文件 | [HW01/README.md](../HW01/README.md) |
 
-### 專案簡介
+### 專案簡介：用途、來龍去脈與動機
 
-**mycurl** 是一個「最小可用版的 curl」：用純 Python 標準函式庫寫成的命令列 HTTP 客戶端。
-給它 URL 和選項，它就發出 HTTP 請求，把伺服器回傳的內容印出來或存成檔案。
-專案動機是把 curl 最常用的功能親手做出來，藉此理解 HTTP 請求／回應、命令列參數設計、
-結束碼與輸出流等實務細節。
+- **用途**：mycurl 是一個「最小可用版的 curl」——用純 Python 標準函式庫寫成的命令列 HTTP 客戶端。
+  給它 URL 與選項，它發出 HTTP 請求，把回應內容印到螢幕、存成檔案，或顯示狀態碼、標頭與結束碼。
+  `mycurl2.py` 則是它的超集，把同一套結果包成 HTML 報告、本機網頁介面與介紹頁。
+- **來龍去脈**：HW1 的作業要求是「做一個類似 curl 的程式」。先用 `urllib + ssl + argparse`
+  從零做出 CLI 核心 `mycurl.py`（方法、標頭、body、JSON、存檔、導向、逾時、認證、TLS、結束碼），
+  再把同一套核心包成 `mycurl2.py` 並用 `test.sh` 與 13 個 unittest 驗證；到了 HW11，
+  再把真正的 `mycurl.py` 掛進總覽網站的互動實驗室，讓訪客在瀏覽器裡操作與觀察。
+- **動機**：curl 是每個工程師都會用到的工具，但功能龐大、原始碼複雜。這個專案刻意只用標準庫、
+  不裝任何套件、不用 `pip install`，把最常用的一圈功能親手做出來，藉此理解 HTTP 請求／回應、
+  命令列參數設計、結束碼與輸出流（stdout／stderr）這些實務細節。
 
-`mycurl2.py` 是 `mycurl.py` 的超集：直接沿用同一套核心（parser 繼承、共用 `do_request`），
-再把結果包裝成網頁，方便展示與操作。
+`mycurl2.py` 直接沿用同一套核心（parser 繼承、共用 `do_request`），
+行為與 `mycurl.py` 一致，功能相同是結構保證，不是口頭保證。
 
 ### 核心功能
 
@@ -62,6 +68,67 @@
 - **認證與 TLS**：`-u` Basic 認證、`-A` User-Agent、`-k` 略過 SSL 驗證。
 - **結束碼對齊 curl**：`0` 成功、`2` 參數錯誤、`7` 連線失敗、`22` HTTP 錯誤、
   `23` 寫檔失敗、`26` 讀檔失敗、`28` 逾時。
+
+### 參數與工具一覽
+
+每個 CLI 參數的作用（含 `URL` 與 `--version` 共 18 個；`--help` 可列出全部）：
+
+| 參數 | 作用 |
+|---|---|
+| `URL` | 目標網址（`http://` 或 `https://`） |
+| `-X, --request METHOD` | 指定 HTTP 方法；有 `-d`／`--json` 預設 POST，否則 GET |
+| `-H, --header "K: V"` | 自訂請求標頭，可重複 |
+| `-d, --data DATA` | 送出表單／原始 body（可重複以 `&` 連接；`@檔案` 從檔讀） |
+| `--json JSON` | 送 JSON body 並自動加 `Content-Type: application/json` |
+| `-o, --output FILE` | 把回應 body 存到檔案 |
+| `-O, --remote-name` | 用 URL 最後一段當存檔檔名 |
+| `-i, --include` | 輸出包含回應標頭 |
+| `-v, --verbose` | 把請求／回應過程印到 stderr（`>`／`<`） |
+| `-L, --location` | 跟隨 3xx 重新導向 |
+| `--max-redirs N` | 搭配 `-L`，最多跟隨幾次導向（預設 5） |
+| `--timeout SEC` | 請求逾時秒數（預設 30） |
+| `-u, --user user:pass` | HTTP Basic 認證 |
+| `-A, --user-agent STR` | 自訂 User-Agent（預設 `mycurl/0.1.0`） |
+| `-k, --insecure` | 略過 SSL 憑證驗證（測試用） |
+| `--fail` | HTTP ≥ 400 時結束碼 22 且不輸出 body |
+| `-s, --silent` | 安靜模式，不輸出錯誤訊息 |
+| `--version` | 顯示版本 |
+
+有用的工具與檔案：
+
+- `mycurl.py`：主程式 CLI（argparse + urllib + ssl，約 309 行）。
+- `mycurl2.py`：超集，import `mycurl` 核心，另加 `--html-out FILE`（把回應包成 HTML 報告）、
+  `--serve [PORT]`（只聽 `127.0.0.1` 的本機網頁操作介面，預設 8080）、
+  `--demo-out FILE`（產生介紹頁 `index.html`）、`--source FILE` 與 `--title TITLE`。
+- `test.sh` 與 `tests/`：一鍵檢測與 13 個 unittest（自帶本機 `http.server`，不需外網）。
+- `index.html`、`mycurl.html`、`mycurl2.html`：介紹頁與兩支程式的原始碼瀏覽頁。
+- `mycurl/README.md`：完整的 curl 對照表與使用範例。
+- HW11 的 `server.py`：互動實驗室的後端橋接，負責檢查參數並代跑真的 `mycurl.py`。
+
+### 為什麼原版不能直接放進互動頁面？
+
+原版 `mycurl.py` 是命令列程式，不是網頁程式。要真的跑它，需要 Python 子行程、工作目錄、
+stdout／stderr、檔案讀寫與結束碼；瀏覽器沙箱不提供這些，所以不能把 CLI「直接」放進網頁：
+
+1. **沒有本機行程與檔案系統**：瀏覽器不能啟動 Python、不能讀 `-d @file`、也不能把 body 寫成任意檔案。
+2. **`fetch` 不等於 curl**：跨網域受 CORS 限制、不能設定 `User-Agent`／`Host`／`Cookie` 等禁止標頭、
+   不能像 `-k` 一樣略過 TLS 驗證，也拿不到 curl 式結束碼、原始導向鏈與完整位元組輸出。
+3. **公開網站的安全界線**：`-d @file` 讀本機檔、任意 `-o`／`-O` 寫檔、`-u` 輸入帳密、
+   `-k` 關閉憑證檢查，都不適合開放給任何人使用。
+
+**HW11 的解法**：互動實驗室不是用 JavaScript 重寫 mycurl，而是由 `server.py` 在後端把表單組成指令、
+啟動真的 `mycurl.py` 子行程，再把 exit code、stdout、stderr 與存檔預覽傳回頁面：
+
+```text
+瀏覽器表單 → server.py（白名單檢查、組 argv）→ mycurl.py 子行程 → 目標 URL
+           ← exit code / stdout / stderr / 檔案預覽 ←
+```
+
+因此互動實驗室可操作 `-X`、`-H`、`-d`、`--json`、`-i`、`-v`、`-L`、`--fail` 與 `-o`
+（`-o` 限短檔名與 `.html/.json/.txt/.md/.out` 副檔名），`--timeout` 固定 20 秒（子行程上限 25 秒），
+`-d @file` 直接拒絕；`-O`、`-u`、`-A`、`-k`、`-s`、`--max-redirs` 未放進表單，需在本機終端機使用
+（`-A` 可用表單的 `-H "User-Agent: …"` 取代）。若只是把頁面放到 GitHub Pages 等純靜態空間，
+沒有 `server.py` 這個步驟，互動實驗室就只能閱讀與複製指令，不能實際執行；本機請以 `python server.py` 開啟。
 
 ### 快速開始
 
@@ -122,6 +189,8 @@ bash homework/HW01/mycurl/test.sh 2>&1 | tee homework/HW01/mycurl/test-report.tx
 - 只支援 HTTP/HTTPS 基本功能，不處理 HTTP/2、cookie jar、multipart 上傳等進階功能。
 - `-v` 全走 stderr，不污染 pipe 或存檔內容。
 - body 以 bytes 寫入 stdout，圖片與二進位內容不會損壞。
+- 互動實驗室由 `server.py` 代跑真 CLI，安全起見不開放 `-d @file`、`-O`、`-u`、`-A`、`-k`、`-s`、
+  `--max-redirs` 與任意存檔路徑；純靜態頁面（GitHub Pages）沒有後端，只能閱讀與複製指令。
 
 [回目錄](#toc) ｜ [完整內容](../HW01/README.md) ｜ [線上展示](https://yi-ning-huang.github.io/_se/homework/HW01/mycurl/)
 

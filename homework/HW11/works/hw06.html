@@ -240,10 +240,12 @@ docker compose down -v   # 連同 pgdata 資料卷一起刪除</code></pre></div
 <p>實際啟動結果：<code>db</code> 為 healthy，<code>nginx</code>、<code>node</code>、<code>python</code>、<code>rust</code> 皆為 Up；<code>/api/status</code> 回報 <code>postgres</code>、<code>python</code>、<code>rust</code> 依賴皆為 <code>ok</code>。Notes CRUD、Python factorial/fibonacci、Rust fib 與 nginx health 都已用 curl 實測。</p>
 <h3 id="ov-限制與備註">限制與備註</h3>
 <ul><li><code>init.sql</code> 只在 <code>pgdata</code> 首次初始化時執行；修改 SQL 後需 <code>docker compose down -v</code> 重建。</li><li><code>proxy_pass</code> 結尾有無 <code>/</code> 會改變轉發路徑，設定時需注意。</li><li>若 <code>8080</code> 被占用，可修改 compose 的埠映射，例如 <code>&quot;8090:80&quot;</code>。</li><li>此為教學與展示用系統，沒有正式的使用者認證與 TLS 設定。</li></ul>
+<h3 id="ov-補充原始題目對照">補充：原始題目對照</h3>
+<ul><li><strong>原始題目重點（依 HW06/README.md）</strong>：以 Docker Compose 建置 nginx + Node.js + Python + Rust + PostgreSQL 五服務系統，包含 Dockerfile（Rust multi-stage）、nginx 反向代理、留言板 CRUD 與跨服務健康檢查 API。</li><li><strong>本頁已呈現</strong>：架構圖可點節點看職責；API 模擬器依實際路由與回應格式示範 nginx → 三後端 → PostgreSQL 的互動。</li><li><strong>未直接呈現</strong>：實驗室的 API 與留言板是前端模擬（資料存在瀏覽器 <code>localStorage</code>），沒有真的啟動容器；真正的 <code>docker compose up</code>、PostgreSQL 與多階段建置需在本機 Docker 執行，步驟見原始 README。</li></ul>
         </article>
         <aside class="toc" aria-label="本頁目錄">
           <p class="toc-title">本頁目錄</p>
-          <ul><li class="toc-sub"><a href="#ov-專案簡介">專案簡介</a></li><li class="toc-sub"><a href="#ov-系統架構">系統架構</a></li><li class="toc-sub"><a href="#ov-服務一覽">服務一覽</a></li><li class="toc-sub"><a href="#ov-快速開始">快速開始</a></li><li class="toc-sub"><a href="#ov-專案結構">專案結構</a></li><li class="toc-sub"><a href="#ov-測試與成果">測試與成果</a></li><li class="toc-sub"><a href="#ov-限制與備註">限制與備註</a></li></ul>
+          <ul><li class="toc-sub"><a href="#ov-專案簡介">專案簡介</a></li><li class="toc-sub"><a href="#ov-系統架構">系統架構</a></li><li class="toc-sub"><a href="#ov-服務一覽">服務一覽</a></li><li class="toc-sub"><a href="#ov-快速開始">快速開始</a></li><li class="toc-sub"><a href="#ov-專案結構">專案結構</a></li><li class="toc-sub"><a href="#ov-測試與成果">測試與成果</a></li><li class="toc-sub"><a href="#ov-限制與備註">限制與備註</a></li><li class="toc-sub"><a href="#ov-補充原始題目對照">補充：原始題目對照</a></li></ul>
           <div class="toc-links"><a href="../docs/hw06.html">完整原始 README →</a><a href="../source/HW06/">原始碼資料夾 →</a><a href="../index.html#catalog">回作品目錄 →</a></div>
         </aside>
       </div>
