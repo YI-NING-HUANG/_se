@@ -11,15 +11,15 @@
   const ROLE_LABELS = {
     all: '全部閱讀',
     newbie: '跨領域新手',
-    uiux: 'UI/UX 聚焦',
     engineer: '軟體工程師',
-    industry: '工業轉型者',
+    industry: '工業／製造轉型人員',
   };
   const READER_COLORS = ['#0f766e', '#2563eb', '#7c3aed', '#c2410c', '#15803d', '#be123c', '#0891b2', '#a16207'];
 
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
-  const data = window.BOOK_DATA || { chapters: [], appendices: [], pages: [], parts: [], roles: [], search: [] };
+  const data = window.BOOK_DATA || { chapters: [], appendices: [], pages: [], parts: [], roles: [], search: [], tabs: [] };
+  const TAB_IDS = (data.tabs && data.tabs.length ? data.tabs : [{ id: 'concept' }, { id: 'code' }, { id: 'industry' }]).map((tab) => tab.id);
   const pageKind = document.body.dataset.page || 'home';
   const pageId = document.body.dataset.pageId || '';
   const isHome = pageKind === 'home';
@@ -102,7 +102,7 @@
     if (!FONTS.includes(merged.font)) merged.font = 'standard';
     if (!ROLE_LABELS[merged.role]) merged.role = 'all';
     if (!['cards', 'map', 'search'].includes(merged.view)) merged.view = 'cards';
-    if (!['concept', 'code', 'industry', 'uiux'].includes(merged.tab)) merged.tab = 'concept';
+    if (!TAB_IDS.includes(merged.tab)) merged.tab = 'concept';
     if (!Array.isArray(merged.recentSearches)) merged.recentSearches = [];
     return merged;
   }
@@ -211,7 +211,7 @@
   function renderProgress() {
     const profile = activeProfile();
     const readCount = profileReadCount(profile);
-    const total = data.chapters.length || 32;
+    const total = data.chapters.length || 30;
     const percent = total > 0 ? Math.round((readCount / total) * 100) : 0;
 
     $$('[data-progress-label]').forEach((element) => { element.textContent = `${percent}%`; });
@@ -288,7 +288,7 @@
         return `<div class="reader-row${active ? ' is-active' : ''}">
           <button class="reader-row-main" type="button" data-reader-switch="${escapeHtml(item.id)}" aria-pressed="${active}">
             <span class="reader-avatar" style="background:color-mix(in srgb, ${item.color} 18%, transparent);color:${item.color}">${escapeHtml(profileInitial(item.name))}</span>
-            <span class="reader-row-info"><strong>${escapeHtml(item.name)}</strong><small>已讀 ${readCount} / ${data.chapters.length || 32} 章</small></span>
+            <span class="reader-row-info"><strong>${escapeHtml(item.name)}</strong><small>已讀 ${readCount} / ${data.chapters.length || 30} 章</small></span>
             ${active ? `<span class="reader-row-check">${svgIcon('check')}</span>` : ''}
           </button>
           ${item.id !== readers.active && item.id !== 'guest' ? `<button class="reader-row-delete" type="button" data-reader-delete="${escapeHtml(item.id)}" aria-label="刪除讀者 ${escapeHtml(item.name)}">${svgIcon('trash')}</button>` : ''}
@@ -677,6 +677,12 @@
       panel.hidden = !active;
       panel.classList.toggle('is-active', active);
     });
+    $$('[data-layer-jump]').forEach((trigger) => {
+      if (trigger.dataset.layerJump === 'decision') return;
+      const active = trigger.dataset.layerJump === activeTab;
+      trigger.classList.toggle('is-active', active);
+      if (trigger.classList.contains('layer-chip')) trigger.setAttribute('aria-current', active ? 'true' : 'false');
+    });
 
     $$('[data-toc-group]').forEach((group) => {
       group.hidden = group.dataset.tocGroup !== activeTab;
@@ -720,14 +726,14 @@
   function initialTab() {
     const params = new URLSearchParams(location.search);
     const requested = params.get('tab');
-    if (requested && ['concept', 'code', 'industry', 'uiux'].includes(requested)) return requested;
+    if (requested && TAB_IDS.includes(requested)) return requested;
     const hash = decodeURIComponent(location.hash.slice(1));
     if (hash) {
       const target = document.getElementById(hash);
       const panel = target?.closest('[data-tab-panel]');
       if (panel) return panel.dataset.tabPanel;
     }
-    if (['concept', 'code', 'industry', 'uiux'].includes(settings.tab)) return settings.tab;
+    if (TAB_IDS.includes(settings.tab)) return settings.tab;
     return 'concept';
   }
 
@@ -772,6 +778,27 @@
           history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
           requestAnimationFrame(() => target.scrollIntoView({ behavior: 'smooth', block: 'start' }));
         }
+      });
+    });
+
+    $$('[data-layer-jump]').forEach((trigger) => {
+      trigger.addEventListener('click', (event) => {
+        const target = trigger.dataset.layerJump;
+        if (target === 'decision') {
+          const decision = document.getElementById('decision');
+          if (!decision) return;
+          event.preventDefault();
+          decision.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          if (window.history && window.history.replaceState) {
+            const url = new URL(location.href);
+            url.hash = 'decision';
+            history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+          }
+          return;
+        }
+        if (!TAB_IDS.includes(target)) return;
+        event.preventDefault();
+        activateTab(target, { persist: true, updateUrl: true, scrollTop: true });
       });
     });
   }
@@ -967,16 +994,17 @@
     hints.innerHTML = `${recentHtml}
       <p class="search-section-title">熱門搜尋</p>
       <div class="search-chips">
-        ${['Figma', 'MQTT', '防呆', '色盲對比', 'Design Tokens', 'HMI', 'A/B 測試', 'WCAG']
+        ${['Figma', 'MQTT', '防呆', '對比度', 'Design Tokens', 'SSE', 'WebSocket', 'HMI', 'A/B 測試', 'WCAG']
           .map((term) => `<button type="button" class="search-chip" data-search-chip="${escapeHtml(term)}">${escapeHtml(term)}</button>`)
           .join('')}
       </div>
       <p class="search-section-title">快速前往</p>
       <div class="search-quick">
         <a href="${resolveBookUrl('ch/01.html')}">第 1 章 · 四維架構</a>
-        <a href="${resolveBookUrl('ch/09.html')}">第 9 章 · 資訊架構</a>
-        <a href="${resolveBookUrl('ch/26.html')}">第 26 章 · Web HMI</a>
-        <a href="${resolveBookUrl('ch/30.html')}">第 30 章 · SaaS 專題</a>
+        <a href="${resolveBookUrl('ch/09.html')}">第 9 章 · 產品思維與資訊架構</a>
+        <a href="${resolveBookUrl('ch/14.html')}">第 14 章 · API 與即時通訊</a>
+        <a href="${resolveBookUrl('ch/24.html')}">第 24 章 · Web HMI</a>
+        <a href="${resolveBookUrl('ch/28.html')}">第 28 章 · SaaS 專題</a>
       </div>`;
   }
 

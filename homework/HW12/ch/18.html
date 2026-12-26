@@ -14,19 +14,19 @@
       document.documentElement.dataset.font = font;
     } catch (error) {}
   </script>
-  <title>非同步任務、佇列與設定管理｜第 18 章｜介面與現場</title>
-  <meta name="description" content="不是所有工作都適合在請求中完成。用佇列、冪等與補償，把長工作變成可追蹤的狀態。">
+  <title>測試策略、品質工程與自動化｜第 18 章｜介面與現場</title>
+  <meta name="description" content="測試的目的不是追求覆蓋率數字，而是用合理成本降低最可能的失敗。">
   <meta name="author" content="現代軟體工程課程">
   <meta name="theme-color" content="#f7f4ee">
-  <meta property="og:title" content="非同步任務、佇列與設定管理｜第 18 章｜介面與現場">
-  <meta property="og:description" content="不是所有工作都適合在請求中完成。用佇列、冪等與補償，把長工作變成可追蹤的狀態。">
+  <meta property="og:title" content="測試策略、品質工程與自動化｜第 18 章｜介面與現場">
+  <meta property="og:description" content="測試的目的不是追求覆蓋率數字，而是用合理成本降低最可能的失敗。">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="zh_TW">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="../assets/site.webmanifest">
   <link rel="stylesheet" href="../assets/styles.css">
 </head>
-<body class="chapter-page" data-page="chapter" data-page-id="18" data-page-title="非同步任務、佇列與設定管理">
+<body class="chapter-page" data-page="chapter" data-page-id="18" data-page-title="測試策略、品質工程與自動化">
   <a class="skip-link" href="#main">跳至正文</a>
   <header class="topbar" data-topbar>
     <button class="icon-button menu-button" type="button" data-open-sidebar aria-label="打開目錄" aria-expanded="false"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -41,7 +41,7 @@
     <div class="breadcrumb" aria-label="麵包屑">
         <a href="../index.html">目錄</a>
         <span aria-hidden="true">/</span>
-        <span>第 4 篇</span>
+        <span>第 5 篇</span>
         <span aria-hidden="true">/</span>
         <span class="breadcrumb-current">第 18 章</span>
       </div>
@@ -107,19 +107,19 @@
           <svg class="icon nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
         </summary>
         <ol class="nav-chapters"><li><a class="nav-chapter" href="01.html"
-            data-chapter="01" data-roles="newbie industry"
+            data-chapter="01" data-roles="newbie engineer industry"
             >
             <span class="read-dot" aria-hidden="true"></span>
             <span class="nav-num">01</span>
             <span class="nav-label">現代軟體系統的四維架構</span>
           </a></li><li><a class="nav-chapter" href="02.html"
-            data-chapter="02" data-roles="newbie uiux industry"
+            data-chapter="02" data-roles="newbie industry"
             >
             <span class="read-dot" aria-hidden="true"></span>
             <span class="nav-num">02</span>
             <span class="nav-label">需求工程與 UX 使用者研究方法論</span>
           </a></li><li><a class="nav-chapter" href="03.html"
-            data-chapter="03" data-roles="engineer industry"
+            data-chapter="03" data-roles="newbie engineer industry"
             >
             <span class="read-dot" aria-hidden="true"></span>
             <span class="nav-num">03</span>
@@ -128,12 +128,12 @@
       </details><details class="nav-part" data-nav-part="2">
         <summary>
           <span class="nav-part-index">02</span>
-          <span class="nav-part-title">前端核心與工具鏈</span>
+          <span class="nav-part-title">前端工具鏈</span>
           <span class="nav-count">5</span>
           <svg class="icon nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
         </summary>
         <ol class="nav-chapters"><li><a class="nav-chapter" href="04.html"
-            data-chapter="04" data-roles="newbie engineer"
+            data-chapter="04" data-roles="newbie"
             >
             <span class="read-dot" aria-hidden="true"></span>
             <span class="nav-num">04</span>
@@ -145,19 +145,19 @@
             <span class="nav-num">05</span>
             <span class="nav-label">主流前端框架與現代渲染架構</span>
           </a></li><li><a class="nav-chapter" href="06.html"
-            data-chapter="06" data-roles="engineer"
+            data-chapter="06" data-roles="newbie engineer"
             >
             <span class="read-dot" aria-hidden="true"></span>
             <span class="nav-num">06</span>
             <span class="nav-label">前端建置工具、套件管理與 Monorepo 協作生態</span>
           </a></li><li><a class="nav-chapter" href="07.html"
-            data-chapter="07" data-roles="engineer uiux"
+            data-chapter="07" data-roles="newbie industry"
             >
             <span class="read-dot" aria-hidden="true"></span>
             <span class="nav-num">07</span>
             <span class="nav-label">狀態管理、資料驗證與表單互動工程</span>
           </a></li><li><a class="nav-chapter" href="08.html"
-            data-chapter="08" data-roles="newbie uiux engineer"
+            data-chapter="08" data-roles="newbie engineer industry"
             >
             <span class="read-dot" aria-hidden="true"></span>
             <span class="nav-num">08</span>
@@ -166,185 +166,173 @@
       </details><details class="nav-part" data-nav-part="3">
         <summary>
           <span class="nav-part-index">03</span>
-          <span class="nav-part-title">UI/UX 核心基地</span>
-          <span class="nav-count">6</span>
+          <span class="nav-part-title">使用者與人因</span>
+          <span class="nav-count">4</span>
           <svg class="icon nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
         </summary>
         <ol class="nav-chapters"><li><a class="nav-chapter" href="09.html"
-            data-chapter="09" data-roles="newbie uiux industry"
+            data-chapter="09" data-roles="newbie engineer industry"
             >
             <span class="read-dot" aria-hidden="true"></span>
             <span class="nav-num">09</span>
-            <span class="nav-label">資訊架構、使用者流程與線框圖</span>
+            <span class="nav-label">產品思維、資訊架構與視覺可讀性</span>
           </a></li><li><a class="nav-chapter" href="10.html"
-            data-chapter="10" data-roles="newbie uiux engineer"
+            data-chapter="10" data-roles="newbie engineer industry"
             >
             <span class="read-dot" aria-hidden="true"></span>
             <span class="nav-num">10</span>
-            <span class="nav-label">視覺設計、版面配置與可讀性工程</span>
+            <span class="nav-label">人機互動、認知負荷、防呆與可用性測試</span>
           </a></li><li><a class="nav-chapter" href="11.html"
-            data-chapter="11" data-roles="newbie uiux industry"
+            data-chapter="11" data-roles="newbie engineer industry"
             >
             <span class="read-dot" aria-hidden="true"></span>
             <span class="nav-num">11</span>
-            <span class="nav-label">人機互動、認知負荷與防呆設計</span>
+            <span class="nav-label">無障礙、多環境適應與感知效能</span>
           </a></li><li><a class="nav-chapter" href="12.html"
-            data-chapter="12" data-roles="uiux engineer industry"
+            data-chapter="12" data-roles="newbie engineer industry"
             >
             <span class="read-dot" aria-hidden="true"></span>
             <span class="nav-num">12</span>
-            <span class="nav-label">原型設計、可用性測試與設計交付</span>
-          </a></li><li><a class="nav-chapter" href="13.html"
-            data-chapter="13" data-roles="newbie uiux engineer industry"
-            >
-            <span class="read-dot" aria-hidden="true"></span>
-            <span class="nav-num">13</span>
-            <span class="nav-label">無障礙、多環境適應與感知效能</span>
-          </a></li><li><a class="nav-chapter" href="14.html"
-            data-chapter="14" data-roles="uiux engineer industry"
-            >
-            <span class="read-dot" aria-hidden="true"></span>
-            <span class="nav-num">14</span>
             <span class="nav-label">數據驅動 UX、實驗設計與 AI 信任介面</span>
           </a></li></ol>
-      </details><details class="nav-part" open data-nav-part="4">
+      </details><details class="nav-part" data-nav-part="4">
         <summary>
           <span class="nav-part-index">04</span>
           <span class="nav-part-title">後端架構</span>
           <span class="nav-count">5</span>
           <svg class="icon nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
         </summary>
-        <ol class="nav-chapters"><li><a class="nav-chapter" href="15.html"
-            data-chapter="15" data-roles="engineer industry"
+        <ol class="nav-chapters"><li><a class="nav-chapter" href="13.html"
+            data-chapter="13" data-roles="newbie engineer"
+            >
+            <span class="read-dot" aria-hidden="true"></span>
+            <span class="nav-num">13</span>
+            <span class="nav-label">後端執行環境與框架選型</span>
+          </a></li><li><a class="nav-chapter" href="14.html"
+            data-chapter="14" data-roles="newbie engineer industry"
+            >
+            <span class="read-dot" aria-hidden="true"></span>
+            <span class="nav-num">14</span>
+            <span class="nav-label">API 設計哲學與即時通訊協定</span>
+          </a></li><li><a class="nav-chapter" href="15.html"
+            data-chapter="15" data-roles="newbie engineer industry"
             >
             <span class="read-dot" aria-hidden="true"></span>
             <span class="nav-num">15</span>
-            <span class="nav-label">後端執行環境與框架選型</span>
+            <span class="nav-label">資料庫、資料模型與多模態資料</span>
           </a></li><li><a class="nav-chapter" href="16.html"
-            data-chapter="16" data-roles="engineer uiux"
+            data-chapter="16" data-roles="newbie engineer"
             >
             <span class="read-dot" aria-hidden="true"></span>
             <span class="nav-num">16</span>
-            <span class="nav-label">API 設計、契約與即時資料流</span>
+            <span class="nav-label">非同步任務、佇列與設定管理</span>
           </a></li><li><a class="nav-chapter" href="17.html"
-            data-chapter="17" data-roles="engineer industry"
+            data-chapter="17" data-roles="newbie engineer"
             >
             <span class="read-dot" aria-hidden="true"></span>
             <span class="nav-num">17</span>
-            <span class="nav-label">資料庫、資料模型與多模態資料</span>
-          </a></li><li><a class="nav-chapter is-current" href="18.html"
-            data-chapter="18" data-roles="engineer industry"
-            aria-current="page">
-            <span class="read-dot" aria-hidden="true"></span>
-            <span class="nav-num">18</span>
-            <span class="nav-label">非同步任務、佇列與設定管理</span>
-          </a></li><li><a class="nav-chapter" href="19.html"
-            data-chapter="19" data-roles="engineer industry"
-            >
-            <span class="read-dot" aria-hidden="true"></span>
-            <span class="nav-num">19</span>
             <span class="nav-label">身分驗證、授權與安全邊界</span>
           </a></li></ol>
-      </details><details class="nav-part" data-nav-part="5">
+      </details><details class="nav-part" open data-nav-part="5">
         <summary>
           <span class="nav-part-index">05</span>
-          <span class="nav-part-title">工程實務與 DevOps</span>
+          <span class="nav-part-title">工程實務與維運</span>
           <span class="nav-count">4</span>
           <svg class="icon nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
         </summary>
-        <ol class="nav-chapters"><li><a class="nav-chapter" href="20.html"
-            data-chapter="20" data-roles="engineer uiux"
+        <ol class="nav-chapters"><li><a class="nav-chapter is-current" href="18.html"
+            data-chapter="18" data-roles="newbie engineer"
+            aria-current="page">
+            <span class="read-dot" aria-hidden="true"></span>
+            <span class="nav-num">18</span>
+            <span class="nav-label">測試策略、品質工程與自動化</span>
+          </a></li><li><a class="nav-chapter" href="19.html"
+            data-chapter="19" data-roles="newbie engineer industry"
+            >
+            <span class="read-dot" aria-hidden="true"></span>
+            <span class="nav-num">19</span>
+            <span class="nav-label">容器化、CI/CD 與雲端部署</span>
+          </a></li><li><a class="nav-chapter" href="20.html"
+            data-chapter="20" data-roles="newbie engineer"
             >
             <span class="read-dot" aria-hidden="true"></span>
             <span class="nav-num">20</span>
-            <span class="nav-label">測試策略、品質工程與自動化</span>
+            <span class="nav-label">基礎設施即程式碼與內部開發者平台</span>
           </a></li><li><a class="nav-chapter" href="21.html"
-            data-chapter="21" data-roles="engineer industry"
+            data-chapter="21" data-roles="newbie engineer industry"
             >
             <span class="read-dot" aria-hidden="true"></span>
             <span class="nav-num">21</span>
-            <span class="nav-label">容器化、CI/CD 與雲端部署</span>
-          </a></li><li><a class="nav-chapter" href="22.html"
-            data-chapter="22" data-roles="engineer industry"
-            >
-            <span class="read-dot" aria-hidden="true"></span>
-            <span class="nav-num">22</span>
-            <span class="nav-label">基礎設施即程式碼與內部開發者平台</span>
-          </a></li><li><a class="nav-chapter" href="23.html"
-            data-chapter="23" data-roles="engineer industry"
-            >
-            <span class="read-dot" aria-hidden="true"></span>
-            <span class="nav-num">23</span>
             <span class="nav-label">可觀測性、SRE 與服務水準</span>
           </a></li></ol>
       </details><details class="nav-part" data-nav-part="6">
         <summary>
           <span class="nav-part-index">06</span>
-          <span class="nav-part-title">OT/IT 與工業現場</span>
+          <span class="nav-part-title">OT/IT 與工業系統</span>
           <span class="nav-count">5</span>
           <svg class="icon nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
         </summary>
-        <ol class="nav-chapters"><li><a class="nav-chapter" href="24.html"
-            data-chapter="24" data-roles="engineer industry"
+        <ol class="nav-chapters"><li><a class="nav-chapter" href="22.html"
+            data-chapter="22" data-roles="newbie engineer industry"
+            >
+            <span class="read-dot" aria-hidden="true"></span>
+            <span class="nav-num">22</span>
+            <span class="nav-label">工業物聯網、協定與邊緣整合</span>
+          </a></li><li><a class="nav-chapter" href="23.html"
+            data-chapter="23" data-roles="newbie engineer industry"
+            >
+            <span class="read-dot" aria-hidden="true"></span>
+            <span class="nav-num">23</span>
+            <span class="nav-label">邊緣運算與即時資料管線</span>
+          </a></li><li><a class="nav-chapter" href="24.html"
+            data-chapter="24" data-roles="newbie engineer industry"
             >
             <span class="read-dot" aria-hidden="true"></span>
             <span class="nav-num">24</span>
-            <span class="nav-label">工業物聯網、協定與邊緣整合</span>
+            <span class="nav-label">Web 化 HMI / SCADA 與工程監控儀表板</span>
           </a></li><li><a class="nav-chapter" href="25.html"
-            data-chapter="25" data-roles="engineer industry"
+            data-chapter="25" data-roles="newbie engineer industry"
             >
             <span class="read-dot" aria-hidden="true"></span>
             <span class="nav-num">25</span>
-            <span class="nav-label">邊緣運算與即時資料管線</span>
+            <span class="nav-label">數位孿生與瀏覽器端 3D 工程視覺化</span>
           </a></li><li><a class="nav-chapter" href="26.html"
-            data-chapter="26" data-roles="uiux engineer industry"
+            data-chapter="26" data-roles="newbie engineer industry"
             >
             <span class="read-dot" aria-hidden="true"></span>
             <span class="nav-num">26</span>
-            <span class="nav-label">Web 化 HMI / SCADA 與工程監控儀表板</span>
-          </a></li><li><a class="nav-chapter" href="27.html"
-            data-chapter="27" data-roles="uiux engineer industry"
-            >
-            <span class="read-dot" aria-hidden="true"></span>
-            <span class="nav-num">27</span>
-            <span class="nav-label">數位孿生與瀏覽器端 3D 工程視覺化</span>
-          </a></li><li><a class="nav-chapter" href="28.html"
-            data-chapter="28" data-roles="engineer industry uiux"
-            >
-            <span class="read-dot" aria-hidden="true"></span>
-            <span class="nav-num">28</span>
             <span class="nav-label">核心製造與企業系統現代化整合</span>
           </a></li></ol>
       </details><details class="nav-part" data-nav-part="7">
         <summary>
           <span class="nav-part-index">07</span>
-          <span class="nav-part-title">高可靠度與專題</span>
+          <span class="nav-part-title">高可靠度與實戰</span>
           <span class="nav-count">4</span>
           <svg class="icon nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
         </summary>
-        <ol class="nav-chapters"><li><a class="nav-chapter" href="29.html"
+        <ol class="nav-chapters"><li><a class="nav-chapter" href="27.html"
+            data-chapter="27" data-roles="engineer industry"
+            >
+            <span class="read-dot" aria-hidden="true"></span>
+            <span class="nav-num">27</span>
+            <span class="nav-label">安全關鍵系統、離線韌性與 OT/IT 資安</span>
+          </a></li><li><a class="nav-chapter" href="28.html"
+            data-chapter="28" data-roles="newbie engineer"
+            >
+            <span class="read-dot" aria-hidden="true"></span>
+            <span class="nav-num">28</span>
+            <span class="nav-label">端到端實戰一：AI 驅動的全端 SaaS 平台</span>
+          </a></li><li><a class="nav-chapter" href="29.html"
             data-chapter="29" data-roles="engineer industry"
             >
             <span class="read-dot" aria-hidden="true"></span>
             <span class="nav-num">29</span>
-            <span class="nav-label">安全關鍵系統、離線韌性與 OT/IT 資安</span>
+            <span class="nav-label">端到端實戰二：跨裝置工業數位孿生與即時監控中樞</span>
           </a></li><li><a class="nav-chapter" href="30.html"
-            data-chapter="30" data-roles="newbie uiux engineer"
+            data-chapter="30" data-roles="newbie engineer"
             >
             <span class="read-dot" aria-hidden="true"></span>
             <span class="nav-num">30</span>
-            <span class="nav-label">端到端實戰一：AI 驅動的全端 SaaS 平台</span>
-          </a></li><li><a class="nav-chapter" href="31.html"
-            data-chapter="31" data-roles="uiux engineer industry"
-            >
-            <span class="read-dot" aria-hidden="true"></span>
-            <span class="nav-num">31</span>
-            <span class="nav-label">端到端實戰二：跨裝置工業數位孿生與即時監控中樞</span>
-          </a></li><li><a class="nav-chapter" href="32.html"
-            data-chapter="32" data-roles="newbie uiux engineer"
-            >
-            <span class="read-dot" aria-hidden="true"></span>
-            <span class="nav-num">32</span>
             <span class="nav-label">AI 輔助軟體、UI 生成與工程工作流的演進</span>
           </a></li></ol>
       </details>
@@ -379,7 +367,7 @@
         <strong data-progress-label>0%</strong>
       </div>
       <div class="progress-track"><span class="progress-bar" data-progress-bar></span></div>
-      <p class="sidebar-progress-note" data-progress-count>已讀 0 / 32 章</p>
+      <p class="sidebar-progress-note" data-progress-count>已讀 0 / 30 章</p>
       <p class="sidebar-shortcuts"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M10 13h.01M14 13h.01M18 13h.01M8 17h8"/></svg> <span><kbd>←</kbd><kbd>→</kbd> 翻章 · <kbd>Ctrl</kbd><kbd>K</kbd> 搜尋</span></p>
     </div>
   </aside>
@@ -388,27 +376,46 @@
       <article class="chapter" data-article data-page-id="18" data-page-kind="chapter">
         <header class="chapter-head">
     <div class="chapter-kicker">
-      <span class="part-pill part-4">第四篇</span>
+      <span class="part-pill part-5">第五篇</span>
       <span class="chapter-kicker-text">第 18 章</span>
-      <span class="chapter-kicker-text">後端架構</span>
+      <span class="chapter-kicker-text">工程實務與維運</span>
     </div>
-    <h1 class="chapter-title">非同步任務、佇列與設定管理</h1>
-    <p class="chapter-subtitle">讓長工作可靠、可重試、可觀測</p>
-    <p class="chapter-summary">不是所有工作都適合在請求中完成。用佇列、冪等與補償，把長工作變成可追蹤的狀態。</p>
+    <h1 class="chapter-title">測試策略、品質工程與自動化</h1>
+    <p class="chapter-subtitle">從單元、契約到視覺回歸的風險導向測試</p>
+    <p class="chapter-summary">測試的目的不是追求覆蓋率數字，而是用合理成本降低最可能的失敗。</p>
     <div class="chapter-meta">
-      <span class="meta-item"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> 約 13 分鐘</span>
+      <span class="meta-item"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> 約 14 分鐘</span>
       <span class="meta-item"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13l-7 7-9-9V4h7l9 9z"/><circle cx="7.5" cy="7.5" r="1"/></svg> 6 個關鍵詞</span>
-      <span class="meta-roles"><span class="role-chip role-engineer"><span class="role-dot"></span>軟體工程師</span><span class="role-chip role-industry"><span class="role-dot"></span>工業轉型者</span></span>
+      <span class="meta-roles"><span class="role-chip role-newbie"><span class="role-dot"></span>跨領域新手</span><span class="role-chip role-engineer"><span class="role-dot"></span>軟體工程師</span></span>
     </div>
+    <div class="layer-rail" aria-label="本章四層分流">
+        <span class="layer-rail-label"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12l9 5 9-5M3 16l9 5 9-5"/></svg> 四層分流</span>
+        <div class="layer-rail-items">
+          <a class="layer-chip layer-chip-concept is-active" href="?tab=concept" data-layer-jump="concept">
+              <span class="layer-chip-num">01</span>
+              <span class="layer-chip-text"><strong>概念直覺</strong><small>跨領域新手</small></span>
+            </a><a class="layer-chip layer-chip-code" href="?tab=code" data-layer-jump="code">
+              <span class="layer-chip-num">02</span>
+              <span class="layer-chip-text"><strong>架構與實作</strong><small>軟體工程師</small></span>
+            </a><a class="layer-chip layer-chip-industry" href="?tab=industry" data-layer-jump="industry">
+              <span class="layer-chip-num">03</span>
+              <span class="layer-chip-text"><strong>工程場域轉譯</strong><small>工業／製造轉型</small></span>
+            </a>
+          <a class="layer-chip layer-chip-decision" href="#decision" data-layer-jump="decision">
+            <span class="layer-chip-num">04</span>
+            <span class="layer-chip-text"><strong>決策權衡卡</strong><small>三類讀者共用</small></span>
+          </a>
+        </div>
+      </div>
     <div class="outcomes">
     <p class="outcomes-label"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg> 讀完本章，你應該能</p>
-    <ul><li>判斷哪些工作應該同步或非同步</li><li>用冪等鍵與重試策略避免重複處理</li><li>設計可觀測的背景任務與設定管理</li></ul>
+    <ul><li>依風險分配單元、整合與端到端測試</li><li>用契約測試保護前後端邊界</li><li>為視覺與無障礙建立可持續的回歸檢查</li></ul>
   </div>
-    <div class="chapter-tags"><span class="tag-chip">#佇列</span><span class="tag-chip">#非同步</span><span class="tag-chip">#冪等</span><span class="tag-chip">#重試</span><span class="tag-chip">#Outbox</span><span class="tag-chip">#設定管理</span></div>
+    <div class="chapter-tags"><span class="tag-chip">#測試</span><span class="tag-chip">#Playwright</span><span class="tag-chip">#契約測試</span><span class="tag-chip">#視覺回歸</span><span class="tag-chip">#無障礙測試</span><span class="tag-chip">#QA</span></div>
   </header>
         <div class="chapter-body"><div class="tabs" data-tabs data-chapter="18" data-active-tab="concept">
     <div class="tabbar">
-      <div class="tabbar-inner" role="tablist" aria-label="四層閱讀：概念、實作、現場與設計決策">
+      <div class="tabbar-inner" role="tablist" aria-label="前三層閱讀：概念直覺、架構與實作、工程場域轉譯">
         <button class="tab-button is-active" type="button" role="tab"
         id="tab-18-concept" aria-controls="panel-18-concept"
         aria-selected="true" tabindex="0"
@@ -430,229 +437,203 @@
         <svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V9l6 4V9l6 4V4h6v17H3z"/><path d="M7 17h2M13 17h2M19 17h1"/></svg>
         <span class="tab-label">工程場域轉譯</span>
         <span class="tab-hint">現場對照</span>
-      </button><button class="tab-button" type="button" role="tab"
-        id="tab-18-uiux" aria-controls="panel-18-uiux"
-        aria-selected="false" tabindex="-1"
-        data-tab="uiux">
-        <svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1.5a2.5 2.5 0 0 0 0-5H12a2 2 0 0 1 0-4h3a6 6 0 0 0 0-12h-3z"/><circle cx="7.5" cy="10" r="1"/><circle cx="9" cy="6.5" r="1"/><circle cx="13" cy="6" r="1"/></svg>
-        <span class="tab-label">UI/UX 與決策</span>
-        <span class="tab-hint">取捨</span>
       </button>
       </div>
-      <p class="tab-note"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12l9 5 9-5M3 16l9 5 9-5"/></svg> 同一章，四層讀法；章末決策卡由所有人共用。系統會記住你的偏好。</p>
+      <p class="tab-note"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12l9 5 9-5M3 16l9 5 9-5"/></svg> 前三層是頁籤，第 4 層決策權衡卡固定在章末、由三類讀者共用。<a class="tab-decision-link" href="#decision" data-layer-jump="decision">跳至決策卡 <svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M18 13l-6 6-6-6"/></svg></a> 系統會記住你的頁籤偏好。</p>
     </div>
     <div class="tab-panels">
       <section class="tab-panel is-active" role="tabpanel"
         id="panel-18-concept" aria-labelledby="tab-18-concept"
         data-tab-panel="concept" data-label="概念直覺">
-        <h2 id="18-1-同步與非同步的邊界" class="heading"><a class="heading-link" href="#18-1-同步與非同步的邊界">18.1 同步與非同步的邊界</h2><p>同步適合：需要立即回應、時間短、失敗要直接告訴使用者。非同步適合：時間長、可延後、需要重試、會呼叫不穩定外部服務。</p>
+        <h2 id="18-1-測試金字塔不是法律" class="heading"><a class="heading-link" href="#18-1-測試金字塔不是法律">18.1 測試金字塔不是法律</a></h2><p>測試金字塔說：單元多、整合中、E2E 少。它的核心是<strong>成本與速度</strong>，不是比例。真正該問的是：這個風險最適合在哪一層被發現？</p>
 <div class="table-wrap"><table><thead>
 <tr>
-<th>工作</th>
-<th>建議</th>
+<th>風險</th>
+<th>適合測試</th>
 <th>原因</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>登入驗證</td>
-<td>同步</td>
-<td>使用者需要立即結果</td>
+<td>純函式、計算、驗證</td>
+<td>單元</td>
+<td>快、穩定、易除錯</td>
 </tr>
 <tr>
-<td>產生報表</td>
-<td>非同步</td>
-<td>可能數十秒</td>
+<td>API 契約與資料庫</td>
+<td>整合</td>
+<td>真實邊界</td>
 </tr>
 <tr>
-<td>寄送通知</td>
-<td>非同步</td>
-<td>可重試、不阻塞</td>
+<td>主要使用者流程</td>
+<td>E2E</td>
+<td>跨頁、跨服務</td>
 </tr>
 <tr>
-<td>設備指令</td>
-<td>同步確認 + 非同步完成</td>
-<td>需要接受與執行狀態</td>
+<td>視覺與版面</td>
+<td>視覺回歸</td>
+<td>人眼難逐頁檢查</td>
 </tr>
 <tr>
-<td>大量匯入</td>
-<td>非同步</td>
-<td>可分批、可進度</td>
+<td>鍵盤與輔助科技</td>
+<td>無障礙測試</td>
+<td>自動 + 手動互補</td>
+</tr>
+<tr>
+<td>現場裝置與離線</td>
+<td>實機測試</td>
+<td>模擬不足</td>
 </tr>
 </tbody>
-</table></div><h3 id="佇列不是魔法" class="heading"><a class="heading-link" href="#佇列不是魔法">佇列不是魔法</h3><p>引入佇列會帶來新的失敗模式：訊息重複、順序錯亂、堆積、毒訊息、消費者崩潰。你必須設計：</p>
-<ul>
-<li><strong>冪等</strong>：同一訊息處理多次，結果一致。</li>
-<li><strong>重試與退避</strong>：暫時錯誤才重試，永久錯誤進死信佇列。</li>
-<li><strong>順序</strong>：是否真的需要嚴格順序？多數情況可以用版本或時間戳解決。</li>
-<li><strong>可觀測性</strong>：佇列長度、處理時間、失敗率、最舊訊息年齡。</li>
-<li><strong>補償</strong>：跨服務操作失敗時，如何回復或標記。</li>
+</table></div><h3 id="測試要可維護" class="heading"><a class="heading-link" href="#測試要可維護">測試要可維護</a></h3><ul>
+<li>測試名稱描述<strong>行為</strong>，不是實作細節。</li>
+<li>用 Page Object 或測試輔助函式減少重複。</li>
+<li>測試資料要可控制，不要依賴正式資料。</li>
+<li>避免固定等待，使用可觀測的狀態。</li>
+<li>失敗訊息要能指出「哪個行為壞了」。</li>
 </ul>
-<h3 id="outbox-模式" class="heading"><a class="heading-link" href="#outbox-模式">Outbox 模式</h3><p>若要同時寫資料庫與發送事件，直接在交易中發訊息可能造成「資料寫入成功但訊息遺失」或相反。Outbox 模式把事件寫進同一交易內的 outbox 表，再由背景程序發送，確保至少一次送達。</p>
+<h3 id="契約測試" class="heading"><a class="heading-link" href="#契約測試">契約測試</a></h3><p>前後端可以各自 mock，但介面變更時仍會壞。契約測試用 OpenAPI 或 consumer-driven contract 驗證雙方對形狀與錯誤碼的共識。</p>
 
       </section><section class="tab-panel" role="tabpanel"
         id="panel-18-code" aria-labelledby="tab-18-code"
         data-tab-panel="code" data-label="架構與實作" hidden>
-        <h2 id="18-2-冪等工作者與重試" class="heading"><a class="heading-link" href="#18-2-冪等工作者與重試">18.2 冪等工作者與重試</h2><pre class="hljs"><code class="language-ts"><span class="hljs-keyword">type</span> <span class="hljs-title class_">Job</span> = {
-  <span class="hljs-attr">id</span>: <span class="hljs-built_in">string</span>;
-  <span class="hljs-attr">type</span>: <span class="hljs-string">&#x27;generate-report&#x27;</span> | <span class="hljs-string">&#x27;send-alert&#x27;</span>;
-  <span class="hljs-attr">payload</span>: <span class="hljs-title class_">Record</span>&lt;<span class="hljs-built_in">string</span>, <span class="hljs-built_in">unknown</span>&gt;;
-  <span class="hljs-attr">attempts</span>: <span class="hljs-built_in">number</span>;
-};
+        <h2 id="18-2-用-playwright-測主要流程與視覺" class="heading"><a class="heading-link" href="#18-2-用-playwright-測主要流程與視覺">18.2 用 Playwright 測主要流程與視覺</a></h2><pre class="hljs"><code class="language-ts"><span class="hljs-keyword">import</span> { test, expect } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;@playwright/test&#x27;</span>;
 
-<span class="hljs-keyword">async</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">handle</span>(<span class="hljs-params"><span class="hljs-attr">job</span>: <span class="hljs-title class_">Job</span></span>) {
-  <span class="hljs-keyword">const</span> key = <span class="hljs-string">`job:<span class="hljs-subst">${job.id}</span>`</span>;
-  <span class="hljs-keyword">const</span> alreadyDone = <span class="hljs-keyword">await</span> redis.<span class="hljs-title function_">get</span>(key);
-  <span class="hljs-keyword">if</span> (alreadyDone) <span class="hljs-keyword">return</span>;
+<span class="hljs-title function_">test</span>(<span class="hljs-string">&#x27;operator can record an inspection offline&#x27;</span>, <span class="hljs-title function_">async</span> ({ page, context }) =&gt; {
+  <span class="hljs-keyword">await</span> page.<span class="hljs-title function_">goto</span>(<span class="hljs-string">&#x27;/devices/A-101&#x27;</span>);
+  <span class="hljs-keyword">await</span> page.<span class="hljs-title function_">getByLabel</span>(<span class="hljs-string">&#x27;管線壓力（bar）&#x27;</span>).<span class="hljs-title function_">fill</span>(<span class="hljs-string">&#x27;2.4&#x27;</span>);
+  <span class="hljs-keyword">await</span> context.<span class="hljs-title function_">setOffline</span>(<span class="hljs-literal">true</span>);
+  <span class="hljs-keyword">await</span> page.<span class="hljs-title function_">getByRole</span>(<span class="hljs-string">&#x27;button&#x27;</span>, { <span class="hljs-attr">name</span>: <span class="hljs-string">&#x27;建立巡檢紀錄&#x27;</span> }).<span class="hljs-title function_">click</span>();
 
-  <span class="hljs-keyword">try</span> {
-    <span class="hljs-keyword">await</span> <span class="hljs-title function_">process</span>(job);
-    <span class="hljs-keyword">await</span> redis.<span class="hljs-title function_">set</span>(key, <span class="hljs-string">&#x27;done&#x27;</span>, { <span class="hljs-attr">EX</span>: <span class="hljs-number">86400</span> });
-  } <span class="hljs-keyword">catch</span> (error) {
-    <span class="hljs-keyword">if</span> (<span class="hljs-title function_">isPermanent</span>(error)) {
-      <span class="hljs-keyword">await</span> <span class="hljs-title function_">deadLetter</span>(job, error);
-      <span class="hljs-keyword">return</span>;
-    }
-    <span class="hljs-keyword">const</span> delay = <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">min</span>(<span class="hljs-number">2</span> ** job.<span class="hljs-property">attempts</span> * <span class="hljs-number">1000</span>, <span class="hljs-number">60_000</span>);
-    <span class="hljs-keyword">await</span> queue.<span class="hljs-title function_">add</span>(job, { delay, <span class="hljs-attr">attempts</span>: job.<span class="hljs-property">attempts</span> + <span class="hljs-number">1</span> });
-  }
-}
+  <span class="hljs-keyword">await</span> <span class="hljs-title function_">expect</span>(page.<span class="hljs-title function_">getByRole</span>(<span class="hljs-string">&#x27;status&#x27;</span>)).<span class="hljs-title function_">toContainText</span>(<span class="hljs-string">&#x27;已儲存在本機&#x27;</span>);
+  <span class="hljs-keyword">await</span> <span class="hljs-title function_">expect</span>(page.<span class="hljs-title function_">getByText</span>(<span class="hljs-string">&#x27;待同步&#x27;</span>)).<span class="hljs-title function_">toBeVisible</span>();
+
+  <span class="hljs-keyword">await</span> context.<span class="hljs-title function_">setOffline</span>(<span class="hljs-literal">false</span>);
+  <span class="hljs-keyword">await</span> <span class="hljs-title function_">expect</span>(page.<span class="hljs-title function_">getByText</span>(<span class="hljs-string">&#x27;已同步&#x27;</span>)).<span class="hljs-title function_">toBeVisible</span>({ <span class="hljs-attr">timeout</span>: <span class="hljs-number">15_000</span> });
+});
+
+<span class="hljs-title function_">test</span>(<span class="hljs-string">&#x27;alarm card matches visual baseline&#x27;</span>, <span class="hljs-title function_">async</span> ({ page }) =&gt; {
+  <span class="hljs-keyword">await</span> page.<span class="hljs-title function_">goto</span>(<span class="hljs-string">&#x27;/devices/A-101&#x27;</span>);
+  <span class="hljs-keyword">await</span> <span class="hljs-title function_">expect</span>(page.<span class="hljs-title function_">locator</span>(<span class="hljs-string">&#x27;[data-testid=&quot;alarm-card&quot;]&#x27;</span>)).<span class="hljs-title function_">toHaveScreenshot</span>(<span class="hljs-string">&#x27;alarm-card.png&#x27;</span>, {
+    <span class="hljs-attr">animations</span>: <span class="hljs-string">&#x27;disabled&#x27;</span>,
+  });
+});
 </code></pre>
-<h3 id="設定與秘密分開" class="heading"><a class="heading-link" href="#設定與秘密分開">設定與秘密分開</h3><pre class="hljs"><code class="language-ts"><span class="hljs-keyword">const</span> config = {
-  <span class="hljs-attr">port</span>: <span class="hljs-title class_">Number</span>(process.<span class="hljs-property">env</span>.<span class="hljs-property">PORT</span> ?? <span class="hljs-number">3000</span>),
-  <span class="hljs-attr">databaseUrl</span>: <span class="hljs-title function_">requireEnv</span>(<span class="hljs-string">&#x27;DATABASE_URL&#x27;</span>),
-  <span class="hljs-attr">featureFlags</span>: {
-    <span class="hljs-attr">aiSummary</span>: process.<span class="hljs-property">env</span>.<span class="hljs-property">FEATURE_AI_SUMMARY</span> === <span class="hljs-string">&#x27;true&#x27;</span>,
-  },
-};
+<h3 id="無障礙自動檢查" class="heading"><a class="heading-link" href="#無障礙自動檢查">無障礙自動檢查</a></h3><pre class="hljs"><code class="language-ts"><span class="hljs-keyword">import</span> <span class="hljs-title class_">AxeBuilder</span> <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;@axe-core/playwright&#x27;</span>;
+
+<span class="hljs-title function_">test</span>(<span class="hljs-string">&#x27;device page has no critical accessibility violations&#x27;</span>, <span class="hljs-title function_">async</span> ({ page }) =&gt; {
+  <span class="hljs-keyword">await</span> page.<span class="hljs-title function_">goto</span>(<span class="hljs-string">&#x27;/devices/A-101&#x27;</span>);
+  <span class="hljs-keyword">const</span> results = <span class="hljs-keyword">await</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">AxeBuilder</span>({ page })
+    .<span class="hljs-title function_">withTags</span>([<span class="hljs-string">&#x27;wcag2a&#x27;</span>, <span class="hljs-string">&#x27;wcag2aa&#x27;</span>])
+    .<span class="hljs-title function_">analyze</span>();
+  <span class="hljs-title function_">expect</span>(results.<span class="hljs-property">violations</span>).<span class="hljs-title function_">toEqual</span>([]);
+});
 </code></pre>
+<p>自動檢查只能抓部分問題；鍵盤流程、焦點管理與真實輔助科技仍需手動測試。</p>
+<h2 id="用真實內容與真實任務測試" class="heading"><a class="heading-link" href="#用真實內容與真實任務測試">用真實內容與真實任務測試</a></h2><p>設計稿上的 Lorem Ipsum 會隱藏問題。至少用：</p>
 <ul>
-<li>一般設定可以進版本控制（不含秘密）。</li>
-<li>秘密放在秘密管理器或環境變數，不進 repo。</li>
-<li>啟動時驗證必要設定，失敗就快速退出。</li>
-<li>設定變更要可追溯，必要時支援熱更新與回滾。</li>
+<li>最長的設備名稱與最長的操作說明。</li>
+<li>空資料、單筆、上千筆。</li>
+<li>錯誤訊息與權限不足的畫面。</li>
+<li>真實使用者的語言，而不是工程術語。</li>
+</ul>
+<h3 id="視覺回歸的實務" class="heading"><a class="heading-link" href="#視覺回歸的實務">視覺回歸的實務</a></h3><ul>
+<li>固定視窗大小、字體與主題。</li>
+<li>關閉動畫與隨機資料。</li>
+<li>對關鍵元件與完整頁面都建立基準。</li>
+<li>將差異截圖放入 PR，讓 reviewer 判斷是否有意。</li>
+<li>更新基準時要有人審查，不要自動接受全部差異。</li>
+</ul>
+<h3 id="品質檢查清單" class="heading"><a class="heading-link" href="#品質檢查清單">品質檢查清單</a></h3><ul>
+<li class="checklist-item"><span class="checklist-box" aria-hidden="true"></span>主要任務有 E2E 覆蓋。</li>
+<li class="checklist-item"><span class="checklist-box" aria-hidden="true"></span>API 契約有測試，錯誤碼也被驗證。</li>
+<li class="checklist-item"><span class="checklist-box" aria-hidden="true"></span>空、錯、離線、無權限狀態都有測試。</li>
+<li class="checklist-item"><span class="checklist-box" aria-hidden="true"></span>視覺回歸包含深色與淺色主題。</li>
+<li class="checklist-item"><span class="checklist-box" aria-hidden="true"></span>無障礙自動檢查沒有 critical 問題。</li>
+<li class="checklist-item"><span class="checklist-box" aria-hidden="true"></span>至少一次手動鍵盤與螢幕閱讀器檢查。</li>
 </ul>
 
       </section><section class="tab-panel" role="tabpanel"
         id="panel-18-industry" aria-labelledby="tab-18-industry"
         data-tab-panel="industry" data-label="工程場域轉譯" hidden>
-        <h2 id="告警管線-從訊號到可處理的事件" class="heading"><a class="heading-link" href="#告警管線-從訊號到可處理的事件">告警管線：從訊號到可處理的事件</h2><p>工業告警通常不是單一服務完成，而是一條管線：</p>
-<pre class="hljs"><code class="language-text">感測器 → 邊緣過濾 → 訊息匯流排 → 規則引擎 → 告警服務 → 通知／HMI
-</code></pre>
-<h3 id="管線中的可靠性問題" class="heading"><a class="heading-link" href="#管線中的可靠性問題">管線中的可靠性問題</h3><ul>
-<li><strong>重複訊號</strong>：同一告警在短時間內多次觸發，需要去重與群組。</li>
-<li><strong>順序</strong>：恢復訊號可能比觸發訊號更早到達，需用時間戳與狀態機處理。</li>
-<li><strong>延遲</strong>：管線塞車時，告警可能過期；要標示資料時間。</li>
-<li><strong>斷線</strong>：邊緣要能緩衝，恢復後補送，但避免一次灌爆。</li>
-<li><strong>風暴</strong>：上游設備故障可能產生大量衍生告警，需要根因抑制。</li>
-</ul>
-<h3 id="維運儀表板應顯示" class="heading"><a class="heading-link" href="#維運儀表板應顯示">維運儀表板應顯示</h3><ul>
-<li>佇列深度與最舊訊息年齡。</li>
-<li>每分鐘處理量與失敗率。</li>
-<li>死信佇列數量與原因分佈。</li>
-<li>告警從產生到顯示的延遲分佈。</li>
-<li>被抑制與去重的數量。</li>
-</ul>
-<p>沒有這些指標，佇列就只是一個看不見的風險。</p>
-
-      </section><section class="tab-panel" role="tabpanel"
-        id="panel-18-uiux" aria-labelledby="tab-18-uiux"
-        data-tab-panel="uiux" data-label="UI/UX 與決策" hidden>
-        <h2 id="非同步工作的介面狀態" class="heading"><a class="heading-link" href="#非同步工作的介面狀態">非同步工作的介面狀態</h2><p>使用者不需要知道佇列，但需要知道：</p>
+        <h2 id="hmi-的回歸測試比一般-web-更嚴格" class="heading"><a class="heading-link" href="#hmi-的回歸測試比一般-web-更嚴格">HMI 的回歸測試比一般 Web 更嚴格</a></h2><p>工業 HMI 的測試要覆蓋：</p>
 <ul>
-<li>工作已接受（不是已完成）。</li>
-<li>目前進度或預估時間。</li>
-<li>可以離開頁面嗎？回來後去哪裡看結果？</li>
-<li>失敗時發生什麼？要重試還是聯絡人？</li>
-<li>結果是否已套用到系統？</li>
+<li>正常、警告、危險、離線、資料過期等狀態。</li>
+<li>設備重啟、網路中斷、時鐘跳動。</li>
+<li>高頻資料下的效能與畫面穩定性。</li>
+<li>不同解析度、亮度與觸控裝置。</li>
+<li>權限切換與共享終端。</li>
+<li>緊急操作的確認與取消。</li>
 </ul>
-<h3 id="狀態設計" class="heading"><a class="heading-link" href="#狀態設計">狀態設計</h3><div class="table-wrap"><table><thead>
-<tr>
-<th>狀態</th>
-<th>文案</th>
-<th>動作</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>已排入</td>
-<td>已收到請求，正在排隊</td>
-<td>可離開，通知我</td>
-</tr>
-<tr>
-<td>處理中</td>
-<td>正在產生報表（約 2 分鐘）</td>
-<td>查看進度</td>
-</tr>
-<tr>
-<td>完成</td>
-<td>報表已 ready</td>
-<td>下載、分享</td>
-</tr>
-<tr>
-<td>失敗</td>
-<td>產生失敗，資料未變更</td>
-<td>重試、查看原因</td>
-</tr>
-<tr>
-<td>部分成功</td>
-<td>12 筆成功，3 筆需處理</td>
-<td>查看失敗項目</td>
-</tr>
-</tbody>
-</table></div><blockquote>
-<p>「已送出」不是「已完成」。介面必須清楚區分接受、處理、完成與失敗。</p>
+<h3 id="測試資料要像現場" class="heading"><a class="heading-link" href="#測試資料要像現場">測試資料要像現場</a></h3><p>不要只用 <code>1.0</code>、<code>2.0</code> 這種漂亮數字。使用：</p>
+<ul>
+<li>邊界值：0.99、1.0、8.0、8.01。</li>
+<li>缺值與品質碼：<code>null</code>、<code>stale</code>、<code>bad</code>。</li>
+<li>極端文字長度與特殊字元。</li>
+<li>亂序、重複與延遲到達的時序資料。</li>
+<li>時區與日光節約時間。</li>
+</ul>
+<blockquote>
+<p>在現場，最危險的測試資料是「看起來很正常」的那一筆。</p>
 </blockquote>
-<p>背景工作也需要取消與重試。若使用者已離開，事後回來仍要能看到結果或失敗原因，而不是一切消失在通知裡。</p>
 
       </section>
     </div>
-  </div><aside class="decision-card" id="decision">
+  </div><aside class="decision-card" id="decision" data-layer="decision" aria-labelledby="decision-title">
       <div class="decision-head">
-        <span class="decision-kicker"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h7M15 18h5"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="13" cy="18" r="2"/></svg> 決策權衡</span>
-        <h3>本章決策權衡</h3>
+        <div class="decision-layer-row">
+          <span class="decision-layer-tag"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12l9 5 9-5M3 16l9 5 9-5"/></svg> 第 4 層 · 三類讀者共用</span>
+          <span class="decision-kicker"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h7M15 18h5"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="13" cy="18" r="2"/></svg> 決策權衡卡</span>
+        </div>
+        <h3 id="decision-title">第 18 章決策權衡卡</h3>
+        <p class="decision-desc">章末共用表：什麼規模該用、什麼情況千萬別用、替換成本多高，並附三類讀者的思考題。</p>
       </div>
       <div class="decision-body"><div class="table-wrap"><table><thead>
 <tr>
-<th>決策</th>
-<th>收益</th>
-<th>代價</th>
-<th>建議</th>
+<th>選項</th>
+<th>什麼規模該用</th>
+<th>什麼情況千萬別用</th>
+<th>替換成本多高</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>同步處理</td>
-<td>簡單、立即回饋</td>
-<td>長工作阻塞</td>
-<td>短、必須立即</td>
+<td>大量 E2E</td>
+<td>只覆蓋少數核心使用者旅程</td>
+<td>把每個欄位與分支都塞進 E2E，會慢且不穩</td>
+<td>中：改分層需重寫測試</td>
 </tr>
 <tr>
-<td>佇列 + 工作者</td>
-<td>可重試、可擴展</td>
-<td>維運與一致性複雜</td>
-<td>長工作、外部整合</td>
+<td>單元與整合為主</td>
+<td>邏輯、驗證與服務整合</td>
+<td>需要驗證真實瀏覽器版面與鍵盤流時仍只寫單元</td>
+<td>低：可逐步補上層測試</td>
 </tr>
 <tr>
-<td>至少一次送達</td>
-<td>不易遺失</td>
-<td>需冪等</td>
-<td>大多數事件</td>
+<td>契約測試</td>
+<td>前後端分離、多消費者 API</td>
+<td>單一全端應用且型別已共享</td>
+<td>低中：需維護 schema 與相容性</td>
 </tr>
 <tr>
-<td>嚴格順序</td>
-<td>狀態簡單</td>
-<td>吞吐量低</td>
-<td>僅必要時</td>
+<td>視覺回歸</td>
+<td>關鍵元件與頁面的版面、主題</td>
+<td>基準圖經常無故變動、沒有審核流程</td>
+<td>中：需處理基準更新與雜訊</td>
 </tr>
 <tr>
-<td>Outbox</td>
-<td>資料與事件一致</td>
-<td>額外表與程序</td>
-<td>跨服務交易</td>
+<td>手動探索測試</td>
+<td>每輪迭代找意外問題、無障礙與裝置實測</td>
+<td>當成唯一測試策略且不可重複</td>
+<td>低：需安排時間與紀錄</td>
 </tr>
 </tbody>
-</table></div><p><strong>預設建議</strong>：預設至少一次送達 + 冪等處理。只有在業務真的需要嚴格順序時，才付出相應成本。</p>
+</table></div><p><strong>預設建議</strong>：用風險地圖分配測試，而不是追求統一覆蓋率。核心流程 E2E、邊界契約、元件視覺與無障礙各司其職。</p>
+<h3 id="三類讀者思考題" class="heading"><a class="heading-link" href="#三類讀者思考題">三類讀者思考題</a></h3><ul>
+<li><strong>跨領域新手</strong>：為什麼測試金字塔不是法律，而是一種風險分配工具？</li>
+<li><strong>軟體工程師</strong>：你們最核心的使用者旅程是哪一條？目前有自動化到哪一層？</li>
+<li><strong>工業／製造轉型人員</strong>：HMI 的回歸測試和一般網站差在哪裡？哪些錯誤在控制室是不可接受的？</li>
+</ul>
 </div>
     </aside></div>
         <footer class="chapter-footer">
@@ -672,9 +653,9 @@
     </div>
     <nav class="chapter-pager" aria-label="章節翻頁"><a class="pager-card pager-prev" href="17.html">
         <svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
-        <span><small>上一章</small><strong>資料庫、資料模型與多模態資料</strong></span>
+        <span><small>上一章</small><strong>身分驗證、授權與安全邊界</strong></span>
       </a><a class="pager-card pager-next" href="19.html">
-        <span><small>下一章</small><strong>身分驗證、授權與安全邊界</strong></span>
+        <span><small>下一章</small><strong>容器化、CI/CD 與雲端部署</strong></span>
         <svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </a></nav>
   </footer>
@@ -688,29 +669,26 @@
       </div>
       <nav class="toc-nav"><div class="toc-group" data-toc-group="concept">
           <p class="toc-group-label">概念直覺</p>
-          <a class="toc-link toc-level-2" href="#18-1-同步與非同步的邊界"
-                data-toc-tab="concept" data-toc-link="18-1-同步與非同步的邊界">18.1 同步與非同步的邊界</a><a class="toc-link toc-level-3" href="#佇列不是魔法"
-                data-toc-tab="concept" data-toc-link="佇列不是魔法">佇列不是魔法</a><a class="toc-link toc-level-3" href="#outbox-模式"
-                data-toc-tab="concept" data-toc-link="outbox-模式">Outbox 模式</a>
+          <a class="toc-link toc-level-2" href="#18-1-測試金字塔不是法律"
+                data-toc-tab="concept" data-toc-link="18-1-測試金字塔不是法律">18.1 測試金字塔不是法律</a><a class="toc-link toc-level-3" href="#測試要可維護"
+                data-toc-tab="concept" data-toc-link="測試要可維護">測試要可維護</a><a class="toc-link toc-level-3" href="#契約測試"
+                data-toc-tab="concept" data-toc-link="契約測試">契約測試</a>
         </div><div class="toc-group" data-toc-group="code" hidden>
           <p class="toc-group-label">架構與實作</p>
-          <a class="toc-link toc-level-2" href="#18-2-冪等工作者與重試"
-                data-toc-tab="code" data-toc-link="18-2-冪等工作者與重試">18.2 冪等工作者與重試</a><a class="toc-link toc-level-3" href="#設定與秘密分開"
-                data-toc-tab="code" data-toc-link="設定與秘密分開">設定與秘密分開</a>
+          <a class="toc-link toc-level-2" href="#18-2-用-playwright-測主要流程與視覺"
+                data-toc-tab="code" data-toc-link="18-2-用-playwright-測主要流程與視覺">18.2 用 Playwright 測主要流程與視覺</a><a class="toc-link toc-level-3" href="#無障礙自動檢查"
+                data-toc-tab="code" data-toc-link="無障礙自動檢查">無障礙自動檢查</a><a class="toc-link toc-level-2" href="#用真實內容與真實任務測試"
+                data-toc-tab="code" data-toc-link="用真實內容與真實任務測試">用真實內容與真實任務測試</a><a class="toc-link toc-level-3" href="#視覺回歸的實務"
+                data-toc-tab="code" data-toc-link="視覺回歸的實務">視覺回歸的實務</a><a class="toc-link toc-level-3" href="#品質檢查清單"
+                data-toc-tab="code" data-toc-link="品質檢查清單">品質檢查清單</a>
         </div><div class="toc-group" data-toc-group="industry" hidden>
           <p class="toc-group-label">工程場域轉譯</p>
-          <a class="toc-link toc-level-2" href="#告警管線-從訊號到可處理的事件"
-                data-toc-tab="industry" data-toc-link="告警管線-從訊號到可處理的事件">告警管線：從訊號到可處理的事件</a><a class="toc-link toc-level-3" href="#管線中的可靠性問題"
-                data-toc-tab="industry" data-toc-link="管線中的可靠性問題">管線中的可靠性問題</a><a class="toc-link toc-level-3" href="#維運儀表板應顯示"
-                data-toc-tab="industry" data-toc-link="維運儀表板應顯示">維運儀表板應顯示</a>
-        </div><div class="toc-group" data-toc-group="uiux" hidden>
-          <p class="toc-group-label">UI/UX 與決策</p>
-          <a class="toc-link toc-level-2" href="#非同步工作的介面狀態"
-                data-toc-tab="uiux" data-toc-link="非同步工作的介面狀態">非同步工作的介面狀態</a><a class="toc-link toc-level-3" href="#狀態設計"
-                data-toc-tab="uiux" data-toc-link="狀態設計">狀態設計</a>
+          <a class="toc-link toc-level-2" href="#hmi-的回歸測試比一般-web-更嚴格"
+                data-toc-tab="industry" data-toc-link="hmi-的回歸測試比一般-web-更嚴格">HMI 的回歸測試比一般 Web 更嚴格</a><a class="toc-link toc-level-3" href="#測試資料要像現場"
+                data-toc-tab="industry" data-toc-link="測試資料要像現場">測試資料要像現場</a>
         </div></nav>
       <a class="toc-decision" href="#decision"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h7M15 18h5"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="13" cy="18" r="2"/></svg> 跳至決策權衡卡</a>
-      <div class="toc-pages"><a class="toc-page-link" href="17.html" data-prev-link><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg><span><small>上一章</small>資料庫、資料模型與多模態資料</span></a><a class="toc-page-link" href="19.html" data-next-link><span><small>下一章</small>身分驗證、授權與安全邊界</span><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+      <div class="toc-pages"><a class="toc-page-link" href="17.html" data-prev-link><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg><span><small>上一章</small>身分驗證、授權與安全邊界</span></a><a class="toc-page-link" href="19.html" data-next-link><span><small>下一章</small>容器化、CI/CD 與雲端部署</span><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
       <p class="toc-shortcuts"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M10 13h.01M14 13h.01M18 13h.01M8 17h8"/></svg> <kbd>←</kbd> <kbd>→</kbd> 翻章<br><kbd>Ctrl</kbd> <kbd>K</kbd> 搜尋全書</p>
     </div>
   </aside>
@@ -756,16 +734,17 @@
           <p class="search-section-title">快速前往</p>
           <div class="search-quick">
             <a href="../ch/01.html">第 1 章 · 四維架構</a>
-            <a href="../ch/09.html">第 9 章 · 資訊架構</a>
-            <a href="../ch/26.html">第 26 章 · Web HMI</a>
-            <a href="../ch/30.html">第 30 章 · SaaS 專題</a>
+            <a href="../ch/09.html">第 9 章 · 產品思維與資訊架構</a>
+            <a href="../ch/14.html">第 14 章 · API 與即時通訊</a>
+            <a href="../ch/24.html">第 24 章 · Web HMI</a>
+            <a href="../ch/28.html">第 28 章 · SaaS 專題</a>
           </div>
         </div>
         <div class="search-results" data-search-results aria-live="polite"></div>
       </div>
       <div class="search-foot">
         <span><kbd>↑</kbd><kbd>↓</kbd> 選擇 · <kbd>Enter</kbd> 開啟 · <kbd>Esc</kbd> 關閉</span>
-        <span>32 章 · 3 附錄 · 全文檢索</span>
+        <span>30 章 · 3 附錄 · 全文檢索</span>
       </div>
     </div>
   </div>

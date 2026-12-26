@@ -71,7 +71,7 @@ const required = [
   'assets/favicon.svg',
   'assets/site.webmanifest',
   'ch/01.html',
-  'ch/32.html',
+  'ch/30.html',
   'appendix/a.html',
   'appendix/b.html',
   'appendix/c.html',
@@ -80,7 +80,7 @@ for (const file of required) {
   if (!fs.existsSync(path.join(ROOT, file))) fail(`Missing required output: ${file}`);
 }
 
-const chapterFiles = Array.from({ length: 32 }, (_, index) => `ch/${String(index + 1).padStart(2, '0')}.html`);
+const chapterFiles = Array.from({ length: 30 }, (_, index) => `ch/${String(index + 1).padStart(2, '0')}.html`);
 const appendixFiles = ['appendix/a.html', 'appendix/b.html', 'appendix/c.html'];
 const pageFiles = ['index.html', ...chapterFiles, ...appendixFiles].filter((file) =>
   fs.existsSync(path.join(ROOT, file)),
@@ -147,11 +147,13 @@ for (const file of chapterFiles) {
   if (!fs.existsSync(path.join(ROOT, file))) continue;
   const html = read(path.join(ROOT, file));
   const tabs = new Set([...html.matchAll(/data-tab-panel="([^"]+)"/g)].map((match) => match[1]));
-  for (const tab of ['concept', 'code', 'industry', 'uiux']) {
+  for (const tab of ['concept', 'code', 'industry']) {
     if (!tabs.has(tab)) fail(`${file}: missing tab panel "${tab}"`);
   }
-  if (tabs.size !== 4) fail(`${file}: expected 4 tab panels, found ${tabs.size}`);
-  if (!/class="decision-card"/.test(html)) fail(`${file}: missing decision trade-off card`);
+  if (tabs.size !== 3) fail(`${file}: expected 3 tab panels, found ${tabs.size}`);
+  if (!/class="decision-card" id="decision" data-layer="decision"/.test(html)) fail(`${file}: missing decision trade-off card`);
+  if (!html.includes('什麼規模該用') || !html.includes('什麼情況千萬別用') || !html.includes('替換成本多高')) fail(`${file}: decision card missing scale / anti-pattern / switch-cost columns`);
+  if (!html.includes('三類讀者思考題') || !html.includes('跨領域新手') || !html.includes('工業／製造轉型人員')) fail(`${file}: decision card missing three-reader reflection questions`);
   if (!/data-mark-read/.test(html)) fail(`${file}: missing read tracking control`);
 }
 
@@ -175,7 +177,12 @@ if (fs.existsSync(dataFile)) {
       if (!data || !Array.isArray(data.chapters)) fail('assets/book-data.js: invalid structure');
       else {
         stats.search = data.search.length;
-        if (data.chapters.length !== 32) fail(`book-data: expected 32 chapters, found ${data.chapters.length}`);
+        if (data.chapters.length !== 30) fail(`book-data: expected 30 chapters, found ${data.chapters.length}`);
+        const tabIds = (data.tabs || []).map((tab) => tab.id).join(',');
+        if (tabIds !== 'concept,code,industry') fail(`book-data: expected 3 reader-layer tabs, found ${tabIds}`);
+        const roleIds = (data.roles || []).map((role) => role.id).join(',');
+        if (roleIds !== 'all,newbie,engineer,industry') fail(`book-data: unexpected roles: ${roleIds}`);
+        if (!data.decisionLayer || data.decisionLayer.id !== 'decision') fail('book-data: missing shared decision layer metadata');
         if (data.appendices.length !== 3) fail(`book-data: expected 3 appendices, found ${data.appendices.length}`);
         if (data.parts.length !== 7) fail(`book-data: expected 7 parts, found ${data.parts.length}`);
         if (data.search.length < 120) warn(`book-data: search index seems small (${data.search.length})`);

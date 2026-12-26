@@ -14,5 +14,5 @@
 | 9 | [HW9](HW09/) | DINO RUN on Cloudflare |
 | 10 | [HW10](HW10/) | cafeteria-sim 套件 |
 | 11 | [HW11](HW11/) | PyPI 發佈與 AI 使用說明 |
-| 12 | [HW12](HW12/) | 《介面與現場》互動網頁書：7 篇 32 章，支援多人閱讀 |
+| 12 | [HW12](HW12/) | 《介面與現場》互動網頁書：7 篇 30 章、四層分流與三類讀者路線，支援多人閱讀 · [線上閱讀](https://yi-ning-huang.github.io/_se/homework/HW12/) |
 | 13 | [HW13](HW13/) | lean-minilib：Lean 4 迷你數學函式庫 |

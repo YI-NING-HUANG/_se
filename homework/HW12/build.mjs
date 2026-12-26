@@ -18,7 +18,7 @@ const BOOK = {
   subtitle: '以人為本的全端系統工程',
   english: 'Interfaces & Field',
   description:
-    '從需求、介面到工業現場，一本可以操作、可以查詢、也可以共讀的網頁書。7 篇 32 章，把 UI/UX 設計思維貫穿全端開發與 OT/IT 實戰。',
+    '從需求、介面到工業現場，一本可以操作、可以查詢、也可以共讀的網頁書。7 篇 30 章，以四層分流與三類讀者路線，把介面設計、全端開發與 OT/IT 現場連成一條可操作的學習路徑。',
   edition: '2026 互動版',
   author: '現代軟體工程課程',
 };
@@ -39,7 +39,7 @@ const PARTS = [
     id: 2,
     label: '第二篇',
     title: '前端開發核心與現代工具鏈',
-    short: '前端核心與工具鏈',
+    short: '前端工具鏈',
     goal: '把設計落成可維護、可交付的程式。',
     description:
       '型別、框架、建置、狀態、表單、樣式與設計系統。這一篇處理的是「設計如何不消失於實作」：從 Design Token 到元件狀態，每一層都要有交接點。',
@@ -49,12 +49,12 @@ const PARTS = [
   {
     id: 3,
     label: '第三篇',
-    title: 'UI/UX 設計實戰、人因工程與體驗度量',
-    short: 'UI/UX 核心基地',
+    title: '使用者與人因',
+    short: '使用者與人因',
     goal: '讓介面好理解、好操作，也經得起現場考驗。',
     description:
-      '全書的 UI/UX 核心基地：資訊架構、視覺易讀性、人因與認知負荷、原型測試、無障礙、遙測與 AI 介面。每一章都附工程師可直接使用的檢核法。',
-    chapters: [9, 10, 11, 12, 13, 14],
+      '從資訊架構、視覺可讀性、人機互動與防呆，到無障礙、原型測試、遙測與 AI 審批流。四章把「好用」拆成可驗證的設計決策，每一章都附工程師可直接使用的檢核法。',
+    chapters: [9, 10, 11, 12],
     accent: '#7c3aed',
   },
   {
@@ -65,40 +65,40 @@ const PARTS = [
     goal: '用可靠的資料與 API，支撐前端體驗。',
     description:
       '從執行環境、API 契約、資料模型、非同步處理到身分驗證。後端不只是功能提供者，它也決定了介面能多即時、多安全、多容易被理解。',
-    chapters: [15, 16, 17, 18, 19],
+    chapters: [13, 14, 15, 16, 17],
     accent: '#b45309',
   },
   {
     id: 5,
     label: '第五篇',
     title: '軟體工程實務、DevOps 與平台工程',
-    short: '工程實務與 DevOps',
+    short: '工程實務與維運',
     goal: '把「能跑」變成「能持續交付、能被信任」。',
     description:
       '測試、CI/CD、IaC、內部開發者平台與可觀測性。好的工程系統會把品質變成預設值，讓團隊有餘裕照顧使用者經驗，而不是永遠在救火。',
-    chapters: [20, 21, 22, 23],
+    chapters: [18, 19, 20, 21],
     accent: '#15803d',
   },
   {
     id: 6,
     label: '第六篇',
-    title: '工程領域專屬開發：OT/IT 融合與工業實戰',
-    short: 'OT/IT 與工業現場',
+    title: '工業現場：OT/IT 融合與系統整合',
+    short: 'OT/IT 與工業系統',
     goal: '走進現場，讓 Web 技術承受真實世界的雜訊。',
     description:
       'IIoT、邊緣運算、Web HMI/SCADA、數位孿生與企業系統整合。這一篇把 UI/UX 從辦公室帶到低光源戰情室、強光平板與戴手套的觸控現場。',
-    chapters: [24, 25, 26, 27, 28],
+    chapters: [22, 23, 24, 25, 26],
     accent: '#c2410c',
   },
   {
     id: 7,
     label: '第七篇',
     title: '高可靠度系統、端到端專題與未來演進',
-    short: '高可靠度與專題',
+    short: '高可靠度與實戰',
     goal: '在限制中做取捨，並把所學串成一條可交付的路。',
     description:
       '安全關鍵、離線韌性、OT/IT 資安，加上兩個完整專題與 AI 輔助開發工作流。最後回到一個問題：我們到底在為誰、在什麼現場設計系統？',
-    chapters: [29, 30, 31, 32],
+    chapters: [27, 28, 29, 30],
     accent: '#be123c',
   },
 ];
@@ -143,13 +143,6 @@ const ROLES = [
     color: '#0891b2',
   },
   {
-    id: 'uiux',
-    label: 'UI/UX 聚焦',
-    short: 'UI/UX',
-    description: '從研究、IA、視覺、人因到交付與度量。',
-    color: '#7c3aed',
-  },
-  {
     id: 'engineer',
     label: '軟體工程師',
     short: '工程',
@@ -158,9 +151,9 @@ const ROLES = [
   },
   {
     id: 'industry',
-    label: '工業轉型者',
-    short: '工業',
-    description: '把 Web 技術帶進 OT 現場，兼顧可讀性與可靠度。',
+    label: '工業／製造轉型人員',
+    short: '工業／製造',
+    description: '把 Web 與介面設計帶進 OT 現場，對接現代開發與監控。',
     color: '#c2410c',
   },
 ];
@@ -169,17 +162,17 @@ const TABS = [
   { id: 'concept', label: '概念直覺', hint: '為什麼', icon: 'eye' },
   { id: 'code', label: '架構與實作', hint: '怎麼做', icon: 'code' },
   { id: 'industry', label: '工程場域轉譯', hint: '現場對照', icon: 'factory' },
-  { id: 'uiux', label: 'UI/UX 與決策', hint: '取捨', icon: 'palette' },
 ];
 
 const ROLE_MAP = Object.fromEntries(ROLES.map((role) => [role.id, role]));
 const TAB_MAP = Object.fromEntries(TABS.map((tab) => [tab.id, tab]));
+const DECISION_LAYER = { id: 'decision', label: '決策權衡卡', hint: '三類讀者共用', icon: 'sliders' };
+const LAYER_MAP = { ...TAB_MAP, decision: DECISION_LAYER };
 
 const PATHS = {
-  newbie: [1, 2, 4, 8, 9, 10, 16, 24, 30],
-  uiux: [2, 8, 9, 10, 11, 12, 13, 14, 26, 31],
-  engineer: [3, 5, 7, 15, 16, 17, 20, 21, 23, 30],
-  industry: [1, 16, 24, 25, 26, 27, 28, 29, 31],
+  newbie: [1, 2, 4, 8, 9, 10, 14, 16, 28],
+  engineer: [1, 3, 5, 8, 10, 14, 15, 19, 27, 29],
+  industry: [1, 2, 3, 7, 8, 10, 14, 22, 24, 25, 27, 29],
 };
 
 const ICONS = {
@@ -338,8 +331,8 @@ md.renderer.rules.heading_open = (tokens, idx, options, env, self) => {
 };
 
 md.renderer.rules.heading_close = (tokens, idx) => {
-  const level = tokens[idx].tag;
-  return `</${level}>`;
+  const level = Number(tokens[idx].tag.slice(1));
+  return level >= 2 && level <= 3 ? `</a></h${level}>` : `</h${level}>`;
 };
 
 md.renderer.rules.table_open = () => '<div class="table-wrap"><table>';
@@ -406,10 +399,14 @@ function renderCallout(type, title, innerHtml, env) {
     env.decisionCount = count;
     const id = count === 1 ? 'decision' : `decision-${count}`;
     env.hasDecision = true;
-    return `<aside class="decision-card" id="${id}">
+    return `<aside class="decision-card" id="${id}" data-layer="decision" aria-labelledby="${id}-title">
       <div class="decision-head">
-        <span class="decision-kicker">${icon('sliders')} 決策權衡</span>
-        <h3>${escapeHtml(title || CALLOUTS.decision.label)}</h3>
+        <div class="decision-layer-row">
+          <span class="decision-layer-tag">${icon('layers')} 第 4 層 · 三類讀者共用</span>
+          <span class="decision-kicker">${icon('sliders')} ${CALLOUTS.decision.label}</span>
+        </div>
+        <h3 id="${id}-title">${escapeHtml(title || CALLOUTS.decision.label)}</h3>
+        <p class="decision-desc">章末共用表：什麼規模該用、什麼情況千萬別用、替換成本多高，並附三類讀者的思考題。</p>
       </div>
       <div class="decision-body">${innerHtml}</div>
     </aside>`;
@@ -456,7 +453,10 @@ function renderMarkdownSegment(source, env) {
         const title = open[2].trim();
         const end = findBlockClose(lines, i);
         const inner = lines.slice(i + 1, end).join('\n');
+        const previousTab = env.tab;
+        if (type === 'decision') env.tab = 'decision';
         const innerHtml = md.render(inner, env);
+        env.tab = previousTab;
         output += renderCallout(type, title, innerHtml, env);
         i = end;
         continue;
@@ -546,10 +546,10 @@ function renderTabs(tabList, env) {
   env.tab = 'concept';
   return `<div class="tabs" data-tabs data-chapter="${chapterId}" data-active-tab="${first}">
     <div class="tabbar">
-      <div class="tabbar-inner" role="tablist" aria-label="四層閱讀：概念、實作、現場與設計決策">
+      <div class="tabbar-inner" role="tablist" aria-label="前三層閱讀：概念直覺、架構與實作、工程場域轉譯">
         ${buttons}
       </div>
-      <p class="tab-note">${icon('layers')} 同一章，四層讀法；章末決策卡由所有人共用。系統會記住你的偏好。</p>
+      <p class="tab-note">${icon('layers')} 前三層是頁籤，第 4 層決策權衡卡固定在章末、由三類讀者共用。<a class="tab-decision-link" href="#decision" data-layer-jump="decision">跳至決策卡 ${icon('arrowDown')}</a> 系統會記住你的頁籤偏好。</p>
     </div>
     <div class="tab-panels">
       ${panels}
@@ -617,7 +617,7 @@ function readChapter(fileName) {
   const data = parsed.data || {};
   const num = Number(id);
 
-  if (!Number.isInteger(num) || num < 1 || num > 32) {
+  if (!Number.isInteger(num) || num < 1 || num > 30) {
     throw new Error(`Invalid chapter filename: ${fileName}`);
   }
   if (!data.title || !data.subtitle || !data.summary) {
@@ -648,7 +648,18 @@ function readChapter(fileName) {
   if (missing.length > 0) {
     throw new Error(`Chapter ${id} is missing tabs: ${missing.join(', ')}`);
   }
+  const extraTabs = env.tabsSeen.filter((tab) => !requiredTabs.includes(tab));
+  if (extraTabs.length > 0) {
+    throw new Error(`Chapter ${id} has unexpected tabs: ${extraTabs.join(', ')}`);
+  }
+  if (!env.hasDecision || env.decisionCount !== 1) {
+    throw new Error(`Chapter ${id} must have exactly one 章末決策權衡卡`);
+  }
 
+  const invalidRoles = (data.roles || []).filter((role) => role !== 'all' && !ROLE_MAP[role]);
+  if (invalidRoles.length > 0) {
+    throw new Error(`Chapter ${id} has unknown roles: ${invalidRoles.join(', ')}`);
+  }
   const roles = data.roles.filter((role) => ROLE_MAP[role] && role !== 'all');
   if (roles.length === 0) {
     throw new Error(`Chapter ${id} has no valid roles`);
@@ -708,7 +719,7 @@ function readAppendix(fileName) {
     summary: String(data.summary),
     minutes: Number(data.minutes) || meta.minutes,
     part: null,
-    roles: ['newbie', 'uiux', 'engineer', 'industry'],
+    roles: ['newbie', 'engineer', 'industry'],
     tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
     outcomes: Array.isArray(data.outcomes) ? data.outcomes.map(String) : [],
     bodyHtml,
@@ -734,8 +745,8 @@ function loadContent() {
     .sort();
 
   const chapters = chapterFiles.map(readChapter);
-  if (chapters.length !== 32) {
-    throw new Error(`Expected 32 chapters, found ${chapters.length}`);
+  if (chapters.length !== 30) {
+    throw new Error(`Expected 30 chapters, found ${chapters.length}`);
   }
 
   for (const part of PARTS) {
@@ -897,7 +908,7 @@ function renderSidebar(context, data) {
         <strong data-progress-label>0%</strong>
       </div>
       <div class="progress-track"><span class="progress-bar" data-progress-bar></span></div>
-      <p class="sidebar-progress-note" data-progress-count>已讀 0 / 32 章</p>
+      <p class="sidebar-progress-note" data-progress-count>已讀 0 / 30 章</p>
       <p class="sidebar-shortcuts">${icon('keyboard')} <span><kbd>←</kbd><kbd>→</kbd> 翻章 · <kbd>Ctrl</kbd><kbd>K</kbd> 搜尋</span></p>
     </div>
   </aside>
@@ -1048,6 +1059,23 @@ function renderChapterHeader(context, page) {
   const part = page.part ? PARTS.find((item) => item.id === page.part) : null;
   const isAppendix = page.kind === 'appendix';
   const outcomes = renderOutcomes(page.outcomes || []);
+  const layerRail = isAppendix
+    ? ''
+    : `<div class="layer-rail" aria-label="本章四層分流">
+        <span class="layer-rail-label">${icon('layers')} 四層分流</span>
+        <div class="layer-rail-items">
+          ${TABS.map(
+            (tab, index) => `<a class="layer-chip layer-chip-${tab.id}${index === 0 ? ' is-active' : ''}" href="?tab=${tab.id}" data-layer-jump="${tab.id}">
+              <span class="layer-chip-num">${String(index + 1).padStart(2, '0')}</span>
+              <span class="layer-chip-text"><strong>${tab.label}</strong><small>${tab.id === 'concept' ? '跨領域新手' : tab.id === 'code' ? '軟體工程師' : '工業／製造轉型'}</small></span>
+            </a>`,
+          ).join('')}
+          <a class="layer-chip layer-chip-decision" href="#decision" data-layer-jump="decision">
+            <span class="layer-chip-num">04</span>
+            <span class="layer-chip-text"><strong>${DECISION_LAYER.label}</strong><small>三類讀者共用</small></span>
+          </a>
+        </div>
+      </div>`;
 
   return `<header class="chapter-head">
     <div class="chapter-kicker">
@@ -1063,6 +1091,7 @@ function renderChapterHeader(context, page) {
       <span class="meta-item">${icon('tag')} ${page.tags.length} 個關鍵詞</span>
       <span class="meta-roles">${renderRoleChips(page.roles)}</span>
     </div>
+    ${layerRail}
     ${outcomes}
     <div class="chapter-tags">${renderTagChips(page.tags)}</div>
   </header>`;
@@ -1122,16 +1151,17 @@ function renderSearchDialog(context) {
           <p class="search-section-title">快速前往</p>
           <div class="search-quick">
             <a href="${context.kind === 'home' ? 'ch/01.html' : '../ch/01.html'}">第 1 章 · 四維架構</a>
-            <a href="${context.kind === 'home' ? 'ch/09.html' : '../ch/09.html'}">第 9 章 · 資訊架構</a>
-            <a href="${context.kind === 'home' ? 'ch/26.html' : '../ch/26.html'}">第 26 章 · Web HMI</a>
-            <a href="${context.kind === 'home' ? 'ch/30.html' : '../ch/30.html'}">第 30 章 · SaaS 專題</a>
+            <a href="${context.kind === 'home' ? 'ch/09.html' : '../ch/09.html'}">第 9 章 · 產品思維與資訊架構</a>
+            <a href="${context.kind === 'home' ? 'ch/14.html' : '../ch/14.html'}">第 14 章 · API 與即時通訊</a>
+            <a href="${context.kind === 'home' ? 'ch/24.html' : '../ch/24.html'}">第 24 章 · Web HMI</a>
+            <a href="${context.kind === 'home' ? 'ch/28.html' : '../ch/28.html'}">第 28 章 · SaaS 專題</a>
           </div>
         </div>
         <div class="search-results" data-search-results aria-live="polite"></div>
       </div>
       <div class="search-foot">
         <span><kbd>↑</kbd><kbd>↓</kbd> 選擇 · <kbd>Enter</kbd> 開啟 · <kbd>Esc</kbd> 關閉</span>
-        <span>32 章 · 3 附錄 · 全文檢索</span>
+        <span>30 章 · 3 附錄 · 全文檢索</span>
       </div>
     </div>
   </div>`;
@@ -1251,7 +1281,7 @@ function renderHome(data) {
       const sequence = PATHS[role.id];
       const stats = roleStats[role.id];
       return `<button class="path-card role-${role.id}" type="button" data-path-role="${role.id}">
-        <span class="path-top"><span class="path-icon">${icon(role.id === 'uiux' ? 'palette' : role.id === 'industry' ? 'factory' : role.id === 'engineer' ? 'code' : 'spark')}</span><span class="path-kicker">${escapeHtml(role.label)}</span><span class="path-arrow">${icon('arrowRight')}</span></span>
+        <span class="path-top"><span class="path-icon">${icon(role.id === 'industry' ? 'factory' : role.id === 'engineer' ? 'code' : 'spark')}</span><span class="path-kicker">${escapeHtml(role.label)}</span><span class="path-arrow">${icon('arrowRight')}</span></span>
         <strong>${escapeHtml(role.description)}</strong>
         <span class="path-sequence">${sequence.map((num) => `<span>${num}</span>`).join('<i>→</i>')}</span>
         <span class="path-meta">${stats.count} 章必讀 · 約 ${formatDuration(stats.minutes)}</span>
@@ -1349,18 +1379,18 @@ function renderHome(data) {
   const routeRows = [
     ['第一篇 · 系統思維與需求', '第 1–3 章', '必讀：建立前後端、需求規格與四維架構的全貌。', '速覽：重點看第 1 章 IT/OT 邊界與第 3 章 ADR 決策。', '必讀：把現場痛點寫成可驗收的需求規格。'],
     ['第二篇 · 前端工具鏈', '第 4–8 章', '精讀：跟做語言、框架、表單與設計系統。', '選讀：聚焦混合渲染、Monorepo 與設計系統。', '速覽：第 7–8 章表單防呆與多終端適配。'],
-    ['第三篇 · UI/UX 與人因', '第 9–14 章', '必讀：建立產品思維、可用性與無障礙直覺。', '精讀：補齊認知負荷、原型測試與 AI 審批流。', '必讀：把工廠防呆轉譯成介面規則與 HMI 規範。'],
-    ['第四篇 · 後端與資料', '第 15–19 章', '精讀：掌握 API、資料庫與基本資安。', '選讀：聚焦即時協定、多模態儲存與多租戶隔離。', '精讀：第 16–17 章資料建模、時序儲存與 API 串接。'],
-    ['第五篇 · 工程實務與維運', '第 20–23 章', '概念理解：先懂測試、容器與 CI/CD 邏輯。', '精讀：聚焦 GitOps、IaC、IDP 與 SRE 指標。', '選讀：第 21、23 章自動化部署與監控告警。'],
-    ['第六篇 · OT/IT 與工業系統', '第 24–28 章', '視野拓展：了解軟體如何走出螢幕控制實體。', '精讀：工業協定、Web HMI、數位孿生與系統整合。', '精讀：把 PLC／MES／ERP 經驗升級為現代 Web 架構。'],
-    ['第七篇 · 高可靠度與實戰', '第 29–32 章', '跟著做專題一（第 30 章），再用 AI 輔助複習。', '雙專題全做，重點看第 29 章失效安全與 OT 資安。', '優先做專題二（第 31 章），建立跨裝置監控作品集。'],
+    ['第三篇 · 使用者與人因', '第 9–12 章', '必讀：建立產品思維、資訊架構與視覺可讀性。', '精讀：補齊認知負荷、防呆、原型測試與 AI 審批流。', '必讀：把工廠防呆轉譯成介面規則與無障礙規範。'],
+    ['第四篇 · 後端與資料庫', '第 13–17 章', '精讀：掌握 API 契約、資料庫與基本資安。', '精讀：API 設計、即時通訊選型、多模態儲存與非同步。', '精讀：第 14、15 章 API 串接、時序資料與現場權限。'],
+    ['第五篇 · 工程實務與維運', '第 18–21 章', '概念理解：先懂測試、容器與 CI/CD 邏輯。', '精讀：聚焦測試策略、GitOps、IaC、IDP 與 SRE 指標。', '選讀：第 19、21 章自動化交付與監控告警。'],
+    ['第六篇 · OT/IT 與工業系統', '第 22–26 章', '視野拓展：了解軟體如何走出螢幕控制實體。', '精讀：工業協定、邊緣運算、Web HMI、數位孿生與系統整合。', '精讀：把 PLC／MES／ERP 經驗升級為現代 Web 架構。'],
+    ['第七篇 · 高可靠度與實戰', '第 27–30 章', '跟著做專題一（第 28 章），再用第 30 章 AI 輔助複習。', '雙專題全做，重點看第 27 章失效安全與 OT 資安。', '優先做專題二（第 29 章），建立跨裝置監控作品集。'],
   ]
     .map(
       ([part, range, routeA, routeB, routeC]) => `<tr>
         <th scope="row"><span>${part}</span><small>${range}</small></th>
         <td data-label="路線 A"><strong>跨領域新手</strong>${routeA}</td>
         <td data-label="路線 B"><strong>軟體工程師</strong>${routeB}</td>
-        <td data-label="路線 C"><strong>工業轉型者</strong>${routeC}</td>
+        <td data-label="路線 C"><strong>工業／製造轉型人員</strong>${routeC}</td>
       </tr>`,
     )
     .join('');
@@ -1404,18 +1434,18 @@ function renderHome(data) {
       </div>
       <dl class="hero-stats">
         <div><dt>7</dt><dd>篇</dd></div>
-        <div><dt>32</dt><dd>章</dd></div>
+        <div><dt>${data.chapters.length}</dt><dd>章</dd></div>
         <div><dt>3</dt><dd>附錄</dd></div>
         <div><dt>${Math.round(totalMinutesWithAppendix / 60)}</dt><dd>小時</dd></div>
       </dl>
-      <p class="hero-footnote">${icon('layers')} 每章 10–15 分鐘 · 四層閱讀 · 章末決策卡 · 可切換讀者共讀</p>
+      <p class="hero-footnote">${icon('layers')} 每章 12–25 分鐘 · 四層分流 · 章末決策卡 · 三類讀者路線</p>
     </div>
     <div class="hero-visual" aria-hidden="true">
       <div class="hero-orbit orbit-a"></div>
       <div class="hero-orbit orbit-b"></div>
       <div class="hero-stack">
         <div class="stack-layer stack-user"><span>使用者</span><small>需求 · 心智模型</small></div>
-        <div class="stack-layer stack-uiux"><span>體驗設計</span><small>IA · 視覺 · 人因</small></div>
+        <div class="stack-layer stack-experience"><span>體驗設計</span><small>IA · 視覺 · 人因</small></div>
         <div class="stack-layer stack-front"><span>前端</span><small>元件 · 狀態 · 設計系統</small></div>
         <div class="stack-layer stack-back"><span>後端</span><small>API · 資料 · 安全</small></div>
         <div class="stack-layer stack-ops"><span>維運</span><small>測試 · 交付 · 可觀測</small></div>
@@ -1452,7 +1482,7 @@ function renderHome(data) {
               <th scope="col">篇次</th>
               <th scope="col">路線 A：跨領域新手</th>
               <th scope="col">路線 B：軟體工程師</th>
-              <th scope="col">路線 C：工業／製造轉型者</th>
+              <th scope="col">路線 C：工業／製造轉型人員</th>
             </tr>
           </thead>
           <tbody>${routeRows}</tbody>
@@ -1468,7 +1498,7 @@ function renderHome(data) {
         <p class="eyebrow"><span class="eyebrow-line"></span> 閱讀路線</p>
         <h2>先選角色，再沿路線圖前進</h2>
       </div>
-      <p class="section-lead">四張角色卡是入口；上方三條主路線是預設順序，兩者可以混搭。角色濾鏡只標記「必讀」，不會鎖住其他章節。</p>
+      <p class="section-lead">三張角色卡是入口；上方三條主路線是預設順序，兩者可以混搭。角色濾鏡只標記「必讀」，不會鎖住其他章節。</p>
     </div>
     <div class="path-grid">${pathCards}</div>
   </section>
@@ -1479,7 +1509,7 @@ function renderHome(data) {
         <p class="eyebrow"><span class="eyebrow-line"></span> 全書目錄</p>
         <h2>選一條路徑，或直接翻開</h2>
       </div>
-      <p class="section-lead">7 篇旅程卡片、1 張架構地圖、1 個全域指令列。電腦版與手機版都能讀。</p>
+      <p class="section-lead">7 篇旅程卡片、1 張架構地圖、1 個全域指令列，支援電腦版與手機版閱讀。</p>
     </div>
     <div class="library-layout">
       ${wikiRail}
@@ -1492,7 +1522,7 @@ function renderHome(data) {
         <button type="button" class="view-button" data-view="search" aria-pressed="false">${icon('command')} 全局速查 <kbd>⌘K</kbd></button>
       </div>
     </div>
-    <p class="role-summary" data-role-summary>全部閱讀：32 章 · 約 ${formatDuration(totalMinutes)}。選一個角色，系統會標出必讀章節。</p>
+    <p class="role-summary" data-role-summary>全部閱讀：${data.chapters.length} 章 · 約 ${formatDuration(totalMinutes)}。選一個角色，系統會標出必讀章節。</p>
 
     <div class="view-panel" data-view-panel="cards">
       <div class="part-grid">${partCards}</div>
@@ -1503,10 +1533,10 @@ function renderHome(data) {
         <div class="map-canvas" role="group" aria-label="全書架構地圖">
           <div class="map-axis" aria-hidden="true"><span>人</span><span>系統</span><span>現場</span></div>
           <div class="map-stack">${mapLayers}</div>
-          <a class="map-capstone" href="ch/30.html">
+          <a class="map-capstone" href="ch/27.html">
             <span class="map-capstone-kicker">跨層整合</span>
-            <strong>第 30–32 章：把七篇串成一條可交付的路</strong>
-            <span>${icon('spark')} SaaS 專題 · 工業數位孿生 · AI 輔助工作流</span>
+            <strong>第 27–30 章：失效安全、兩個專題與 AI 輔助工作流</strong>
+            <span>${icon('spark')} 失效安全與 OT 資安 · SaaS 專題 · 數位孿生 · AI 輔助</span>
           </a>
         </div>
         <aside class="map-preview" data-map-preview aria-live="polite"></aside>
@@ -1533,11 +1563,11 @@ function renderHome(data) {
         <p class="eyebrow"><span class="eyebrow-line"></span> 這本書怎麼運作</p>
         <h2>網站本身就是這本書的活教材</h2>
       </div>
-      <p class="section-lead">三欄閱讀、角色濾鏡、四層頁籤、指令列搜尋與讀者進度，都是書中方法的實際演練。</p>
+      <p class="section-lead">三欄閱讀、角色濾鏡、四層分流、指令列搜尋與讀者進度，都是書中方法的實際演練。</p>
     </div>
     <div class="feature-grid">
-      <article class="feature-card"><span class="feature-icon">${icon('user')}</span><h3>角色濾鏡</h3><p>選「UI/UX 聚焦」或「工業轉型者」，必讀章節會亮起，其餘章節降噪但不消失。</p></article>
-      <article class="feature-card"><span class="feature-icon">${icon('layers')}</span><h3>四層頁籤</h3><p>同一章切換概念、架構與實作、工程場域轉譯、UI/UX 與決策；偏好會被記住。</p></article>
+      <article class="feature-card"><span class="feature-icon">${icon('user')}</span><h3>角色濾鏡</h3><p>選「軟體工程師」或「工業／製造轉型人員」，必讀章節會亮起，其餘章節降噪但不消失。</p></article>
+      <article class="feature-card"><span class="feature-icon">${icon('layers')}</span><h3>四層分流</h3><p>前三層用頁籤切換概念直覺、架構與實作、工程場域轉譯；第 4 層「決策權衡卡」固定在章末，三類讀者共用。</p></article>
       <article class="feature-card"><span class="feature-icon">${icon('command')}</span><h3>指令列搜尋</h3><p>按 <kbd>Ctrl</kbd>／<kbd>⌘</kbd> + <kbd>K</kbd>，輸入 Figma、MQTT、防呆或色盲對比，直接跳到段落。</p></article>
       <article class="feature-card"><span class="feature-icon">${icon('book')}</span><h3>多讀者進度</h3><p>同一台裝置可建立多個讀者，各自記錄已讀章節；也能匯出 JSON 到另一台裝置。</p></article>
     </div>
@@ -1547,7 +1577,7 @@ function renderHome(data) {
     <div class="closing-card">
       <p class="eyebrow">從這裡開始</p>
       <h2>先讀第 1 章，或直接跳進你最在意的現場。</h2>
-      <p>如果你正在做一個真實的專案，建議先讀第 2 章的需求研究與第 9 章的資訊架構；如果你要交付工業系統，第 26 與 31 章會是更快的入口。</p>
+      <p>如果你正在做一個真實的專案，建議先讀第 2 章的需求研究與第 9 章的資訊架構；如果你要交付工業系統，第 24 與 29 章會是更快的入口。</p>
       <div class="closing-actions">
         <a class="btn btn-primary btn-large" href="ch/01.html">翻開第 1 章 ${icon('arrowRight')}</a>
         <button class="btn btn-ghost btn-large" type="button" data-open-search>${icon('search')} 搜尋全書</button>
@@ -1572,8 +1602,8 @@ function extractSections(page) {
     const heading = headings.find((item) => item.id === match[2]);
     if (!heading) continue;
     const tab = heading.tab || 'reference';
-    const tabLabel = TAB_MAP[tab] ? TAB_MAP[tab].label : page.kind === 'appendix' ? '附錄' : '概念直覺';
-    const query = page.kind === 'chapter' && tab !== 'concept' ? `?tab=${tab}` : '';
+    const tabLabel = LAYER_MAP[tab] ? LAYER_MAP[tab].label : page.kind === 'appendix' ? '附錄' : '概念直覺';
+    const query = page.kind === 'chapter' && TAB_MAP[tab] && tab !== 'concept' ? `?tab=${tab}` : '';
     entries.push({
       chapterId: page.id,
       kind: page.kind,
@@ -1646,6 +1676,7 @@ function buildBookData(data) {
     totalMinutes: data.totalMinutes,
     roles: ROLES,
     tabs: TABS,
+    decisionLayer: DECISION_LAYER,
     paths: PATHS,
     parts: partItems,
     chapters: data.chapters.map((chapter) => ({
