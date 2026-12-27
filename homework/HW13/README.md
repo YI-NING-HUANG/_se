@@ -2,7 +2,6 @@
 
 [`lean-minilib`](lean-minilib/) 是一個不依賴 Mathlib 的 Lean 4 迷你數學函式庫，約 13,000 行、1,200 個宣告，涵蓋邏輯、集合、數論、代數、分析、拓撲、幾何、機率等領域的骨幹定理。
 
-- 專案說明：[lean-minilib/README.md](lean-minilib/README.md)
 - 上游專案：<https://github.com/ccc-lean/lean-minilib>
 - 主要觀點來源：《[現代形式化驗證工程實戰：從系統建模、SMT 求解到硬體與安全關鍵系統](https://cccbook.github.io/cccbook2026/%E9%9B%BB%E8%85%A6/%E6%95%B8%E5%AD%B8/%E5%BD%A2%E5%BC%8F%E5%8C%96%E9%A9%97%E8%AD%89/)》
 
