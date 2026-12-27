@@ -13,10 +13,15 @@ Outputs:
 """
 from __future__ import annotations
 
+import hashlib
 import html
+import importlib.util
+import json
 import os
 import posixpath
 import re
+import sqlite3
+import tempfile
 from pathlib import Path
 from typing import Iterable
 from urllib.parse import urlparse
@@ -46,11 +51,11 @@ WEEKS = [
         "n": 2,
         "folder": "HW02",
         "title": "校務系統 Web 應用（三個版本）",
-        "desc": "從 v1.0 到 v1.2 的校務系統：選課、擋修、成績與 GPA、老師登分、管理員開課，三個版本各自有完整測試。",
-        "status": "三版皆 PASS=13",
+        "desc": "從 v1.0 選課核心到 v1.3：成績與 GPA、老師登分、管理員開課，再到角色分離的學生／教師六大領域服務台與老師 t003，三個版本各有完整測試。",
+        "status": "app3 v1.3 · PASS=14",
         "accent": "#1d4ed8",
         "tags": ["python", "web", "interactive"],
-        "keywords": "校務系統 選課 加選 退選 擋修 衝堂 成績 gpa 老師 登分 管理員 開課 sqlite flask",
+        "keywords": "校務系統 選課 加選 退選 擋修 衝堂 成績 gpa 老師 登分 管理員 開課 六大領域 lms 請假 獎助學金 sqlite",
         "lab": "hw02",
     },
     {
@@ -112,12 +117,12 @@ WEEKS = [
     {
         "n": 8,
         "folder": "HW08",
-        "title": "xfrescue XenForo 論壇備份",
-        "desc": "XenForo 公開論壇備份工具：BFS 抓取討論串與會員、下載素材、SQLite 索引並產生可離線瀏覽的靜態站，另附 273 篇貼文的展示站。",
-        "status": "27 tests · 273 posts",
-        "accent": "#b45309",
+        "title": "群組訊息 → 行動看板",
+        "desc": "把混雜的群組訊息分流成少量主卡、人工確認紅標與今日待辦摘要；示範看板具 15 秒輪播、高對比大字、鎖定防誤觸與隱私遮罩。",
+        "status": "22 tests · 三區看板",
+        "accent": "#7c2d12",
         "tags": ["python", "web", "interactive"],
-        "keywords": "xfrescue xenforo 論壇 備份 rpg maker 爬蟲 sqlite 離線 靜態網站",
+        "keywords": "msgboard 群組訊息 行動看板 高對比 無障礙 紅標快訊 sqlite 輪播 隱私 防誤觸 閒聊過濾",
         "lab": "hw08",
     },
     {
@@ -805,23 +810,40 @@ def page(
 def offline_banner() -> str:
     return (
         '<div class="offline-banner" role="note">'
-        "目前以 <code>file://</code> 直接開啟檔案：頁面與文件可以閱讀，但互動實驗、iframe 展示與 API 需要本機伺服器。"
-        "請在 <code>homework/HW11</code> 執行 <code>python server.py</code>，再開 <code>http://127.0.0.1:8011/</code>。"
+        "目前以 <code>file://</code> 直接開啟檔案：頁面、文件與內建種子資料的展示（如 HW02、HW08）可直接使用；"
+        "需要本機後端的互動實驗室與 API，請在 <code>homework/HW11</code> 執行 <code>python server.py</code>，"
+        "再開 <code>http://127.0.0.1:8011/</code>。"
         "</div>"
     )
 
 
-def backend_guide(week: int, note: str, *, partial: bool = False) -> str:
+def backend_guide(
+    week: int,
+    note: str,
+    *,
+    partial: bool = False,
+    title: str | None = None,
+    static_note: str | None = None,
+    offline_demo: bool = False,
+) -> str:
     url = f"http://127.0.0.1:8011/works/hw{week:02d}.html"
-    title = "完整功能（排行榜／API）需要本機後端" if partial else "完整功能需要本機後端"
+    if title is None:
+        title = "完整功能（排行榜／API）需要本機後端" if partial else "完整功能需要本機後端"
+    if static_note is None:
+        static_note = (
+            "靜態託管（GitHub Pages）或直接雙擊 HTML（file://）沒有這個後端；"
+            "請下載 repo 後在本機啟動（在 repo 根目錄）："
+        )
+    demo_attr = " data-offline-demo" if offline_demo else ""
+    meta_attr = ' data-hw02-meta="../api/hw02/meta"' if offline_demo else ""
     return f"""
-    <div class="backend-guide" data-backend-guide data-health="../api/health" role="note">
+    <div class="backend-guide" data-backend-guide data-health="../api/health"{demo_attr}{meta_attr} role="note">
       <div class="backend-guide-head">
         <strong>{title}</strong>
         <span class="status-dot" data-backend-status>檢查後端中…</span>
       </div>
       <div class="backend-guide-detail">
-        <p>{note} 靜態託管（GitHub Pages）或直接雙擊 HTML（file://）沒有這個後端；請下載 repo 後在本機啟動（在 repo 根目錄）：</p>
+        <p>{note} {static_note}</p>
         <pre class="terminal-pre">cd homework/HW11
 python server.py
 # Windows 也可直接雙擊 homework\\HW11\\start.bat；macOS / Linux 可在 HW11 用 bash start.sh
@@ -1134,6 +1156,63 @@ def lab_hw01() -> str:
     )
 
 
+_HW02_SCHOOL_MODULE = None
+_HW02_SEED_JSON: str | None = None
+
+
+def _hw02_school_module():
+    global _HW02_SCHOOL_MODULE
+    if _HW02_SCHOOL_MODULE is None:
+        module_path = HOMEWORK / "HW02" / "app3" / "school.py"
+        spec = importlib.util.spec_from_file_location("hw11_hw02_school_seed", module_path)
+        if spec is None or spec.loader is None:
+            raise RuntimeError("無法載入 HW02 school.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        _HW02_SCHOOL_MODULE = module
+    return _HW02_SCHOOL_MODULE
+
+
+def hw02_seed_json() -> str:
+    global _HW02_SEED_JSON
+    if _HW02_SEED_JSON is not None:
+        return _HW02_SEED_JSON
+    school = _hw02_school_module()
+    with tempfile.TemporaryDirectory() as tmp:
+        db_path = Path(tmp) / "hw02_seed.db"
+        school.seed_db(str(db_path))
+        con = sqlite3.connect(db_path)
+        con.row_factory = sqlite3.Row
+        try:
+            table_names = [
+                row[0]
+                for row in con.execute(
+                    "SELECT name FROM sqlite_master WHERE type='table'"
+                    " AND name NOT LIKE 'sqlite_%' ORDER BY rowid"
+                )
+            ]
+            data = {
+                name: [
+                    dict(row)
+                    for row in con.execute(f'SELECT * FROM "{name}" ORDER BY rowid')
+                ]
+                for name in table_names
+            }
+        finally:
+            con.close()
+    payload = {
+        "version": 1,
+        "max_credits": school.MAX_CREDITS,
+        "graduation_credits": school.GRADUATION_CREDITS,
+        "tables": data,
+    }
+    core = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+    payload["signature"] = hashlib.sha256(core.encode("utf-8")).hexdigest()[:16]
+    encoded = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+    _HW02_SEED_JSON = encoded.replace("</", "<\\/")
+    return _HW02_SEED_JSON
+
+
 def lab_hw02() -> str:
     inner = """
     <div data-school-app>
@@ -1144,7 +1223,7 @@ def lab_hw02() -> str:
           <button class="role-btn" type="button" data-role="admin" aria-pressed="false">管理員</button>
         </div>
         <div class="account-switch">
-          <label class="inline-field">帳號 <select id="school-account" aria-label="選擇帳號"></select></label>
+          <label class="inline-field">手選帳號 <select id="school-account" aria-label="選擇帳號"></select></label>
           <span class="status-dot" id="school-status">連線中…</span>
           <button class="btn-mini" type="button" id="school-reset">還原種子資料</button>
         </div>
@@ -1152,116 +1231,90 @@ def lab_hw02() -> str:
       <div class="school-banner">
         <strong id="school-name">—</strong>
         <span id="school-role-label"></span>
-        <span class="badge">Python 標準庫 + SQLite</span>
+        <span class="badge" id="school-mode-badge">v1.3 · 連線中…</span>
       </div>
-      <div class="school-layout">
-        <div class="panel" data-role-panel="student">
-          <div class="panel-head">
-            <h3>課程目錄</h3>
-            <span class="hint" style="margin:0">GET /api/hw02/courses</span>
-          </div>
-          <div class="school-toolbar">
-            <label class="field">關鍵字
-              <input id="school-kw" type="search" placeholder="課號、課名或老師" autocomplete="off">
-            </label>
-            <label class="field">科系
-              <select id="school-dept"><option value="">全部科系</option></select>
-            </label>
-            <button class="btn btn-ghost btn-sm" type="button" id="school-clear">清除篩選</button>
-          </div>
-          <div class="school-table-wrap">
-            <table class="school-table">
-              <thead>
-                <tr><th>課號</th><th>課程</th><th>時間</th><th>學分</th><th>人數</th><th>狀態</th><th>動作</th></tr>
-              </thead>
-              <tbody id="school-courses">
-                <tr><td colspan="7" class="loading-row">載入中…</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <p class="hint">擋修規則直接來自 <code>school.py</code>：重複加選、額滿、衝堂、超過 25 學分上限都會被擋下並回傳原因。試試用 s001 加選 CS101 後再選 CS201（衝堂），或連按兩次 CS101（額滿）。</p>
-        </div>
+      <div class="offline-banner school-fallback-note" id="school-fallback-note" role="status" hidden></div>
 
-        <div class="student-side" data-role-panel="student">
-          <div class="panel">
-            <div class="panel-head">
-              <h3>我的課表</h3>
-              <span class="badge" id="school-credits">—</span>
-            </div>
-            <ul class="side-list" id="school-schedule"></ul>
-          </div>
-          <div class="panel">
-            <div class="panel-head"><h3>我的成績</h3></div>
-            <div class="grade-summary">
-              <div class="gpa-box"><strong id="school-gpa">—</strong><span>加權 GPA（4.0 制）</span></div>
-              <div class="gpa-box"><strong id="school-avg">—</strong><span>加權平均（百分制）</span></div>
-            </div>
-            <p class="hint" id="school-graded" style="margin:0 0 10px">—</p>
-            <div class="school-table-wrap">
-              <table class="school-table" style="min-width:0">
-                <thead><tr><th>課號</th><th>課程</th><th>學分</th><th>分數</th></tr></thead>
-                <tbody id="school-grades"></tbody>
-              </table>
-            </div>
-          </div>
+      <div class="panel school-role-panel" data-role-panel="student">
+        <div class="panel-head">
+          <h3>學生端 · 六大領域</h3>
+          <span class="hint" style="margin:0">學生介面與老師介面分開；登入後只能操作學生權限內的資料</span>
         </div>
-
-        <div class="panel" data-role-panel="teacher" hidden>
-          <div class="panel-head">
-            <h3>任教課程與登分</h3>
-            <span class="hint" style="margin:0" id="teacher-meta">—</span>
-          </div>
-          <div class="school-toolbar">
-            <label class="field">選擇課程 <select id="teacher-course"></select></label>
-          </div>
-          <div class="school-table-wrap">
-            <table class="school-table" style="min-width:0">
-              <thead><tr><th>學號</th><th>姓名</th><th>分數（0–100）</th><th>動作</th></tr></thead>
-              <tbody id="teacher-roster">
-                <tr><td colspan="4" class="loading-row">載入中…</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <p class="hint">老師 t001 任教 CS101 / CS201，t002 任教 BA201。登分後切到「學生」分頁選 s001 / s002 / s003，就能看到 GPA 與加權平均跟著更新。</p>
+        <div class="school-tabs" id="student-tabs" role="tablist" aria-label="學生六大領域">
+          <button class="school-tab is-active" type="button" data-role-tab="student" data-tab-key="courses">一、課務與選課</button>
+          <button class="school-tab" type="button" data-role-tab="student" data-tab-key="grades">二、成績與學籍</button>
+          <button class="school-tab" type="button" data-role-tab="student" data-tab-key="life">三、出缺席與生活</button>
+          <button class="school-tab" type="button" data-role-tab="student" data-tab-key="finance">四、財務與補助</button>
+          <button class="school-tab" type="button" data-role-tab="student" data-tab-key="lms">五、數位學習 LMS</button>
+          <button class="school-tab" type="button" data-role-tab="student" data-tab-key="admin">六、一般行政與公告</button>
         </div>
-
-        <div class="panel" data-role-panel="admin" hidden>
-          <div class="panel-head">
-            <h3>新增課程</h3>
-            <span class="hint" style="margin:0">POST /api/hw02/course</span>
-          </div>
-          <form id="admin-form" class="lab-form" novalidate>
-            <div class="form-grid">
-              <label class="field">課號 <input name="cid" placeholder="CS401" required></label>
-              <label class="field">科系 <input name="dept" placeholder="資訊工程系" required></label>
-              <label class="field">課名 <input name="name" placeholder="軟體工程" required></label>
-              <label class="field">老師 <input name="teacher" placeholder="高志遠" required></label>
-              <label class="field">學分 <input name="credits" type="number" min="1" max="6" value="3" required></label>
-              <label class="field">人數上限 <input name="capacity" type="number" min="1" max="200" value="30" required></label>
-              <label class="field">時間（星期 + 節次） <input name="time_slot" placeholder="四34" required></label>
-            </div>
-            <div class="lab-actions">
-              <button class="btn btn-primary" type="submit">開課</button>
-            </div>
-          </form>
-          <h4>目前課程清單</h4>
-          <div class="school-table-wrap">
-            <table class="school-table" style="min-width:0">
-              <thead><tr><th>課號</th><th>課名</th><th>老師</th><th>時間</th><th>學分</th><th>人數</th></tr></thead>
-              <tbody id="admin-list"><tr><td colspan="6" class="loading-row">載入中…</td></tr></tbody>
-            </table>
-          </div>
-        </div>
+        <div class="school-tab-body" id="student-view"><p class="loading-row">載入中…</p></div>
       </div>
-      <p class="hint">這個展示直接呼叫 HW02 的 <code>app3/school.py</code>，操作的是複製到 <code>HW11/.data/hw02_school.db</code> 的 SQLite 資料庫，不會改到原作業的 <code>school.db</code>；按「還原種子資料」可重建。</p>
+
+      <div class="panel school-role-panel" data-role-panel="teacher" hidden>
+        <div class="panel-head">
+          <h3>教師端 · 六大領域</h3>
+          <span class="hint" style="margin:0">老師只能登分、審核與維護自己任教的課程</span>
+        </div>
+        <div class="school-tabs" id="teacher-tabs" role="tablist" aria-label="教師六大領域">
+          <button class="school-tab is-active" type="button" data-role-tab="teacher" data-tab-key="courses">一、課務與選課</button>
+          <button class="school-tab" type="button" data-role-tab="teacher" data-tab-key="grades">二、成績與學籍</button>
+          <button class="school-tab" type="button" data-role-tab="teacher" data-tab-key="life">三、出缺席與生活</button>
+          <button class="school-tab" type="button" data-role-tab="teacher" data-tab-key="finance">四、財務與補助</button>
+          <button class="school-tab" type="button" data-role-tab="teacher" data-tab-key="lms">五、數位學習 LMS</button>
+          <button class="school-tab" type="button" data-role-tab="teacher" data-tab-key="admin">六、一般行政與公告</button>
+        </div>
+        <div class="school-tab-body" id="teacher-view"><p class="loading-row">載入中…</p></div>
+      </div>
+
+      <div class="panel school-role-panel" data-role-panel="admin" hidden>
+        <div class="panel-head">
+          <h3>管理員端 · 開課與跨單位審核</h3>
+          <span class="hint" style="margin:0">管理員不進學生／老師頁面，只處理開課與申請審核</span>
+        </div>
+        <div class="school-tabs" id="admin-tabs" role="tablist" aria-label="管理員功能">
+          <button class="school-tab is-active" type="button" data-role-tab="admin" data-tab-key="courses">課務與開課</button>
+          <button class="school-tab" type="button" data-role-tab="admin" data-tab-key="finance">財務與補助審核</button>
+          <button class="school-tab" type="button" data-role-tab="admin" data-tab-key="life">生活與住宿審核</button>
+          <button class="school-tab" type="button" data-role-tab="admin" data-tab-key="admin">公告、行政與個人資料</button>
+        </div>
+        <div class="school-tab-body" id="admin-view"><p class="loading-row">載入中…</p></div>
+      </div>
+
+      <p class="hint">本機執行 <code>python server.py</code> 時，這個展示直接呼叫 HW02 的 <code>app3/school.py</code>，資料庫是 <code>HW11/.data/hw02_school.db</code>，不會改到原作業的 <code>school.db</code>；若沒有後端（GitHub Pages 或直接開檔），會自動切換成瀏覽器內建的同一份 v1.3 種子資料與操作規則。學生 s001–s003、老師 t001–t003（含許明哲）、管理員 admin 都能用上方「手選帳號」切換；不同角色看到的頁面與可執行的功能不同，越權操作會被拒絕。</p>
+    </div>
+    <div class="panel school-usage-guide" id="school-usage-guide">
+      <div class="panel-head">
+        <h3>建議操作方式（第一次看就上手）</h3>
+        <span class="hint" style="margin:0">三個角色、六大領域都可直接點選；變更只會影響展示資料，按「還原種子資料」可復原。</span>
+      </div>
+      <ol>
+        <li><strong>先選角色與帳號：</strong>上方切換「學生／老師／管理員」，再用「手選帳號」選 <code>s001</code>–<code>s003</code>、<code>t001</code>–<code>t003</code> 或 <code>admin</code>。看到「已載入 … 的資料」與模式標示後即可操作；頁面上方提示會說明目前使用真實後端或瀏覽器內建展示資料。</li>
+        <li><strong>學生（建議 s001）：</strong>在「一、課務與選課」看課表並按每列「看課綱」展開內容，往下查課程目錄並試加選／退選；可試 <code>CS101</code>（上限 2 人）與 <code>CS201</code>（同為一34，會被衝堂擋下）。再切「二」看成績與排名、提出行政申請；「三」看出缺席、請假與生活紀錄；「四」繳費、申請貸款或獎助學金；「五」看 s001 的 GE101／EN101 教材、繳交或重新繳交作業；「六」看公告與行政申請。切到 s002 可看到已選 CS203 與作業，s003 則有 CS201 加簽申請等待審核。</li>
+        <li><strong>老師（建議 t001 或 t003）：</strong>「一」看任教課程（t001 有 CS101、CS201、CS203；t003 有 CS302）、課綱與加簽審核；「二」選課程載入名單並輸入分數登分；「三」登記出缺席、審核請假與新增生活紀錄；「四」查看獎助學金與貸款申請；「五」新增教材／作業並批改學生繳交（t001 的 CS203 已有 s002 作業可批改）；「六」發布公告、回覆行政申請與維護個人資料。</li>
+        <li><strong>管理員：</strong>在「課務與開課」新增課程（課號 2–12 碼英數字、時間像 <code>一34</code>）；在「財務與補助審核」「生活與住宿審核」處理 s001／s002 的待審申請；在「公告、行政與個人資料」發布公告與回覆申請。</li>
+        <li><strong>模式與還原：</strong>靜態開啟（GitHub Pages／<code>file://</code>）或偵測到本機後端版本過舊時，會自動切換為瀏覽器內建種子資料並顯示提示，所有操作仍可進行；若要改用真實 Python + SQLite，請在 <code>homework/HW11</code> 執行 <code>python server.py</code> 後重新開頁。按「還原種子資料」會還原目前使用的資料庫或瀏覽器資料。</li>
+      </ol>
+      <p class="hint">操作只會寫入展示用資料庫 <code>homework/HW11/.data/hw02_school.db</code> 或此瀏覽器的 <code>localStorage</code>，不會修改 <code>homework/HW02/app3/school.db</code>。所有帳號與資料皆為虛構展示資料。</p>
     </div>
 """
+    seed_script = f"<script>window.HW02_OFFLINE_SEED = {hw02_seed_json()};</script>"
     return lab_shell(
-        "互動實驗室 · HW02 · 真實後端邏輯",
-        "校務系統 v1.2：選課、擋修、登分、開課都在這裡操作",
-        "三個角色共用同一份 SQLite 種子資料：學生選課與看成績、老師登分、管理員開課。每個按鈕背後都是真的 Python 函式呼叫。",
-        inner,
-        backend=backend_guide(2, "學生選課／擋修、老師登分與管理員開課都直接呼叫真的 <code>app3/school.py</code> 與 SQLite；沒有後端時實驗室無法載入與操作。"),
+        "互動實驗室 · HW02 · 真實後端＋離線展示",
+        "校務系統 v1.3：學生與教師分開的六大領域服務台",
+        "介面依角色分離：學生選課、看成績、請假、繳費、申請補助與交作業；老師維護課綱、登分、點名、審核加簽／請假／獎助學金與批改作業；管理員開課並審核跨單位申請。本機有 <code>server.py</code> 時直接呼叫真的 <code>app3/school.py</code> 與 SQLite；沒有後端時自動改用瀏覽器內建的 v1.3 種子資料，操作規則相同，仍可直接互動。",
+        inner + seed_script,
+        backend=backend_guide(
+            2,
+            "本機啟動時，六大領域的查詢與操作都直接呼叫真的 <code>app3/school.py</code> 與 SQLite；若偵測到舊版本機後端（API 版本不符或缺新端點），會自動改用內建 v1.3 種子資料並在頁面上方提示，重新啟動 <code>homework/HW11/server.py</code> 即可恢復真實後端。",
+            title="本機模式使用真實後端；沒有後端或版本過舊時自動使用內建展示資料",
+            static_note=(
+                "靜態託管（GitHub Pages）或直接雙擊 HTML（file://）時，HW02 會自動切換成瀏覽器內建的 "
+                "v1.3 種子資料與相同操作規則，所有角色分頁仍可直接互動。若想改由真實 Python 後端執行，"
+                "請下載 repo 後在本機啟動（在 repo 根目錄）："
+            ),
+            offline_demo=True,
+        ),
     )
 
 
@@ -1353,29 +1406,17 @@ def demo_lab_hw07() -> str:
 
 
 def demo_lab_hw08() -> str:
-    pages = [
-        ("../demos/hw08/", "首頁"),
-        ("../demos/hw08/forums.html", "討論區"),
-        ("../demos/hw08/search.html", "搜尋"),
-        ("../demos/hw08/assets.html", "素材"),
-    ]
-    chips = "".join(
-        f'<button class="chip{" is-active" if i == 0 else ""}" type="button" data-demo-src="{src}" '
-        f'aria-pressed="{"true" if i == 0 else "false"}">{label}</button>'
-        for i, (src, label) in enumerate(pages)
-    )
     inner = f"""
     <div class="demo-frame-lab" data-demo>
-      {frame_toolbar("xfrescue：XenForo 論壇備份", "HW08 真實備份成果 · 273 篇貼文、27 個 unittest 的離線展示站")}
-      <iframe class="demo-frame" src="../demos/hw08/" data-default-src="../demos/hw08/" title="HW08 xfrescue XenForo 論壇備份展示" loading="lazy"></iframe>
-      <div class="frame-links"><span>快速跳轉：</span>{chips}</div>
-      <p class="frame-note">嵌入的是 <code>homework/HW08/demo/site/</code>：由 xfrescue 備份的 RPG Maker Web 公開論壇，包含論壇總覽、各討論區、273 篇貼文、素材清單與站內搜尋（<code>search.json</code>）。與 HW03 的差異是針對 XenForo 的頁面結構、附件與會員資料，並附帶 SQLite 索引。</p>
+      {frame_toolbar("msgboard：群組訊息 → 行動看板", "HW08 真實看板成果 · 15 則訊息分流、22 個 unittest 的高對比展示")}
+      <iframe class="demo-frame" src="../demos/hw08/" data-default-src="../demos/hw08/" title="HW08 msgboard 群組訊息行動看板展示" loading="lazy"></iframe>
+      <p class="frame-note">嵌入的是 <code>homework/HW08/demo/site/</code>：由 15 則示範群組訊息分流成 6 張主卡、5 則需人工確認的紅標與 4 則被過濾的閒聊。框內可直接操作主卡前後切換、暫停輪播、完成待辦、紅標「我知道了」、模擬新快訊、深色高對比與鎖定操作；主卡每 15 秒整卡淡入切換，不顯示完整聊天串或原始電話。</p>
     </div>
 """
     return lab_shell(
-        "原始展示 · HW08 · 273 篇貼文的離線論壇",
-        "xfrescue 備份成果：直接試用與搜尋",
-        "把 HW08 產生的離線網站掛進展示頁；可用工具列另開分頁或全螢幕，框內可直接切換討論區與搜尋。",
+        "原始展示 · HW08 · 群組訊息 → 行動看板",
+        "msgboard 行動看板：分流、人工確認與無障礙操作",
+        "把 HW08 產生的高對比三區看板掛進展示頁；主卡、紅標、待辦比例約 56%／24%／20%，提示音與語音預設關閉，紅標必須人工確認才消失。",
         inner,
     )
 
@@ -1385,6 +1426,7 @@ def demo_lab_hw09() -> str:
     <div class="demo-frame-lab" data-demo>
       {frame_toolbar("DINO RUN on Cloudflare：Workers + D1", "HW09 真實遊戲 · 同一套小恐龍 + Cloudflare 排行榜 API（22 tests）")}
       <iframe class="demo-frame demo-frame-game" src="../demos/hw09/" data-default-src="../demos/hw09/" title="HW09 DINO RUN on Cloudflare 遊戲" loading="lazy"></iframe>
+      <p class="frame-note"><strong>Cloudflare 網址</strong>：<a href="https://hw9-dino-run.deciduous-device.workers.dev" target="_blank" rel="noopener">https://hw9-dino-run.deciduous-device.workers.dev</a>（HW09 部署於 Cloudflare Workers + D1）</p>
       {game_meta("HW09 · Workers + D1 版本")}
       <p class="frame-note">這是 HW09 的 <code>public/</code> 原始前端：玩法與 HW07 相同，但排行榜 API 的正式部署在 Cloudflare Workers + D1。本機展示由伺服器提供相同契約的 <code>/api/scores</code>、<code>/api/stats</code>、<code>/api/health</code>，所以分數會和 HW07 共用同一個 SQLite 檔。想看單檔 HTML 分享版與 <code>wrangler</code> 部署步驟，請見下方 README。</p>
     </div>
@@ -1845,7 +1887,7 @@ LAB_BUILDERS = {
 
 LAB_SCRIPTS = {
     "hw01": ["hw01.js"],
-    "hw02": ["hw02.js"],
+    "hw02": ["hw02-offline.js", "hw02.js"],
     "hw03": [],
     "hw04": ["hw04.js"],
     "hw05": [],
@@ -1892,10 +1934,10 @@ def build_landing(readme_text: str, top_sections: dict[str, str]) -> str:
     stack_rows = [
         ("程式語言", "Python、JavaScript、Rust、SQL、Bash", "HW1–HW10"),
         ("後端", "Python 標準庫、Flask、Node.js、Axum、Cloudflare Workers", "HW2、HW6、HW7、HW9"),
-        ("前端", "HTML/CSS/JavaScript、Canvas、PWA、Service Worker", "HW1、HW2、HW7、HW9"),
+        ("前端", "HTML/CSS/JavaScript、Canvas、PWA、Service Worker", "HW1、HW2、HW7、HW8、HW9"),
         ("資料庫", "SQLite、PostgreSQL、Cloudflare D1", "HW2、HW3、HW6、HW7、HW8、HW9"),
         ("容器與部署", "Docker、Docker Compose、nginx、Wrangler", "HW6、HW9"),
-        ("測試", "unittest、Playwright、Bash test.sh", "HW1、HW2、HW3、HW7、HW10"),
+        ("測試", "unittest、Playwright、Bash test.sh", "HW1、HW2、HW3、HW7、HW8、HW10"),
         ("套件與發佈", "pyproject.toml、build、twine、PyPI", "HW10、HW11"),
         ("版本控制", "Git、GitHub Flow、Pull Request", "全部作業"),
     ]
@@ -1992,7 +2034,7 @@ def build_landing(readme_text: str, top_sections: dict[str, str]) -> str:
           <div>
             <p class="eyebrow">本機與區域網路啟動</p>
             <h2 id="run-title">一個指令，把整套展示連同後端跑起來</h2>
-            <p>互動實驗室需要伺服器：HW01 會真的執行 mycurl、HW02 操作 SQLite 複本、HW10 呼叫 SimPy、HW7／HW9 的排行榜共用同一個 API。伺服器預設監聽 <code>0.0.0.0:8011</code>，啟動時會印出本機與區域網路 URL，同 Wi-Fi 的手機／平板也能打開。</p>
+            <p>互動實驗室需要伺服器：HW01 會真的執行 mycurl、HW02 操作 SQLite 複本（無後端時自動切換瀏覽器內建展示資料）、HW10 呼叫 SimPy、HW7／HW9 的排行榜共用同一個 API。伺服器預設監聽 <code>0.0.0.0:8011</code>，啟動時會印出本機與區域網路 URL，同 Wi-Fi 的手機／平板也能打開。</p>
             <p class="mini-hint" style="text-align:left;margin-top:12px">也可以雙擊 <code>start.bat</code>（Windows）或執行 <code>bash start.sh</code>。若只需要靜態頁面，直接開 <code>index.html</code> 也能瀏覽目錄與文件。</p>
           </div>
           <div>
@@ -2099,9 +2141,9 @@ WEEK_SUPPLEMENTS: dict[int, str] = {
 - **純靜態頁限制**：GitHub Pages 沒有 `server.py` 可代跑，只能閱讀文件與複製指令。""",
     2: """### 補充：原始題目對照
 
-- **原始題目重點（依 HW02/README.md 的版本門檻）**：校務系統分三版演進（v1.0 選課核心 → v1.1 成績／GPA → v1.2 老師登分與管理員開課）；每版都要有自己的 `test.sh`／`test-report.txt`，該版全過才能開下一版，且下一版要含上一版回歸測試。
-- **本頁已呈現**：上方實驗室直接呼叫真的 v1.2 `app3/school.py`，可操作學生選課／擋修／課表／成績、老師登分與管理員開課；資料寫在 HW11 的 SQLite，不會改到原作業資料。
-- **未直接呈現**：v1.0、v1.1 的獨立介面與三份版本測試報告不在此重播；請看原始碼資料夾與 `test/` 的 `test.sh`、`test2.sh`、`test3.sh`、`test-all.sh`。""",
+- **原始題目重點（依 HW02/README.md 的版本門檻）**：校務系統分三版演進（v1.0 選課核心 → v1.1 成績／GPA → v1.3 角色分離六大領域）；每版都要有自己的 `test.sh`／`test-report.txt`，該版全過才能開下一版，且下一版要含上一版回歸測試。
+- **本頁已呈現**：上方實驗室直接呼叫真的 v1.3 `app3/school.py`，可切換學生 `s001`–`s003`、老師 `t001`–`t003` 與 `admin`。學生端與教師端各有六大領域（課務與選課、成績與學籍、出缺席與生活、財務與補助、數位學習 LMS、一般行政與公告），操作涵蓋加退選擋修、登分、課綱、評量、加簽、點名、請假、住宿停車、繳費貸款獎助學金、教材作業批改與公告審核；資料寫在 HW11 的 SQLite，不會改到原作業資料。
+- **未直接呈現**：v1.0、v1.1 的獨立介面與三份版本測試報告不在此重播；請看原始碼資料夾與 `test/` 的 `test.sh`、`test2.sh`、`test3.sh`、`test-all.sh`。完整 app3 測試結果為 24 個 unittest 通過、`PASS=14 FAIL=0`。""",
     3: """### 補充：原始題目對照
 
 - **原始題目重點（依 HW03/README.md）**：以 Python 標準庫實作公開、唯讀論壇離線保存工具：BFS 沿站內連結抓頁、SQLite 續傳、下載圖片／附件／CSS／字型、產生離線靜態網站，並有 `status`／`verify`／`export`、遵守 `robots.txt` 與限速。
@@ -2122,16 +2164,16 @@ WEEK_SUPPLEMENTS: dict[int, str] = {
 - **原始題目重點（依 HW07/README.md）**：純原生 Canvas 無限跑酷 PWA；Server 以 Python 標準庫 + SQLite 提供排行榜 API，並有 Server 單元測試、Web API 系統測試與 Playwright E2E 測試。
 - **本頁已呈現**：上方 iframe 直接跑 HW07 原始遊戲，含跳躍／蹲下、翼龍、日夜變化、音效與 PWA；排行榜 API 測試台可送出／查詢真的 SQLite 分數。
 - **未直接呈現**：完整測試（Server 單元測試、Web API、Playwright E2E）與 Service Worker 離線切換需在原始碼環境執行；測試範圍與結果見原始 README 與測試報告。""",
-    8: """### 補充：原始題目對照
+    8: """### 補充：原始題目對照與展示邊界
 
-- **原始題目重點（依 HW08/README.md 的「價值主張（對應作業需求）」）**：以 Python 標準庫做 XenForo 論壇備份：討論串／文章／作者／附件／外部檔案、SQLite 續傳、SHA-256 驗證、離線靜態站與全文搜尋，並以真實 273 篇公告串與 28 個資源實測。
-- **本頁已呈現**：上方 iframe 是真正的備份成果離線站，包含討論區、273 篇貼文、素材清單與 `search.json` 全文搜尋。
-- **未直接呈現**：實際 crawl、download、archive API 與 `verify` 是 CLI／網路流程，靜態 iframe 不會執行；官方論壇 `robots.txt` 限制與 `respect`／`warn` 差異見原始 README。""",
+- **原始題目重點（依 HW08/README.md）**：把高頻混雜的群組訊息轉成低認知負擔行動看板：主卡／紅標／待辦約 56%／24%／20%，主卡一次一張並於 15 秒後整卡淡入切換；紅標需人工按「我知道了」才移除；過濾貼圖、純回覆與閒聊；高對比大字、鎖定誤觸、提示音／語音預設關閉與個資遮罩。
+- **本頁已呈現**：上方 iframe 是真正的 `homework/HW08/demo/site/` 展示，15 則示範訊息分流成 6 張主卡、5 則紅標與 4 則閒聊；框內可直接操作前後切換、暫停、完成待辦、紅標確認、模擬新快訊、深色高對比、鎖定與重設。
+- **未直接呈現**：實際場域的 15 分鐘規則驗證、20 分鐘高對比／反光測試與一週漏看紀錄需在現場進行；Python 分類、SQLite 與 CLI 可用 `python -m unittest`、`python -m msgboard demo --json` 執行，靜態 iframe 不跑後端。""",
     9: """### 補充：原始題目對照
 
 - **原始題目重點（依 HW09/README.md）**：把 HW07 的 DINO RUN 搬上 Cloudflare：Static Assets 託管前端、Workers 實作排行榜 API、D1 儲存分數，並提供 Wrangler 部署與單檔 HTML 分享版。
 - **本頁已呈現**：上方 iframe 直接跑 HW09 原始前端與排行榜測試台；本機由 `server.py` 提供相同契約的 `/api/scores`、`/api/stats`、`/api/health`，資料與 HW07 共用 SQLite。
-- **未直接呈現**：真正的 Cloudflare Workers／D1 部署與 `wrangler deploy` 需在自己的 Cloudflare 帳號執行；頁面示範的是相同 API 契約的本機版本，部署步驟見原始 README。""",
+- **未直接呈現**：真正的 Cloudflare Workers／D1 部署與 `wrangler deploy` 需在自己的 Cloudflare 帳號執行；HW09 的 Cloudflare 線上網址為 <https://hw9-dino-run.deciduous-device.workers.dev>，頁面示範的是相同 API 契約的本機版本，部署步驟見原始 README。""",
     10: """### 補充：原始題目對照
 
 - **原始題目重點（依 HW10/README.md）**：以 SimPy 做學餐排隊離散事件模擬套件 `cafeteria-sim`：多點餐窗口、共用／獨立取餐、balk／renege、暖機、重現性、窗口數比較與成本最佳化，並發佈到 PyPI（目前 0.1.1）。

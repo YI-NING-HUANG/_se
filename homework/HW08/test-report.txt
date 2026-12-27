@@ -1,0 +1,28 @@
+Wrote demo\site\data.js (11 cards)
+test_ack_prefix_does_not_hide_real_request (test_msgboard.ClassifyTests.test_ack_prefix_does_not_hide_real_request) ... ok
+test_afternoon_context_applies_to_water_cutoff (test_msgboard.ClassifyTests.test_afternoon_context_applies_to_water_cutoff) ... ok
+test_chat_emoji_stickers_and_ack_replies_are_filtered (test_msgboard.ClassifyTests.test_chat_emoji_stickers_and_ack_replies_are_filtered) ... ok
+test_clean_body_removes_stickers_and_emoji (test_msgboard.ClassifyTests.test_clean_body_removes_stickers_and_emoji) ... ok
+test_sensitive_data_is_redacted_from_action (test_msgboard.ClassifyTests.test_sensitive_data_is_redacted_from_action) ... ok
+test_task_combines_date_word_and_clock (test_msgboard.ClassifyTests.test_task_combines_date_word_and_clock) ... ok
+test_task_extracts_person_and_deadline (test_msgboard.ClassifyTests.test_task_extracts_person_and_deadline) ... ok
+test_urgent_cancel_and_quantity_change (test_msgboard.ClassifyTests.test_urgent_cancel_and_quantity_change) ... ok
+test_urgent_change_extracts_new_time (test_msgboard.ClassifyTests.test_urgent_change_extracts_new_time) ... ok
+test_cli_demo_output_is_private_and_helpful (test_msgboard.DemoArtifactTests.test_cli_demo_output_is_private_and_helpful) ... ok
+test_demo_payload_matches_seed_summary_and_privacy (test_msgboard.DemoArtifactTests.test_demo_payload_matches_seed_summary_and_privacy) ... ok
+test_demo_site_contains_accessibility_and_board_controls (test_msgboard.DemoArtifactTests.test_demo_site_contains_accessibility_and_board_controls) ... ok
+test_generated_data_js_is_up_to_date (test_msgboard.DemoArtifactTests.test_generated_data_js_is_up_to_date) ... ok
+test_board_never_exposes_raw_body_or_phone (test_msgboard.StoreTests.test_board_never_exposes_raw_body_or_phone) ... ok
+test_chat_cannot_be_acknowledged (test_msgboard.StoreTests.test_chat_cannot_be_acknowledged) ... ok
+test_edit_reopens_acknowledgement_and_marks_modified (test_msgboard.StoreTests.test_edit_reopens_acknowledgement_and_marks_modified) ... ok
+test_messages_outside_24_hour_window_are_not_on_board (test_msgboard.StoreTests.test_messages_outside_24_hour_window_are_not_on_board) ... ok
+test_missing_message_raises_key_error (test_msgboard.StoreTests.test_missing_message_raises_key_error) ... ok
+test_modified_status_and_original_time_are_exposed (test_msgboard.StoreTests.test_modified_status_and_original_time_are_exposed) ... ok
+test_seed_board_has_three_zones_and_filtered_chat (test_msgboard.StoreTests.test_seed_board_has_three_zones_and_filtered_chat) ... ok
+test_task_completion_moves_card_out_of_active_zones (test_msgboard.StoreTests.test_task_completion_moves_card_out_of_active_zones) ... ok
+test_urgent_requires_manual_confirmation (test_msgboard.StoreTests.test_urgent_requires_manual_confirmation) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 0.132s
+
+OK

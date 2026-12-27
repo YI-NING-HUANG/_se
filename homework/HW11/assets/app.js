@@ -282,18 +282,50 @@
   document.querySelectorAll("[data-backend-guide]").forEach(function (box) {
     var status = box.querySelector("[data-backend-status]");
     var health = box.getAttribute("data-health") || "../api/health";
+    var offlineDemo = box.hasAttribute("data-offline-demo");
+    var hw02Meta = box.getAttribute("data-hw02-meta");
+    var liveMode = "";
 
     function mark(kind, text) {
       if (status) {
         status.textContent = text;
-        status.className = "status-dot " + (kind === "ok" ? "is-ok" : "is-err");
+        status.className = "status-dot " + (
+          kind === "ok" ? "is-ok" : kind === "stale" ? "is-warn" : "is-err"
+        );
       }
       box.classList.toggle("is-online", kind === "ok");
-      box.classList.toggle("is-static", kind !== "ok");
+      box.classList.toggle("is-static", kind === "static");
+      box.classList.toggle("is-stale", kind === "stale");
+    }
+
+    if (offlineDemo) {
+      document.addEventListener("hw02:mode", function (event) {
+        if (location.protocol === "file:") {
+          mark(
+            "static",
+            offlineDemo ? "本機檔案模式 · 已切換內建展示資料" : "本機檔案模式 · 沒有後端"
+          );
+          return;
+        }
+        var detail = event.detail || {};
+        if (!detail.offline) {
+          liveMode = "online";
+          mark("ok", "本機後端已連線 · 真實 Python + SQLite");
+        } else if (detail.reason === "stale") {
+          liveMode = "stale";
+          mark("stale", "本機後端版本過舊 · 已自動改用內建展示資料");
+        } else {
+          liveMode = "offline";
+          mark("static", "離線展示模式 · 已切換內建展示資料");
+        }
+      });
     }
 
     if (location.protocol === "file:") {
-      mark("static", "本機檔案模式 · 沒有後端");
+      mark(
+        "static",
+        offlineDemo ? "本機檔案模式 · 已切換內建展示資料" : "本機檔案模式 · 沒有後端"
+      );
       return;
     }
 
@@ -303,14 +335,46 @@
         return response.json();
       })
       .then(function (data) {
+        if (liveMode) return;
         if (data && data.ok) {
-          mark("ok", "本機後端已連線 · 完整功能可用");
+          if (offlineDemo && hw02Meta) {
+            return fetch(hw02Meta, { cache: "no-store" })
+              .then(function (response) {
+                return response.ok ? response.json() : null;
+              })
+              .then(function (meta) {
+                if (liveMode) return;
+                if (meta && meta.ok && Number(meta.api_version) === 2) {
+                  mark("ok", "本機後端已連線 · 真實 Python + SQLite");
+                } else {
+                  mark("stale", "本機後端版本過舊 · 已自動改用內建展示資料");
+                }
+              })
+              .catch(function () {
+                if (!liveMode) {
+                  mark("static", "靜態模式 · 已切換內建展示資料");
+                }
+              });
+          }
+          mark(
+            "ok",
+            offlineDemo
+              ? "本機後端已連線 · 真實 Python + SQLite"
+              : "本機後端已連線 · 完整功能可用"
+          );
         } else {
-          mark("static", "目前沒有後端（靜態託管）");
+          mark(
+            "static",
+            offlineDemo ? "靜態模式 · 已切換內建展示資料" : "目前沒有後端（靜態託管）"
+          );
         }
       })
       .catch(function () {
-        mark("static", "目前沒有後端（靜態託管）");
+        if (liveMode) return;
+        mark(
+          "static",
+          offlineDemo ? "靜態模式 · 已切換內建展示資料" : "目前沒有後端（靜態託管）"
+        );
       });
   });
 

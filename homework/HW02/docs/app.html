@@ -1,10 +1,10 @@
-<!doctype html><html lang='zh-Hant'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>app.py</title><style>body{font-family:sans-serif;max-width:960px;margin:24px auto;padding:0 16px;line-height:1.7}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:6px 8px;font-size:14px}th{background:#f2f2f2}pre{background:#f6f6f6;padding:12px;overflow:auto}nav a{margin-right:12px}</style></head><body><nav><a href='index.html'>展示首頁</a><a href='school.html'>school.py 原始碼</a><a href='app.html'>app.py 原始碼</a></nav><hr><h1>app.py (314 行)</h1><pre>#!/usr/bin/env python3
-&quot;&quot;&quot;HW2 app1: 金大校務系統 v1.0 選課核心 (純標準函式庫, 不需 pip).
+<!doctype html><html lang='zh-Hant'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>app.py</title><style>body{font-family:sans-serif;max-width:960px;margin:24px auto;padding:0 16px;line-height:1.7}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:6px 8px;font-size:14px;vertical-align:top}th{background:#f2f2f2}pre{background:#f6f6f6;padding:12px;overflow:auto}nav a{margin-right:12px}code{background:#f2f2f2;padding:1px 4px}</style></head><body><nav><a href='index.html'>展示首頁</a><a href='school.html'>school.py 原始碼</a><a href='app.html'>app.py 原始碼</a></nav><hr><h1>app.py (1300 行)</h1><pre>#!/usr/bin/env python3
+&quot;&quot;&quot;HW2 app3: 金大校務系統 v1.3 (學生 + 老師 + 管理員期末擴充).
 
 用法:
   python app.py --initdb                 # 重建 school.db + 灌假資料
   python app.py --serve [PORT]           # 開網頁, 預設 8080, 只聽 127.0.0.1
-  python app.py --demo-out index.html    # 產生靜態展示頁(老師免跑 server 也能看)
+  python app.py --demo-out index.html    # 產生靜態展示頁
   python app.py --version / --help
 &quot;&quot;&quot;
 import argparse
@@ -17,10 +17,11 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import school
 
-VERSION = &quot;1.0.0&quot;
+VERSION = &quot;1.3.0&quot;
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(BASE_DIR, &quot;school.db&quot;)
-DEMO_ACCOUNTS = &quot;s001 / 1234&quot;
+HOME_BY_ROLE = {&quot;student&quot;: &quot;/courses&quot;, &quot;teacher&quot;: &quot;/teaching&quot;,
+                &quot;admin&quot;: &quot;/addcourse&quot;}
 
 
 def current_sid(handler):
@@ -33,25 +34,64 @@ def current_sid(handler):
     return c[&quot;sid&quot;].value if &quot;sid&quot; in c else &quot;&quot;
 
 
-def send_html(handler, body, status=200, extra_headers=None):
+def esc(value):
+    return html.escape(str(value if value is not None else &quot;&quot;))
+
+
+def nav_for(role):
+    base = &quot;&lt;a class=&#x27;logout&#x27; href=&#x27;/logout&#x27;&gt;登出&lt;/a&gt;&quot;
+    if role == &quot;teacher&quot;:
+        return (&quot;&lt;nav&gt;&lt;a class=&#x27;teaching&#x27; href=&#x27;/teaching&#x27;&gt;我的開課&lt;/a&gt;&quot;
+                &quot;&lt;a class=&#x27;teacher&#x27; href=&#x27;/teacher&#x27;&gt;教師中心&lt;/a&gt;&quot;
+                &quot;&lt;a class=&#x27;profile&#x27; href=&#x27;/profile&#x27;&gt;個人資料&lt;/a&gt;&quot;
+                + base + &quot;&lt;/nav&gt;&lt;hr&gt;&quot;)
+    if role == &quot;admin&quot;:
+        return (&quot;&lt;nav&gt;&lt;a class=&#x27;addcourse&#x27; href=&#x27;/addcourse&#x27;&gt;開課管理&lt;/a&gt;&quot;
+                &quot;&lt;a class=&#x27;courses&#x27; href=&#x27;/courses&#x27;&gt;課程一覽&lt;/a&gt;&quot;
+                &quot;&lt;a class=&#x27;requests&#x27; href=&#x27;/requests&#x27;&gt;申請審核&lt;/a&gt;&quot;
+                &quot;&lt;a class=&#x27;profile&#x27; href=&#x27;/profile&#x27;&gt;個人資料&lt;/a&gt;&quot;
+                + base + &quot;&lt;/nav&gt;&lt;hr&gt;&quot;)
+    return (&quot;&lt;nav&gt;&lt;a class=&#x27;courses&#x27; href=&#x27;/courses&#x27;&gt;課程&lt;/a&gt;&quot;
+            &quot;&lt;a class=&#x27;schedule&#x27; href=&#x27;/schedule&#x27;&gt;我的課表&lt;/a&gt;&quot;
+            &quot;&lt;a class=&#x27;grades&#x27; href=&#x27;/grades&#x27;&gt;我的成績&lt;/a&gt;&quot;
+            &quot;&lt;a class=&#x27;student&#x27; href=&#x27;/student&#x27;&gt;學習中心&lt;/a&gt;&quot;
+            &quot;&lt;a class=&#x27;profile&#x27; href=&#x27;/profile&#x27;&gt;個人資料&lt;/a&gt;&quot;
+            + base + &quot;&lt;/nav&gt;&lt;hr&gt;&quot;)
+
+
+def send_html(handler, body, status=200, extra_headers=None, role=&quot;student&quot;):
     data = (&quot;&lt;!doctype html&gt;&lt;html lang=&#x27;zh-Hant&#x27;&gt;&lt;head&gt;&lt;meta charset=&#x27;utf-8&#x27;&gt;&quot;
             &quot;&lt;meta name=&#x27;viewport&#x27; content=&#x27;width=device-width,initial-scale=1&#x27;&gt;&quot;
-            &quot;&lt;title&gt;金大校務系統 v1.0&lt;/title&gt;&quot;
-            &quot;&lt;style&gt;body{font-family:sans-serif;max-width:900px;margin:24px auto;&quot;
-            &quot;padding:0 16px;background:#f7f9fc}&quot;
-            &quot;table{border-collapse:collapse;width:100%;background:#fff}&quot;
-            &quot;td,th{border:1px solid #ccc;padding:6px 8px;font-size:14px}&quot;
+            &quot;&lt;title&gt;金大校務系統 v1.3&lt;/title&gt;&quot;
+            &quot;&lt;style&gt;body{font-family:sans-serif;max-width:1080px;margin:24px auto;&quot;
+            &quot;padding:0 16px;background:#f7f9fc;line-height:1.55}&quot;
+            &quot;table{border-collapse:collapse;width:100%;background:#fff;margin:8px 0}&quot;
+            &quot;td,th{border:1px solid #ccc;padding:6px 8px;font-size:14px;vertical-align:top}&quot;
             &quot;th{background:#eef2f7}&quot;
             &quot;nav{background:#1a56db;padding:10px 12px;border-radius:8px}&quot;
             &quot;nav a{display:inline-block;margin-right:8px;padding:6px 14px;&quot;
             &quot;border-radius:6px;color:#fff;text-decoration:none;font-weight:bold}&quot;
             &quot;nav a.courses{background:#0b9e4b}nav a.schedule{background:#e67e0e}&quot;
-            &quot;nav a.logout{background:#c0392b}.msg{color:#b00}&lt;/style&gt;&quot;
+            &quot;nav a.grades{background:#7c3aed}nav a.logout{background:#c0392b}&quot;
+            &quot;nav a.teaching{background:#0e7490}nav a.addcourse{background:#4f46e5}&quot;
+            &quot;nav a.student,nav a.teacher,nav a.profile,nav a.requests&quot;
+            &quot;{background:#334155}&quot;
+            &quot;.msg{color:#b00;font-weight:bold}.ok{color:#067647}&quot;
+            &quot;section{background:#fff;border:1px solid #d7dee8;border-radius:10px;&quot;
+            &quot;padding:14px 16px;margin:14px 0}&quot;
+            &quot;h2{margin-top:20px}h3{margin:14px 0 6px}&quot;
+            &quot;form.inline{display:inline-block;margin:2px 4px 2px 0}&quot;
+            &quot;form.quick{display:inline-block;margin:2px 4px 2px 0}&quot;
+            &quot;input,select,textarea{padding:4px 6px;margin:2px 0}&quot;
+            &quot;textarea{width:100%;box-sizing:border-box}&quot;
+            &quot;button{padding:4px 10px;cursor:pointer}&quot;
+            &quot;.badge{display:inline-block;padding:1px 7px;border-radius:9px;&quot;
+            &quot;background:#e2e8f0;font-size:12px}.badge.ok{background:#dcfce7;color:#166534}&quot;
+            &quot;.badge.warn{background:#fee2e2;color:#991b1b}&quot;
+            &quot;.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}&quot;
+            &quot;.muted{color:#64748b}&lt;/style&gt;&quot;
             &quot;&lt;/head&gt;&lt;body&gt;&quot;
-            &quot;&lt;nav&gt;&lt;a class=&#x27;courses&#x27; href=&#x27;/courses&#x27;&gt;課程&lt;/a&gt;&quot;
-            &quot;&lt;a class=&#x27;schedule&#x27; href=&#x27;/schedule&#x27;&gt;我的課表&lt;/a&gt;&quot;
-            &quot;&lt;a class=&#x27;logout&#x27; href=&#x27;/logout&#x27;&gt;登出&lt;/a&gt;&lt;/nav&gt;&lt;hr&gt;&quot;
-            + body + &quot;&lt;/body&gt;&lt;/html&gt;&quot;)
+            + nav_for(role) + body + &quot;&lt;/body&gt;&lt;/html&gt;&quot;)
     raw = data.encode(&quot;utf-8&quot;)
     handler.send_response(status)
     handler.send_header(&quot;Content-Type&quot;, &quot;text/html; charset=utf-8&quot;)
@@ -64,15 +104,64 @@ def send_html(handler, body, status=200, extra_headers=None):
 
 def login_page(msg=&quot;&quot;):
     m = &quot;&lt;p class=&#x27;msg&#x27;&gt;%s&lt;/p&gt;&quot; % html.escape(msg) if msg else &quot;&quot;
-    return (&quot;&lt;h2&gt;金大校務系統 v1.0 登入&lt;/h2&gt;&quot; + m +
+    role_label = {&quot;student&quot;: &quot;學生&quot;, &quot;teacher&quot;: &quot;老師&quot;, &quot;admin&quot;: &quot;管理員&quot;}
+    quick = []
+    for uid, name, password, role in school.SEED_USERS:
+        quick.append(
+            &quot;&lt;form class=&#x27;quick&#x27; method=&#x27;post&#x27; action=&#x27;/login&#x27;&gt;&quot;
+            &quot;&lt;input type=&#x27;hidden&#x27; name=&#x27;uid&#x27; value=&#x27;%s&#x27;&gt;&quot;
+            &quot;&lt;input type=&#x27;hidden&#x27; name=&#x27;password&#x27; value=&#x27;%s&#x27;&gt;&quot;
+            &quot;&lt;button&gt;%s %s（%s）&lt;/button&gt;&lt;/form&gt;&quot;
+            % (esc(uid), esc(password), esc(role_label.get(role, role)),
+               esc(uid), esc(name)))
+    return (&quot;&lt;h2&gt;金大校務系統 v1.3 登入&lt;/h2&gt;&quot; + m +
             &quot;&lt;form method=&#x27;post&#x27; action=&#x27;/login&#x27;&gt;&quot;
-            &quot;學號 &lt;input name=&#x27;uid&#x27; value=&#x27;s001&#x27;&gt; 密碼 &quot;
+            &quot;帳號 &lt;input name=&#x27;uid&#x27; value=&#x27;s001&#x27;&gt; 密碼 &quot;
             &quot;&lt;input type=&#x27;password&#x27; name=&#x27;password&#x27; value=&#x27;1234&#x27;&gt;&quot;
             &quot;&lt;button&gt;登入&lt;/button&gt;&lt;/form&gt;&quot;
-            &quot;&lt;p&gt;展示帳號: s001/s002/s003, 密碼皆 1234&lt;/p&gt;&quot;)
+            &quot;&lt;p&gt;展示帳號：學生 s001/s002/s003（密碼 1234）；&quot;
+            &quot;老師 t001/t002/t003（密碼 1234）；管理員 admin（密碼 admin123）&lt;/p&gt;&quot;
+            &quot;&lt;h3&gt;展示帳號快速登入（手選角色帳號）&lt;/h3&gt;&quot;
+            + &quot;&quot;.join(quick) +
+            &quot;&lt;p&gt;學生與老師登入後會看到不同導覽與功能：學生有選課、成績、&quot;
+            &quot;出缺席、財務補助、LMS 與行政申請；老師有授課、加簽審核、&quot;
+            &quot;課綱、評量回饋、點名、成績、補助審核與教材作業管理。&lt;/p&gt;&quot;)
 
 
-def courses_page(db, sid, msg=&quot;&quot;, keyword=&quot;&quot;, dept=&quot;&quot;):
+def badge(text, kind=&quot;&quot;):
+    return &quot;&lt;span class=&#x27;badge %s&#x27;&gt;%s&lt;/span&gt;&quot; % (esc(kind), esc(text))
+
+
+def msg_html(msg, ok=False):
+    if not msg:
+        return &quot;&quot;
+    return &quot;&lt;p class=&#x27;%s&#x27;&gt;%s&lt;/p&gt;&quot; % (&quot;ok&quot; if ok else &quot;msg&quot;, esc(msg))
+
+
+def hidden(op, **fields):
+    parts = [&quot;&lt;input type=&#x27;hidden&#x27; name=&#x27;op&#x27; value=&#x27;%s&#x27;&gt;&quot; % esc(op)]
+    for key, value in fields.items():
+        parts.append(&quot;&lt;input type=&#x27;hidden&#x27; name=&#x27;%s&#x27; value=&#x27;%s&#x27;&gt;&quot; % (
+            esc(key), esc(value)))
+    return &quot;&quot;.join(parts)
+
+
+def course_options(db, selected=&quot;&quot;):
+    out = []
+    for c in school.list_courses(db):
+        sel = &quot; selected&quot; if c[&quot;id&quot;] == selected else &quot;&quot;
+        out.append(&quot;&lt;option value=&#x27;%s&#x27;%s&gt;%s %s&lt;/option&gt;&quot; % (
+            esc(c[&quot;id&quot;]), sel, esc(c[&quot;id&quot;]), esc(c[&quot;name&quot;])))
+    return &quot;&quot;.join(out)
+
+
+def student_options():
+    return &quot;&quot;.join(
+        &quot;&lt;option value=&#x27;%s&#x27;&gt;%s %s&lt;/option&gt;&quot; % (esc(u[0]), esc(u[0]), esc(u[1]))
+        for u in school.SEED_USERS if u[3] == &quot;student&quot;)
+
+
+def courses_page(db, sid, msg=&quot;&quot;, keyword=&quot;&quot;, dept=&quot;&quot;, can_select=True):
     rows = school.list_courses(db, keyword, dept)
     depts = school.list_depts(db)
     m = &quot;&lt;p class=&#x27;msg&#x27;&gt;%s&lt;/p&gt;&quot; % html.escape(msg) if msg else &quot;&quot;
@@ -89,20 +178,26 @@ def courses_page(db, sid, msg=&quot;&quot;, keyword=&quot;&quot;, dept=&quot;&qu
          &quot;&lt;table&gt;&lt;tr&gt;&lt;th&gt;課號&lt;/th&gt;&lt;th&gt;科系&lt;/th&gt;&lt;th&gt;課名&lt;/th&gt;&lt;th&gt;老師&lt;/th&gt;&lt;th&gt;學分&lt;/th&gt;&quot;
          &quot;&lt;th&gt;時間&lt;/th&gt;&lt;th&gt;已選/上限&lt;/th&gt;&lt;th&gt;操作&lt;/th&gt;&lt;/tr&gt;&quot;]
     for c in rows:
+        if can_select:
+            act = (&quot;&lt;form style=&#x27;display:inline&#x27; method=&#x27;post&#x27; action=&#x27;/select&#x27;&gt;&quot;
+                   &quot;&lt;input type=&#x27;hidden&#x27; name=&#x27;course_id&#x27; value=&#x27;%s&#x27;&gt;&quot;
+                   &quot;&lt;button&gt;加選&lt;/button&gt;&lt;/form&gt; &quot;
+                   &quot;&lt;form style=&#x27;display:inline&#x27; method=&#x27;post&#x27; action=&#x27;/drop&#x27;&gt;&quot;
+                   &quot;&lt;input type=&#x27;hidden&#x27; name=&#x27;course_id&#x27; value=&#x27;%s&#x27;&gt;&quot;
+                   &quot;&lt;button&gt;退選&lt;/button&gt;&lt;/form&gt; &quot;
+                   &quot;&lt;a href=&#x27;/syllabus?course=%s&#x27;&gt;課綱&lt;/a&gt;&quot;
+                   % (html.escape(c[&quot;id&quot;]), html.escape(c[&quot;id&quot;]),
+                      urllib.parse.quote(c[&quot;id&quot;])))
+        else:
+            act = &quot;&lt;a href=&#x27;/syllabus?course=%s&#x27;&gt;課綱&lt;/a&gt;&quot; % urllib.parse.quote(c[&quot;id&quot;])
         h.append(&quot;&lt;tr&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&quot;
                  &quot;&lt;td&gt;%s&lt;/td&gt;&quot;
-                 &quot;&lt;td&gt;%s/%s&lt;/td&gt;&lt;td&gt;&quot;
-                 &quot;&lt;form style=&#x27;display:inline&#x27; method=&#x27;post&#x27; action=&#x27;/select&#x27;&gt;&quot;
-                 &quot;&lt;input type=&#x27;hidden&#x27; name=&#x27;course_id&#x27; value=&#x27;%s&#x27;&gt;&quot;
-                 &quot;&lt;button&gt;加選&lt;/button&gt;&lt;/form&gt; &quot;
-                 &quot;&lt;form style=&#x27;display:inline&#x27; method=&#x27;post&#x27; action=&#x27;/drop&#x27;&gt;&quot;
-                 &quot;&lt;input type=&#x27;hidden&#x27; name=&#x27;course_id&#x27; value=&#x27;%s&#x27;&gt;&quot;
-                 &quot;&lt;button&gt;退選&lt;/button&gt;&lt;/form&gt;&lt;/td&gt;&lt;/tr&gt;&quot; % (
+                 &quot;&lt;td&gt;%s/%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;/tr&gt;&quot; % (
                      html.escape(c[&quot;id&quot;]), html.escape(c[&quot;dept&quot;]),
                      html.escape(c[&quot;name&quot;]),
                      html.escape(c[&quot;teacher&quot;]), c[&quot;credits&quot;],
                      html.escape(c[&quot;time_slot&quot;]), c[&quot;enrolled&quot;], c[&quot;capacity&quot;],
-                     html.escape(c[&quot;id&quot;]), html.escape(c[&quot;id&quot;])))
+                     act))
     h.append(&quot;&lt;/table&gt;&quot;)
     return &quot;&quot;.join(h)
 
@@ -126,8 +221,753 @@ def schedule_page(db, sid, msg=&quot;&quot;):
     return &quot;&quot;.join(h)
 
 
+def grades_page(db, sid):
+    rows = school.get_grades(db, sid)
+    avg, gpa, n = school.calc_gpa(db, sid)
+    h = [&quot;&lt;h2&gt;我的成績 (學號:%s)&lt;/h2&gt;&quot; % html.escape(sid)]
+    if n:
+        h.append(&quot;&lt;p&gt;已登分 %d 門, 學分加權平均 %s 分, GPA %s&lt;/p&gt;&quot;
+                 % (n, avg, gpa))
+    else:
+        h.append(&quot;&lt;p&gt;尚無登分紀錄&lt;/p&gt;&quot;)
+    h.append(&quot;&lt;table&gt;&lt;tr&gt;&lt;th&gt;課號&lt;/th&gt;&lt;th&gt;科系&lt;/th&gt;&lt;th&gt;課名&lt;/th&gt;&lt;th&gt;學分&lt;/th&gt;&quot;
+             &quot;&lt;th&gt;分數&lt;/th&gt;&lt;th&gt;等第&lt;/th&gt;&lt;/tr&gt;&quot;)
+    for r in rows:
+        sc = &quot;尚未登分&quot; if r[&quot;score&quot;] is None else str(r[&quot;score&quot;])
+        pt = &quot;-&quot; if r[&quot;score&quot;] is None else str(school.score_to_point(r[&quot;score&quot;]))
+        h.append(&quot;&lt;tr&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&quot;
+                 &quot;&lt;td&gt;%s&lt;/td&gt;&lt;/tr&gt;&quot; % (
+                     html.escape(r[&quot;id&quot;]), html.escape(r[&quot;dept&quot;]),
+                     html.escape(r[&quot;name&quot;]), r[&quot;credits&quot;], sc, pt))
+    h.append(&quot;&lt;/table&gt;&quot;)
+    return &quot;&quot;.join(h)
+
+
+def teaching_page(db, user, msg=&quot;&quot;):
+    rows = school.teacher_courses(db, user[&quot;name&quot;])
+    m = &quot;&lt;p class=&#x27;msg&#x27;&gt;%s&lt;/p&gt;&quot; % html.escape(msg) if msg else &quot;&quot;
+    h = [&quot;&lt;h2&gt;我的開課 (老師:%s)&lt;/h2&gt;&quot; % html.escape(user[&quot;name&quot;]), m,
+         &quot;&lt;table&gt;&lt;tr&gt;&lt;th&gt;課號&lt;/th&gt;&lt;th&gt;科系&lt;/th&gt;&lt;th&gt;課名&lt;/th&gt;&lt;th&gt;學分&lt;/th&gt;&quot;
+         &quot;&lt;th&gt;時間&lt;/th&gt;&lt;th&gt;已選/上限&lt;/th&gt;&lt;th&gt;登分&lt;/th&gt;&lt;/tr&gt;&quot;]
+    for c in rows:
+        h.append(&quot;&lt;tr&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&quot;
+                 &quot;&lt;td&gt;%s/%s&lt;/td&gt;&quot;
+                 &quot;&lt;td&gt;&lt;a href=&#x27;/gradebook?course=%s&#x27;&gt;點名登分&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;&quot; % (
+                     html.escape(c[&quot;id&quot;]), html.escape(c[&quot;dept&quot;]),
+                     html.escape(c[&quot;name&quot;]), c[&quot;credits&quot;],
+                     html.escape(c[&quot;time_slot&quot;]), c[&quot;enrolled&quot;], c[&quot;capacity&quot;],
+                     urllib.parse.quote(c[&quot;id&quot;])))
+    h.append(&quot;&lt;/table&gt;&quot;)
+    return &quot;&quot;.join(h)
+
+
+def gradebook_page(db, course_id, msg=&quot;&quot;):
+    roster = school.course_roster(db, course_id)
+    m = &quot;&lt;p class=&#x27;msg&#x27;&gt;%s&lt;/p&gt;&quot; % html.escape(msg) if msg else &quot;&quot;
+    h = [&quot;&lt;h2&gt;點名登分 (%s)&lt;/h2&gt;&quot; % html.escape(course_id), m,
+         &quot;&lt;table&gt;&lt;tr&gt;&lt;th&gt;學號&lt;/th&gt;&lt;th&gt;姓名&lt;/th&gt;&lt;th&gt;目前分數&lt;/th&gt;&lt;th&gt;登分&lt;/th&gt;&lt;/tr&gt;&quot;]
+    for r in roster:
+        sc = &quot;尚未登分&quot; if r[&quot;score&quot;] is None else str(r[&quot;score&quot;])
+        h.append(&quot;&lt;tr&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;&quot;
+                 &quot;&lt;form method=&#x27;post&#x27; action=&#x27;/setscore&#x27;&gt;&quot;
+                 &quot;&lt;input type=&#x27;hidden&#x27; name=&#x27;course_id&#x27; value=&#x27;%s&#x27;&gt;&quot;
+                 &quot;&lt;input type=&#x27;hidden&#x27; name=&#x27;student_id&#x27; value=&#x27;%s&#x27;&gt;&quot;
+                 &quot;&lt;input name=&#x27;score&#x27; size=&#x27;4&#x27; placeholder=&#x27;0~100&#x27;&gt;&quot;
+                 &quot;&lt;button&gt;送出&lt;/button&gt;&lt;/form&gt;&lt;/td&gt;&lt;/tr&gt;&quot; % (
+                     html.escape(r[&quot;student_id&quot;]),
+                     html.escape(r[&quot;student_name&quot;]), sc,
+                     html.escape(course_id),
+                     html.escape(r[&quot;student_id&quot;])))
+    if not roster:
+        h.append(&quot;&lt;tr&gt;&lt;td colspan=&#x27;4&#x27;&gt;尚無學生選此課程&lt;/td&gt;&lt;/tr&gt;&quot;)
+    h.append(&quot;&lt;/table&gt;&quot;)
+    return &quot;&quot;.join(h)
+
+
+def addcourse_page(db, msg=&quot;&quot;):
+    depts = school.list_depts(db)
+    opts = &quot;&quot;.join(&quot;&lt;option&gt;%s&lt;/option&gt;&quot; % html.escape(d) for d in depts)
+    m = &quot;&lt;p class=&#x27;msg&#x27;&gt;%s&lt;/p&gt;&quot; % html.escape(msg) if msg else &quot;&quot;
+    return (&quot;&lt;h2&gt;開課管理 (管理員)&lt;/h2&gt;&quot; + m +
+            &quot;&lt;form method=&#x27;post&#x27; action=&#x27;/addcourse&#x27;&gt;&quot;
+            &quot;課號 &lt;input name=&#x27;course_id&#x27;&gt; &quot;
+            &quot;科系 &lt;select name=&#x27;dept&#x27;&gt;%s&lt;/select&gt;&lt;br&gt;&quot;
+            &quot;課名 &lt;input name=&#x27;name&#x27;&gt; 老師 &lt;input name=&#x27;teacher&#x27;&gt;&lt;br&gt;&quot;
+            &quot;學分 &lt;input name=&#x27;credits&#x27; size=&#x27;3&#x27; value=&#x27;3&#x27;&gt; &quot;
+            &quot;上限 &lt;input name=&#x27;capacity&#x27; size=&#x27;4&#x27; value=&#x27;30&#x27;&gt; &quot;
+            &quot;時間 &lt;input name=&#x27;time_slot&#x27; size=&#x27;6&#x27; placeholder=&#x27;一34&#x27;&gt;&lt;br&gt;&quot;
+            &quot;&lt;button&gt;新增課程&lt;/button&gt;&lt;/form&gt;&quot; % opts)
+
+
+def syllabus_page(db, cid, msg=&quot;&quot;):
+    course = school.get_syllabus(db, cid)
+    body = [&quot;&lt;h2&gt;課程課綱：%s&lt;/h2&gt;&quot; % esc(cid), msg_html(msg)]
+    if not course:
+        body.append(&quot;&lt;p class=&#x27;muted&#x27;&gt;此課程尚未上傳課綱。&lt;/p&gt;&quot;)
+    else:
+        body.append(
+            &quot;&lt;section&gt;&lt;h3&gt;%s %s&lt;/h3&gt;&quot;
+            &quot;&lt;p&gt;&lt;strong&gt;課程簡介：&lt;/strong&gt;%s&lt;/p&gt;&quot;
+            &quot;&lt;p&gt;&lt;strong&gt;教學目標：&lt;/strong&gt;%s&lt;/p&gt;&quot;
+            &quot;&lt;p&gt;&lt;strong&gt;評量方式：&lt;/strong&gt;%s&lt;/p&gt;&quot;
+            &quot;&lt;p&gt;&lt;strong&gt;課程進度：&lt;/strong&gt;%s&lt;/p&gt;&quot;
+            &quot;&lt;p&gt;&lt;strong&gt;教材：&lt;/strong&gt;%s&lt;/p&gt;&quot;
+            &quot;&lt;p class=&#x27;muted&#x27;&gt;更新者：%s，更新時間：%s&lt;/p&gt;&lt;/section&gt;&quot;
+            % (esc(cid), esc(course.get(&quot;course_name&quot;, &quot;&quot;)),
+               esc(course[&quot;description&quot;]), esc(course[&quot;objectives&quot;]),
+               esc(course[&quot;grading&quot;]), esc(course[&quot;schedule&quot;]),
+               esc(course[&quot;materials&quot;]), esc(course[&quot;updated_by&quot;]),
+               esc(course[&quot;updated_at&quot;])))
+    return &quot;&quot;.join(body)
+
+
+def profile_page(db, user, msg=&quot;&quot;, ok=False):
+    p = school.get_profile(db, user[&quot;id&quot;])
+    role_label = {&quot;student&quot;: &quot;學生&quot;, &quot;teacher&quot;: &quot;教師&quot;, &quot;admin&quot;: &quot;管理員&quot;}.get(
+        user[&quot;role&quot;], user[&quot;role&quot;])
+    class_part = &quot;&quot;
+    if p.get(&quot;class_name&quot;) or p.get(&quot;department&quot;):
+        class_part = &quot;&lt;p&gt;班級：%s ／ 系所：%s ／ 入學年：%s&lt;/p&gt;&quot; % (
+            esc(p[&quot;class_name&quot;] or &quot;-&quot;), esc(p[&quot;department&quot;] or &quot;-&quot;),
+            esc(p[&quot;enrollment_year&quot;] or &quot;-&quot;))
+    return (&quot;&lt;h2&gt;個人資料 (%s %s)&lt;/h2&gt;&quot; % (esc(role_label), esc(user[&quot;name&quot;])) +
+            msg_html(msg, ok) +
+            &quot;&lt;section&gt;&lt;p&gt;帳號：%s ／ 姓名：%s&lt;/p&gt;%s&quot;
+            &quot;&lt;form method=&#x27;post&#x27; action=&#x27;/action&#x27;&gt;&quot;
+            &quot;&lt;input type=&#x27;hidden&#x27; name=&#x27;op&#x27; value=&#x27;update_profile&#x27;&gt;&quot;
+            &quot;Email：&lt;input name=&#x27;email&#x27; value=&#x27;%s&#x27; size=&#x27;30&#x27;&gt;&lt;br&gt;&quot;
+            &quot;電話：&lt;input name=&#x27;phone&#x27; value=&#x27;%s&#x27; size=&#x27;20&#x27;&gt;&lt;br&gt;&quot;
+            &quot;地址：&lt;input name=&#x27;address&#x27; value=&#x27;%s&#x27; size=&#x27;50&#x27;&gt;&lt;br&gt;&quot;
+            &quot;&lt;button&gt;更新個人資料&lt;/button&gt;&lt;/form&gt;&lt;/section&gt;&quot;
+            % (esc(user[&quot;id&quot;]), esc(user[&quot;name&quot;]), class_part,
+               esc(p[&quot;email&quot;]), esc(p[&quot;phone&quot;]), esc(p[&quot;address&quot;])))
+
+
+def student_page(db, user, msg=&quot;&quot;, ok=False):
+    d = school.student_dashboard(db, user[&quot;id&quot;])
+    sid = user[&quot;id&quot;]
+    ev_courses = {e[&quot;course_id&quot;] for e in d[&quot;evaluations&quot;]}
+    enrolled_ids = {c[&quot;id&quot;] for c in d[&quot;schedule&quot;]}
+
+    sched_rows = &quot;&quot;.join(
+        &quot;&lt;tr&gt;&lt;td&gt;&lt;code&gt;%s&lt;/code&gt;&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&quot;
+        &quot;&lt;td&gt;&lt;a href=&#x27;/syllabus?course=%s&#x27;&gt;看課綱&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;&quot;
+        % (esc(c[&quot;id&quot;]), esc(c[&quot;name&quot;]), esc(c[&quot;teacher&quot;]),
+           esc(c[&quot;time_slot&quot;]), esc(c[&quot;credits&quot;]), urllib.parse.quote(c[&quot;id&quot;]))
+        for c in d[&quot;schedule&quot;])
+    eval_forms = []
+    for c in d[&quot;schedule&quot;]:
+        if c[&quot;id&quot;] in ev_courses:
+            ev = [e for e in d[&quot;evaluations&quot;] if e[&quot;course_id&quot;] == c[&quot;id&quot;]][0]
+            eval_forms.append(
+                &quot;&lt;p&gt;%s：已填評量 %s 分「%s」&lt;/p&gt;&quot; % (
+                    esc(c[&quot;id&quot;]), int(ev[&quot;rating&quot;]), esc(ev[&quot;comment&quot;])))
+        else:
+            eval_forms.append(
+                &quot;&lt;form method=&#x27;post&#x27; action=&#x27;/action&#x27; style=&#x27;margin:4px 0&#x27;&gt;&quot;
+                + hidden(&quot;submit_evaluation&quot;, course_id=c[&quot;id&quot;]) +
+                &quot;%s 期末教學評量：&lt;select name=&#x27;rating&#x27;&gt;&quot;
+                &quot;&lt;option value=&#x27;5&#x27;&gt;5 非常滿意&lt;/option&gt;&lt;option value=&#x27;4&#x27;&gt;4 滿意&lt;/option&gt;&quot;
+                &quot;&lt;option value=&#x27;3&#x27;&gt;3 普通&lt;/option&gt;&lt;option value=&#x27;2&#x27;&gt;2 不滿意&lt;/option&gt;&quot;
+                &quot;&lt;option value=&#x27;1&#x27;&gt;1 非常不滿意&lt;/option&gt;&lt;/select&gt; &quot;
+                &quot;&lt;input name=&#x27;comment&#x27; placeholder=&#x27;回饋意見（可留空）&#x27; size=&#x27;32&#x27;&gt;&quot;
+                &quot;&lt;button&gt;送出評量&lt;/button&gt;&lt;/form&gt;&quot; % esc(c[&quot;id&quot;]))
+    add_rows = &quot;&quot;.join(
+        &quot;&lt;tr&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;/tr&gt;&quot; % (
+            esc(r[&quot;course_id&quot;]), esc(r[&quot;course_name&quot;]), esc(r[&quot;status&quot;]),
+            esc(r[&quot;review_note&quot;]))
+        for r in d[&quot;add_requests&quot;])
+    grade_rows = &quot;&quot;.join(
+        &quot;&lt;tr&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;/tr&gt;&quot; % (
+            esc(g[&quot;id&quot;]), esc(g[&quot;name&quot;]), esc(g[&quot;credits&quot;]),
+            &quot;-&quot; if g[&quot;score&quot;] is None else esc(g[&quot;score&quot;]),
+            &quot;-&quot; if g[&quot;score&quot;] is None else esc(school.score_to_point(g[&quot;score&quot;])))
+        for g in d[&quot;grades&quot;])
+    rank = d[&quot;rank&quot;]
+    grad = d[&quot;graduation&quot;]
+    att_rows = &quot;&quot;.join(
+        &quot;&lt;tr&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;/tr&gt;&quot; % (
+            esc(a[&quot;date&quot;]), esc(a[&quot;course_name&quot;]), esc(a[&quot;status&quot;]),
+            esc(a[&quot;note&quot;]), esc(a[&quot;recorded_by&quot;]))
+        for a in d[&quot;attendance&quot;])
+    leave_rows = &quot;&quot;.join(
+        &quot;&lt;tr&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;/tr&gt;&quot;
+        % (esc(r[&quot;date&quot;]), esc(r[&quot;course_name&quot;]), esc(r[&quot;reason&quot;]),
+           esc(r[&quot;status&quot;]), esc(r[&quot;review_note&quot;]), esc(r[&quot;reviewed_by&quot;]))
+        for r in d[&quot;leave_requests&quot;])
+    life_rows = &quot;&quot;.join(
+        &quot;&lt;tr&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;/tr&gt;&quot; % (
+            esc(r[&quot;date&quot;]), &quot;獎勵&quot; if r[&quot;kind&quot;] == &quot;reward&quot; else &quot;懲處&quot;,
+            esc(r[&quot;title&quot;]), esc(r[&quot;points&quot;]), esc(r[&quot;detail&quot;]))
+        for r in d[&quot;life_records&quot;])
+    dorm_rows = &quot;&quot;.join(
+        &quot;&lt;tr&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;/tr&gt;&quot; % (
+            esc(r[&quot;semester&quot;]), esc(r[&quot;building&quot;]), esc(r[&quot;status&quot;]),
+            esc(r[&quot;review_note&quot;]))
+        for r in d[&quot;dorm_applications&quot;])
+    park_rows = &quot;&quot;.join(
+        &quot;&lt;tr&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;/tr&gt;&quot; % (
+            esc(r[&quot;vehicle_type&quot;]), esc(r[&quot;plate&quot;]), esc(r[&quot;status&quot;]),
+            esc(r[&quot;review_note&quot;]))
+        for r in d[&quot;parking_applications&quot;])
+    bill_rows = []
+    for b in d[&quot;bills&quot;]:
+        act = &quot;&quot;
+        if b[&quot;status&quot;] == &quot;unpaid&quot;:
+            act = (&quot;&lt;form method=&#x27;post&#x27; action=&#x27;/action&#x27;&gt;&quot; +
+                   hidden(&quot;pay_bill&quot;, bill_id=b[&quot;id&quot;]) +
+                   &quot;&lt;button&gt;繳費&lt;/button&gt;&lt;/form&gt;&quot;)
+        bill_rows.append(
+            &quot;&lt;tr&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&quot;
+            &quot;&lt;td&gt;%s&lt;/td&gt;&lt;/tr&gt;&quot; % (
+                esc(b[&quot;semester&quot;]), esc(b[&quot;item&quot;]), esc(b[&quot;amount&quot;]),
+                esc(b[&quot;due_date&quot;]), esc(b[&quot;status&quot;]), esc(b[&quot;paid_at&quot;]), act))
+    loan_rows = &quot;&quot;.join(
+        &quot;&lt;tr&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;/tr&gt;&quot; % (
+            esc(r[&quot;semester&quot;]), esc(r[&quot;amount&quot;]), esc(r[&quot;status&quot;]),
+            esc(r[&quot;created_at&quot;]), esc(r[&quot;review_note&quot;]))
+        for r in d[&quot;loans&quot;])
+    sch_rows = []
+    for s in d[&quot;scholarships&quot;]:
+        status = s[&quot;application_status&quot;] or &quot;未申請&quot;
+        sch_rows.append(
+            &quot;&lt;tr&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;/tr&gt;&quot;
+            % (esc(s[&quot;id&quot;]), esc(s[&quot;name&quot;]), esc(s[&quot;amount&quot;]),
+               esc(s[&quot;deadline&quot;]), esc(status), esc(s[&quot;requirement&quot;])))
+    mat_rows = &quot;&quot;.join(
+        &quot;&lt;tr&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;/tr&gt;&quot; % (
+            esc(m[&quot;course_id&quot;]), esc(m[&quot;course_name&quot;]), esc(m[&quot;title&quot;]),
+            esc(m[&quot;kind&quot;]), esc(m[&quot;content&quot;]))
+        for m in d[&quot;materials&quot;])
+    assignment_rows = []
+    for a in d[&quot;assignments&quot;]:
+        submitted = a[&quot;submission_id&quot;] is not None
+        status = (&quot;已繳交&quot; if submitted else &quot;未繳交&quot;)
+        if a[&quot;score&quot;] is not None:
+            status = &quot;已批改 %s 分&quot; % a[&quot;score&quot;]
+        form = (&quot;&lt;form method=&#x27;post&#x27; action=&#x27;/action&#x27; style=&#x27;margin:4px 0&#x27;&gt;&quot; +
+                hidden(&quot;submit_assignment&quot;, assignment_id=a[&quot;assignment_id&quot;]) +
+                &quot;&lt;textarea name=&#x27;content&#x27; rows=&#x27;2&#x27; placeholder=&#x27;輸入作業內容&#x27;&gt;%s&lt;/textarea&gt;&quot;
+                &quot;&lt;button&gt;%s&lt;/button&gt;&lt;/form&gt;&quot; % (
+                    esc(a[&quot;submission_content&quot;] or &quot;&quot;),
+                    &quot;重新繳交&quot; if submitted else &quot;繳交作業&quot;))
+        assignment_rows.append(
+            &quot;&lt;tr&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&quot;
+            &quot;&lt;td&gt;%s&lt;/td&gt;&lt;/tr&gt;&quot; % (
+                esc(a[&quot;course_id&quot;]), esc(a[&quot;title&quot;]), esc(a[&quot;due_date&quot;]),
+                esc(status), esc(a[&quot;feedback&quot;]), form))
+    ann_rows = &quot;&quot;.join(
+        &quot;&lt;li&gt;&lt;strong&gt;%s&lt;/strong&gt;（%s，%s）&lt;br&gt;%s&lt;/li&gt;&quot; % (
+            esc(a[&quot;title&quot;]), esc(a[&quot;author&quot;]), esc(a[&quot;created_at&quot;]),
+            esc(a[&quot;content&quot;]))
+        for a in d[&quot;announcements&quot;])
+    sr_rows = &quot;&quot;.join(
+        &quot;&lt;tr&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;/tr&gt;&quot; % (
+            esc(r[&quot;request_type&quot;]), esc(r[&quot;detail&quot;]), esc(r[&quot;status&quot;]),
+            esc(r[&quot;reply&quot;]), esc(r[&quot;created_at&quot;]))
+        for r in d[&quot;service_requests&quot;])
+
+    body = f&quot;&quot;&quot;
+&lt;h2&gt;學習中心 — {esc(user[&#x27;name&#x27;])}（{esc(sid)}）&lt;/h2&gt;
+{msg_html(msg, ok)}
+&lt;div class=&quot;grid&quot;&gt;
+  &lt;div&gt;&lt;strong&gt;GPA&lt;/strong&gt;&lt;br&gt;{esc(d[&#x27;gpa&#x27;] if d[&#x27;gpa&#x27;] is not None else &#x27;—&#x27;)}&lt;/div&gt;
+  &lt;div&gt;&lt;strong&gt;加權平均&lt;/strong&gt;&lt;br&gt;{esc(d[&#x27;avg&#x27;] if d[&#x27;avg&#x27;] is not None else &#x27;—&#x27;)}&lt;/div&gt;
+  &lt;div&gt;&lt;strong&gt;班排名&lt;/strong&gt;&lt;br&gt;{esc(str(rank[&#x27;rank&#x27;]) + &#x27; / &#x27; + str(rank[&#x27;total&#x27;]) if rank[&#x27;rank&#x27;] else &#x27;—&#x27;)}&lt;/div&gt;
+  &lt;div&gt;&lt;strong&gt;畢業學分&lt;/strong&gt;&lt;br&gt;{esc(grad[&#x27;passed&#x27;])} / {esc(grad[&#x27;required&#x27;])}（剩 {esc(grad[&#x27;remaining&#x27;])}）&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;section id=&quot;courses&quot;&gt;
+&lt;h3&gt;一、課務與選課&lt;/h3&gt;
+&lt;p&gt;本學期選課：{len(d[&#x27;schedule&#x27;])} 門，{d[&#x27;credits&#x27;]} / {d[&#x27;max_credits&#x27;]} 學分。&lt;/p&gt;
+&lt;table&gt;&lt;tr&gt;&lt;th&gt;課號&lt;/th&gt;&lt;th&gt;課名&lt;/th&gt;&lt;th&gt;老師&lt;/th&gt;&lt;th&gt;時間&lt;/th&gt;&lt;th&gt;學分&lt;/th&gt;&lt;th&gt;課綱&lt;/th&gt;&lt;/tr&gt;
+{sched_rows or &#x27;&lt;tr&gt;&lt;td colspan=&quot;6&quot;&gt;尚未選課&lt;/td&gt;&lt;/tr&gt;&#x27;}&lt;/table&gt;
+&lt;h4&gt;加選與加簽申請&lt;/h4&gt;
+&lt;p&gt;&lt;a href=&quot;/courses&quot;&gt;前往課程目錄加選／退選&lt;/a&gt;&lt;/p&gt;
+&lt;form method=&quot;post&quot; action=&quot;/action&quot;&gt;
+{hidden(&#x27;request_add&#x27;)}
+課程 &lt;select name=&quot;course_id&quot;&gt;{course_options(db)}&lt;/select&gt;
+理由 &lt;input name=&quot;reason&quot; size=&quot;40&quot; placeholder=&quot;例如：專題需要、衝堂請老師加簽&quot;&gt;
+&lt;button&gt;送出加簽申請&lt;/button&gt;&lt;/form&gt;
+&lt;table&gt;&lt;tr&gt;&lt;th&gt;課號&lt;/th&gt;&lt;th&gt;課名&lt;/th&gt;&lt;th&gt;狀態&lt;/th&gt;&lt;th&gt;審核備註&lt;/th&gt;&lt;/tr&gt;
+{add_rows or &#x27;&lt;tr&gt;&lt;td colspan=&quot;4&quot;&gt;尚無加簽申請&lt;/td&gt;&lt;/tr&gt;&#x27;}&lt;/table&gt;
+&lt;h4&gt;期末教學評量&lt;/h4&gt;
+{&#x27;&#x27;.join(eval_forms) or &#x27;&lt;p class=&quot;muted&quot;&gt;尚未選課，無可評量課程。&lt;/p&gt;&#x27;}
+&lt;/section&gt;
+
+&lt;section id=&quot;academics&quot;&gt;
+&lt;h3&gt;二、成績與學籍&lt;/h3&gt;
+&lt;table&gt;&lt;tr&gt;&lt;th&gt;課號&lt;/th&gt;&lt;th&gt;課名&lt;/th&gt;&lt;th&gt;學分&lt;/th&gt;&lt;th&gt;分數&lt;/th&gt;&lt;th&gt;等第&lt;/th&gt;&lt;/tr&gt;
+{grade_rows or &#x27;&lt;tr&gt;&lt;td colspan=&quot;5&quot;&gt;尚無成績紀錄&lt;/td&gt;&lt;/tr&gt;&#x27;}&lt;/table&gt;
+&lt;p&gt;已通過學分：{esc(grad[&#x27;passed&#x27;])}／{esc(grad[&#x27;required&#x27;])}（{esc(grad[&#x27;rate&#x27;])}%）；修課中 {esc(grad[&#x27;in_progress&#x27;])} 學分，未及格 {esc(grad[&#x27;failed&#x27;])} 學分。&lt;/p&gt;
+&lt;h4&gt;學籍與證件申請&lt;/h4&gt;
+&lt;form method=&quot;post&quot; action=&quot;/action&quot;&gt;
+{hidden(&#x27;service_request&#x27;)}
+項目 &lt;select name=&quot;request_type&quot;&gt;
+&lt;option&gt;在學證明&lt;/option&gt;&lt;option&gt;成績單&lt;/option&gt;&lt;option&gt;轉系&lt;/option&gt;
+&lt;option&gt;輔系&lt;/option&gt;&lt;option&gt;休學&lt;/option&gt;&lt;option&gt;復學&lt;/option&gt;
+&lt;option&gt;退學&lt;/option&gt;&lt;option&gt;其他&lt;/option&gt;&lt;/select&gt;
+&lt;textarea name=&quot;detail&quot; rows=&quot;2&quot; placeholder=&quot;申請說明&quot;&gt;&lt;/textarea&gt;
+&lt;button&gt;送出申請&lt;/button&gt;&lt;/form&gt;
+&lt;table&gt;&lt;tr&gt;&lt;th&gt;項目&lt;/th&gt;&lt;th&gt;說明&lt;/th&gt;&lt;th&gt;狀態&lt;/th&gt;&lt;th&gt;回覆&lt;/th&gt;&lt;th&gt;時間&lt;/th&gt;&lt;/tr&gt;
+{sr_rows or &#x27;&lt;tr&gt;&lt;td colspan=&quot;5&quot;&gt;尚無行政申請&lt;/td&gt;&lt;/tr&gt;&#x27;}&lt;/table&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;life&quot;&gt;
+&lt;h3&gt;三、出缺席與生活&lt;/h3&gt;
+&lt;p&gt;出缺席統計：出席 {esc(d[&#x27;attendance_summary&#x27;][&#x27;present&#x27;])}、遲到 {esc(d[&#x27;attendance_summary&#x27;][&#x27;late&#x27;])}、缺席 {esc(d[&#x27;attendance_summary&#x27;][&#x27;absent&#x27;])}、請假 {esc(d[&#x27;attendance_summary&#x27;][&#x27;leave&#x27;])}；到課率 {esc(d[&#x27;attendance_summary&#x27;][&#x27;present_rate&#x27;] if d[&#x27;attendance_summary&#x27;][&#x27;present_rate&#x27;] is not None else &#x27;—&#x27;)}%&lt;/p&gt;
+&lt;table&gt;&lt;tr&gt;&lt;th&gt;日期&lt;/th&gt;&lt;th&gt;課程&lt;/th&gt;&lt;th&gt;狀態&lt;/th&gt;&lt;th&gt;備註&lt;/th&gt;&lt;th&gt;登記老師&lt;/th&gt;&lt;/tr&gt;
+{att_rows or &#x27;&lt;tr&gt;&lt;td colspan=&quot;5&quot;&gt;尚無出缺席紀錄&lt;/td&gt;&lt;/tr&gt;&#x27;}&lt;/table&gt;
+&lt;h4&gt;請假申請&lt;/h4&gt;
+&lt;form method=&quot;post&quot; action=&quot;/action&quot;&gt;
+{hidden(&#x27;apply_leave&#x27;)}
+課程 &lt;select name=&quot;course_id&quot;&gt;{&#x27;&#x27;.join(&quot;&lt;option value=&#x27;%s&#x27;&gt;%s %s&lt;/option&gt;&quot; % (esc(c[&#x27;id&#x27;]), esc(c[&#x27;id&#x27;]), esc(c[&#x27;name&#x27;])) for c in d[&#x27;schedule&#x27;]) or &#x27;&lt;option value=&quot;&quot;&gt;（尚未選課）&lt;/option&gt;&#x27;}&lt;/select&gt;
+日期 &lt;input type=&quot;date&quot; name=&quot;date&quot;&gt; 原因 &lt;input name=&quot;reason&quot; size=&quot;36&quot;&gt;
+&lt;button&gt;送出請假&lt;/button&gt;&lt;/form&gt;
+&lt;table&gt;&lt;tr&gt;&lt;th&gt;日期&lt;/th&gt;&lt;th&gt;課程&lt;/th&gt;&lt;th&gt;原因&lt;/th&gt;&lt;th&gt;狀態&lt;/th&gt;&lt;th&gt;備註&lt;/th&gt;&lt;th&gt;審核者&lt;/th&gt;&lt;/tr&gt;
+{leave_rows or &#x27;&lt;tr&gt;&lt;td colspan=&quot;6&quot;&gt;尚無請假申請&lt;/td&gt;&lt;/tr&gt;&#x27;}&lt;/table&gt;
+&lt;h4&gt;獎懲與生活紀錄&lt;/h4&gt;
+&lt;table&gt;&lt;tr&gt;&lt;th&gt;日期&lt;/th&gt;&lt;th&gt;類型&lt;/th&gt;&lt;th&gt;標題&lt;/th&gt;&lt;th&gt;加減分&lt;/th&gt;&lt;th&gt;說明&lt;/th&gt;&lt;/tr&gt;
+{life_rows or &#x27;&lt;tr&gt;&lt;td colspan=&quot;5&quot;&gt;尚無生活紀錄&lt;/td&gt;&lt;/tr&gt;&#x27;}&lt;/table&gt;
+&lt;div class=&quot;grid&quot;&gt;
+&lt;div&gt;&lt;h4&gt;住宿申請&lt;/h4&gt;
+&lt;form method=&quot;post&quot; action=&quot;/action&quot;&gt;{hidden(&#x27;apply_dorm&#x27;)}
+學期 &lt;input name=&quot;semester&quot; placeholder=&quot;114-2&quot; size=&quot;8&quot;&gt;
+棟別 &lt;input name=&quot;building&quot; placeholder=&quot;男生宿舍 A 棟&quot; size=&quot;14&quot;&gt;
+理由 &lt;input name=&quot;reason&quot; size=&quot;20&quot;&gt;&lt;button&gt;申請住宿&lt;/button&gt;&lt;/form&gt;
+&lt;table&gt;&lt;tr&gt;&lt;th&gt;學期&lt;/th&gt;&lt;th&gt;棟別&lt;/th&gt;&lt;th&gt;狀態&lt;/th&gt;&lt;th&gt;備註&lt;/th&gt;&lt;/tr&gt;
+{dorm_rows or &#x27;&lt;tr&gt;&lt;td colspan=&quot;4&quot;&gt;尚無申請&lt;/td&gt;&lt;/tr&gt;&#x27;}&lt;/table&gt;&lt;/div&gt;
+&lt;div&gt;&lt;h4&gt;停車證申請&lt;/h4&gt;
+&lt;form method=&quot;post&quot; action=&quot;/action&quot;&gt;{hidden(&#x27;apply_parking&#x27;)}
+車種 &lt;select name=&quot;vehicle_type&quot;&gt;&lt;option&gt;機車&lt;/option&gt;&lt;option&gt;汽車&lt;/option&gt;&lt;option&gt;腳踏車&lt;/option&gt;&lt;/select&gt;
+車牌 &lt;input name=&quot;plate&quot; size=&quot;12&quot;&gt;&lt;button&gt;申請停車證&lt;/button&gt;&lt;/form&gt;
+&lt;table&gt;&lt;tr&gt;&lt;th&gt;車種&lt;/th&gt;&lt;th&gt;車牌&lt;/th&gt;&lt;th&gt;狀態&lt;/th&gt;&lt;th&gt;備註&lt;/th&gt;&lt;/tr&gt;
+{park_rows or &#x27;&lt;tr&gt;&lt;td colspan=&quot;4&quot;&gt;尚無申請&lt;/td&gt;&lt;/tr&gt;&#x27;}&lt;/table&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;finance&quot;&gt;
+&lt;h3&gt;四、財務與補助&lt;/h3&gt;
+&lt;table&gt;&lt;tr&gt;&lt;th&gt;學期&lt;/th&gt;&lt;th&gt;項目&lt;/th&gt;&lt;th&gt;金額&lt;/th&gt;&lt;th&gt;期限&lt;/th&gt;&lt;th&gt;狀態&lt;/th&gt;&lt;th&gt;繳費時間&lt;/th&gt;&lt;th&gt;操作&lt;/th&gt;&lt;/tr&gt;
+{&#x27;&#x27;.join(bill_rows) or &#x27;&lt;tr&gt;&lt;td colspan=&quot;7&quot;&gt;尚無繳費單&lt;/td&gt;&lt;/tr&gt;&#x27;}&lt;/table&gt;
+&lt;div class=&quot;grid&quot;&gt;
+&lt;div&gt;&lt;h4&gt;助學貸款&lt;/h4&gt;
+&lt;form method=&quot;post&quot; action=&quot;/action&quot;&gt;{hidden(&#x27;apply_loan&#x27;)}
+學期 &lt;input name=&quot;semester&quot; placeholder=&quot;114-2&quot; size=&quot;8&quot;&gt;
+金額 &lt;input name=&quot;amount&quot; type=&quot;number&quot; min=&quot;1&quot; value=&quot;30000&quot; size=&quot;8&quot;&gt;
+&lt;input type=&quot;hidden&quot; name=&quot;note&quot; value=&quot;&quot;&gt;&lt;button&gt;申請助學貸款&lt;/button&gt;&lt;/form&gt;
+&lt;table&gt;&lt;tr&gt;&lt;th&gt;學期&lt;/th&gt;&lt;th&gt;金額&lt;/th&gt;&lt;th&gt;狀態&lt;/th&gt;&lt;th&gt;申請時間&lt;/th&gt;&lt;th&gt;備註&lt;/th&gt;&lt;/tr&gt;
+{loan_rows or &#x27;&lt;tr&gt;&lt;td colspan=&quot;5&quot;&gt;尚無貸款申請&lt;/td&gt;&lt;/tr&gt;&#x27;}&lt;/table&gt;&lt;/div&gt;
+&lt;div&gt;&lt;h4&gt;獎助學金&lt;/h4&gt;
+&lt;form method=&quot;post&quot; action=&quot;/action&quot;&gt;{hidden(&#x27;apply_scholarship&#x27;)}
+獎助學金 &lt;select name=&quot;scholarship_id&quot;&gt;{&#x27;&#x27;.join(&quot;&lt;option value=&#x27;%s&#x27;&gt;%s %s&lt;/option&gt;&quot; % (esc(s[&#x27;id&#x27;]), esc(s[&#x27;id&#x27;]), esc(s[&#x27;name&#x27;])) for s in d[&#x27;scholarships&#x27;])}&lt;/select&gt;
+&lt;input name=&quot;statement&quot; size=&quot;30&quot; placeholder=&quot;申請自述&quot;&gt;&lt;button&gt;申請&lt;/button&gt;&lt;/form&gt;
+&lt;table&gt;&lt;tr&gt;&lt;th&gt;代號&lt;/th&gt;&lt;th&gt;名稱&lt;/th&gt;&lt;th&gt;金額&lt;/th&gt;&lt;th&gt;截止&lt;/th&gt;&lt;th&gt;申請狀態&lt;/th&gt;&lt;th&gt;條件&lt;/th&gt;&lt;/tr&gt;
+{&#x27;&#x27;.join(sch_rows) or &#x27;&lt;tr&gt;&lt;td colspan=&quot;6&quot;&gt;尚無獎助學金&lt;/td&gt;&lt;/tr&gt;&#x27;}&lt;/table&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;lms&quot;&gt;
+&lt;h3&gt;五、數位學習 LMS&lt;/h3&gt;
+&lt;h4&gt;教材與公告&lt;/h4&gt;
+&lt;table&gt;&lt;tr&gt;&lt;th&gt;課號&lt;/th&gt;&lt;th&gt;課程&lt;/th&gt;&lt;th&gt;標題&lt;/th&gt;&lt;th&gt;類型&lt;/th&gt;&lt;th&gt;內容&lt;/th&gt;&lt;/tr&gt;
+{mat_rows or &#x27;&lt;tr&gt;&lt;td colspan=&quot;5&quot;&gt;尚無教材&lt;/td&gt;&lt;/tr&gt;&#x27;}&lt;/table&gt;
+&lt;h4&gt;作業&lt;/h4&gt;
+&lt;table&gt;&lt;tr&gt;&lt;th&gt;課號&lt;/th&gt;&lt;th&gt;作業&lt;/th&gt;&lt;th&gt;截止&lt;/th&gt;&lt;th&gt;狀態&lt;/th&gt;&lt;th&gt;批改回饋&lt;/th&gt;&lt;th&gt;繳交&lt;/th&gt;&lt;/tr&gt;
+{&#x27;&#x27;.join(assignment_rows) or &#x27;&lt;tr&gt;&lt;td colspan=&quot;6&quot;&gt;尚無作業&lt;/td&gt;&lt;/tr&gt;&#x27;}&lt;/table&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;admin&quot;&gt;
+&lt;h3&gt;六、一般行政與公告&lt;/h3&gt;
+&lt;h4&gt;公告&lt;/h4&gt;&lt;ul&gt;{ann_rows or &#x27;&lt;li&gt;目前沒有公告&lt;/li&gt;&#x27;}&lt;/ul&gt;
+&lt;p&gt;&lt;a href=&quot;/profile&quot;&gt;前往個人資料維護&lt;/a&gt;&lt;/p&gt;
+&lt;/section&gt;
+&quot;&quot;&quot;
+    return body
+
+
+def teacher_page(db, user, msg=&quot;&quot;, ok=False):
+    d = school.teacher_dashboard(db, user[&quot;id&quot;])
+    courses = d[&quot;courses&quot;]
+    course_ids = {c[&quot;id&quot;] for c in courses}
+    course_opts = &quot;&quot;.join(
+        &quot;&lt;option value=&#x27;%s&#x27;&gt;%s %s&lt;/option&gt;&quot; % (esc(c[&quot;id&quot;]), esc(c[&quot;id&quot;]), esc(c[&quot;name&quot;]))
+        for c in courses)
+    course_rows = &quot;&quot;.join(
+        &quot;&lt;tr&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s/%s&lt;/td&gt;&quot;
+        &quot;&lt;td&gt;&lt;a href=&#x27;/gradebook?course=%s&#x27;&gt;點名登分&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;&quot; % (
+            esc(c[&quot;id&quot;]), esc(c[&quot;dept&quot;]), esc(c[&quot;name&quot;]), esc(c[&quot;time_slot&quot;]),
+            esc(c[&quot;enrolled&quot;]), esc(c[&quot;capacity&quot;]), urllib.parse.quote(c[&quot;id&quot;]))
+        for c in courses)
+    stat_rows = &quot;&quot;.join(
+        &quot;&lt;tr&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;/tr&gt;&quot;
+        % (esc(s[&quot;course_id&quot;]), esc(s[&quot;course_name&quot;]), esc(s[&quot;roster_count&quot;]),
+           esc(s[&quot;graded_count&quot;]), esc(s[&quot;avg_score&quot;] if s[&quot;avg_score&quot;] is not None else &quot;—&quot;),
+           esc(s[&quot;pass_count&quot;]), esc(s[&quot;evaluation_count&quot;]),
+           esc(s[&quot;evaluation_avg&quot;] if s[&quot;evaluation_avg&quot;] is not None else &quot;—&quot;))
+        for s in d[&quot;course_stats&quot;])
+    syl_rows = &quot;&quot;.join(
+        &quot;&lt;tr&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;/tr&gt;&quot; % (
+            esc(s[&quot;course_id&quot;]), esc(s[&quot;description&quot;]), esc(s[&quot;grading&quot;]),
+            esc(s[&quot;updated_by&quot;]), esc(s[&quot;updated_at&quot;]))
+        for s in d[&quot;syllabi&quot;])
+    ev_rows = &quot;&quot;.join(
+        &quot;&lt;tr&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;/tr&gt;&quot; % (
+            esc(e[&quot;course_id&quot;]), esc(e[&quot;course_name&quot;]), esc(e[&quot;student_name&quot;]),
+            esc(e[&quot;rating&quot;]), esc(e[&quot;comment&quot;]))
+        for e in d[&quot;evaluations&quot;])
+    add_rows = []
+    for r in d[&quot;add_requests&quot;]:
+        form = &quot;&quot;
+        if r[&quot;status&quot;] == &quot;pending&quot;:
+            form = (
+                &quot;&lt;form method=&#x27;post&#x27; action=&#x27;/action&#x27; style=&#x27;display:inline&#x27;&gt;&quot; +
+                hidden(&quot;review_add&quot;, req_id=r[&quot;id&quot;]) +
+                &quot;&lt;input name=&#x27;note&#x27; placeholder=&#x27;審核備註&#x27; size=&#x27;10&#x27;&gt;&quot;
+                &quot;&lt;button name=&#x27;approve&#x27; value=&#x27;1&#x27;&gt;核准&lt;/button&gt;&quot;
+                &quot;&lt;button name=&#x27;approve&#x27; value=&#x27;0&#x27;&gt;駁回&lt;/button&gt;&lt;/form&gt;&quot;)
+        add_rows.append(
+            &quot;&lt;tr&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s %s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;/tr&gt;&quot;
+            % (esc(r[&quot;student_id&quot;]), esc(r[&quot;student_name&quot;]), esc(r[&quot;course_id&quot;]),
+               esc(r[&quot;reason&quot;]), esc(r[&quot;status&quot;]), esc(r[&quot;review_note&quot;]), form))
+    leave_rows = []
+    for r in d[&quot;leave_requests&quot;]:
+        form = &quot;&quot;
+        if r[&quot;status&quot;] == &quot;pending&quot;:
+            form = (
+                &quot;&lt;form method=&#x27;post&#x27; action=&#x27;/action&#x27; style=&#x27;display:inline&#x27;&gt;&quot; +
+                hidden(&quot;review_leave&quot;, leave_id=r[&quot;id&quot;]) +
+                &quot;&lt;input name=&#x27;note&#x27; placeholder=&#x27;備註&#x27; size=&#x27;8&#x27;&gt;&quot;
+                &quot;&lt;button name=&#x27;approve&#x27; value=&#x27;1&#x27;&gt;核准&lt;/button&gt;&quot;
+                &quot;&lt;button name=&#x27;approve&#x27; value=&#x27;0&#x27;&gt;駁回&lt;/button&gt;&lt;/form&gt;&quot;)
+        leave_rows.append(
+            &quot;&lt;tr&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;/tr&gt;&quot;
+            % (esc(r[&quot;date&quot;]), esc(r[&quot;student_id&quot;]), esc(r[&quot;student_name&quot;]),
+               esc(r[&quot;reason&quot;]), esc(r[&quot;status&quot;]), form))
+    att_rows = &quot;&quot;.join(
+        &quot;&lt;tr&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;/tr&gt;&quot; % (
+            esc(a[&quot;date&quot;]), esc(a[&quot;course_id&quot;]), esc(a[&quot;student_id&quot;]),
+            esc(a[&quot;student_name&quot;] or &quot;&quot;), esc(a[&quot;status&quot;]), esc(a[&quot;note&quot;]))
+        for a in d[&quot;attendance_records&quot;])
+    sch_rows = []
+    for r in d[&quot;scholarship_apps&quot;]:
+        form = &quot;&quot;
+        if r[&quot;status&quot;] == &quot;pending&quot;:
+            form = (
+                &quot;&lt;form method=&#x27;post&#x27; action=&#x27;/action&#x27; style=&#x27;display:inline&#x27;&gt;&quot; +
+                hidden(&quot;review_scholarship&quot;, app_id=r[&quot;id&quot;]) +
+                &quot;&lt;input name=&#x27;note&#x27; placeholder=&#x27;備註&#x27; size=&#x27;8&#x27;&gt;&quot;
+                &quot;&lt;button name=&#x27;approve&#x27; value=&#x27;1&#x27;&gt;推薦核准&lt;/button&gt;&quot;
+                &quot;&lt;button name=&#x27;approve&#x27; value=&#x27;0&#x27;&gt;駁回&lt;/button&gt;&lt;/form&gt;&quot;)
+        sch_rows.append(
+            &quot;&lt;tr&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;/tr&gt;&quot;
+            % (esc(r[&quot;student_id&quot;]), esc(r[&quot;student_name&quot;]),
+               esc(r[&quot;scholarship_name&quot;]), esc(r[&quot;amount&quot;]),
+               esc(r[&quot;status&quot;]), form))
+    mat_rows = &quot;&quot;.join(
+        &quot;&lt;tr&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;/tr&gt;&quot; % (
+            esc(m[&quot;course_id&quot;]), esc(m[&quot;title&quot;]), esc(m[&quot;kind&quot;]),
+            esc(m[&quot;content&quot;]), esc(m[&quot;created_at&quot;]))
+        for m in d[&quot;materials&quot;])
+    assign_rows = &quot;&quot;.join(
+        &quot;&lt;tr&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;/tr&gt;&quot; % (
+            esc(a[&quot;id&quot;]), esc(a[&quot;course_id&quot;]), esc(a[&quot;title&quot;]),
+            esc(a[&quot;due_date&quot;]), esc(a[&quot;submission_count&quot;]))
+        for a in d[&quot;assignments&quot;])
+    sub_rows = []
+    for s in d[&quot;submissions&quot;]:
+        sub_rows.append(
+            &quot;&lt;tr&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s %s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;&quot;
+            &quot;&lt;form method=&#x27;post&#x27; action=&#x27;/action&#x27; style=&#x27;display:inline&#x27;&gt;%s&quot;
+            &quot;&lt;input name=&#x27;score&#x27; type=&#x27;number&#x27; min=&#x27;0&#x27; max=&#x27;100&#x27; value=&#x27;%s&#x27; size=&#x27;5&#x27;&gt;&quot;
+            &quot;&lt;input name=&#x27;feedback&#x27; placeholder=&#x27;回饋&#x27; size=&#x27;14&#x27; value=&#x27;%s&#x27;&gt;&quot;
+            &quot;&lt;button&gt;批改&lt;/button&gt;&lt;/form&gt;&lt;/td&gt;&lt;/tr&gt;&quot; % (
+                esc(s[&quot;assignment_title&quot;]), esc(s[&quot;course_name&quot;]),
+                esc(s[&quot;student_id&quot;]), esc(s[&quot;student_name&quot;]),
+                esc(s[&quot;content&quot;]), &quot;已批改 %s 分&quot; % s[&quot;score&quot;] if s[&quot;score&quot;] is not None else &quot;未批改&quot;,
+                hidden(&quot;grade_submission&quot;, submission_id=s[&quot;id&quot;]),
+                esc(s[&quot;score&quot;] if s[&quot;score&quot;] is not None else &quot;&quot;),
+                esc(s[&quot;feedback&quot;])))
+    ann_rows = &quot;&quot;.join(
+        &quot;&lt;li&gt;&lt;strong&gt;%s&lt;/strong&gt;（%s，%s）&lt;br&gt;%s&lt;/li&gt;&quot; % (
+            esc(a[&quot;title&quot;]), esc(a[&quot;author&quot;]), esc(a[&quot;created_at&quot;]),
+            esc(a[&quot;content&quot;]))
+        for a in d[&quot;announcements&quot;][:10])
+    loan_rows = &quot;&quot;.join(
+        &quot;&lt;tr&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;/tr&gt;&quot; % (
+            esc(r[&quot;student_id&quot;]), esc(r[&quot;student_name&quot;]), esc(r[&quot;amount&quot;]),
+            esc(r[&quot;status&quot;]))
+        for r in d[&quot;loans&quot;])
+
+    body = f&quot;&quot;&quot;
+&lt;h2&gt;教師中心 — {esc(user[&#x27;name&#x27;])}（{esc(user[&#x27;id&#x27;])}）&lt;/h2&gt;
+{msg_html(msg, ok)}
+&lt;p class=&quot;muted&quot;&gt;此介面只顯示老師端功能；學生帳號登入看不到這裡，老師也不能進入學生的學習中心。&lt;/p&gt;
+
+&lt;section id=&quot;courses&quot;&gt;
+&lt;h3&gt;一、課務與選課&lt;/h3&gt;
+&lt;table&gt;&lt;tr&gt;&lt;th&gt;課號&lt;/th&gt;&lt;th&gt;系所&lt;/th&gt;&lt;th&gt;課名&lt;/th&gt;&lt;th&gt;時間&lt;/th&gt;&lt;th&gt;選課人數&lt;/th&gt;&lt;th&gt;登分&lt;/th&gt;&lt;/tr&gt;
+{course_rows or &#x27;&lt;tr&gt;&lt;td colspan=&quot;6&quot;&gt;目前無任教課程&lt;/td&gt;&lt;/tr&gt;&#x27;}&lt;/table&gt;
+&lt;h4&gt;上傳／更新課綱&lt;/h4&gt;
+&lt;form method=&quot;post&quot; action=&quot;/action&quot;&gt;
+{hidden(&#x27;upload_syllabus&#x27;)}
+課程 &lt;select name=&quot;course_id&quot;&gt;{course_opts or &#x27;&lt;option value=&quot;&quot;&gt;（無課程）&lt;/option&gt;&#x27;}&lt;/select&gt;&lt;br&gt;
+課程簡介 &lt;textarea name=&quot;description&quot; rows=&quot;2&quot;&gt;&lt;/textarea&gt;
+教學目標 &lt;textarea name=&quot;objectives&quot; rows=&quot;2&quot;&gt;&lt;/textarea&gt;
+評量方式 &lt;input name=&quot;grading&quot; size=&quot;40&quot;&gt;
+課程進度 &lt;textarea name=&quot;schedule&quot; rows=&quot;2&quot;&gt;&lt;/textarea&gt;
+教材 &lt;input name=&quot;materials&quot; size=&quot;48&quot;&gt;
+&lt;button&gt;儲存課綱&lt;/button&gt;&lt;/form&gt;
+&lt;table&gt;&lt;tr&gt;&lt;th&gt;課號&lt;/th&gt;&lt;th&gt;簡介&lt;/th&gt;&lt;th&gt;評量&lt;/th&gt;&lt;th&gt;更新者&lt;/th&gt;&lt;th&gt;更新時間&lt;/th&gt;&lt;/tr&gt;
+{syl_rows or &#x27;&lt;tr&gt;&lt;td colspan=&quot;5&quot;&gt;尚未上傳課綱&lt;/td&gt;&lt;/tr&gt;&#x27;}&lt;/table&gt;
+&lt;h4&gt;加簽審核&lt;/h4&gt;
+&lt;table&gt;&lt;tr&gt;&lt;th&gt;學生&lt;/th&gt;&lt;th&gt;課程&lt;/th&gt;&lt;th&gt;理由&lt;/th&gt;&lt;th&gt;狀態&lt;/th&gt;&lt;th&gt;審核備註&lt;/th&gt;&lt;th&gt;動作&lt;/th&gt;&lt;/tr&gt;
+{&#x27;&#x27;.join(add_rows) or &#x27;&lt;tr&gt;&lt;td colspan=&quot;6&quot;&gt;尚無加簽申請&lt;/td&gt;&lt;/tr&gt;&#x27;}&lt;/table&gt;
+&lt;h4&gt;教學評量回饋&lt;/h4&gt;
+&lt;table&gt;&lt;tr&gt;&lt;th&gt;課號&lt;/th&gt;&lt;th&gt;課程&lt;/th&gt;&lt;th&gt;學生&lt;/th&gt;&lt;th&gt;評分&lt;/th&gt;&lt;th&gt;回饋&lt;/th&gt;&lt;/tr&gt;
+{ev_rows or &#x27;&lt;tr&gt;&lt;td colspan=&quot;5&quot;&gt;尚無評量回饋&lt;/td&gt;&lt;/tr&gt;&#x27;}&lt;/table&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;grades&quot;&gt;
+&lt;h3&gt;二、成績與學籍&lt;/h3&gt;
+&lt;table&gt;&lt;tr&gt;&lt;th&gt;課號&lt;/th&gt;&lt;th&gt;課程&lt;/th&gt;&lt;th&gt;選課&lt;/th&gt;&lt;th&gt;已登分&lt;/th&gt;&lt;th&gt;平均&lt;/th&gt;&lt;th&gt;及格&lt;/th&gt;&lt;th&gt;評量數&lt;/th&gt;&lt;th&gt;評量平均&lt;/th&gt;&lt;/tr&gt;
+{stat_rows or &#x27;&lt;tr&gt;&lt;td colspan=&quot;8&quot;&gt;尚無課程統計&lt;/td&gt;&lt;/tr&gt;&#x27;}&lt;/table&gt;
+&lt;p&gt;&lt;a href=&quot;/teaching&quot;&gt;前往我的開課與點名登分&lt;/a&gt;&lt;/p&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;life&quot;&gt;
+&lt;h3&gt;三、出缺席與生活&lt;/h3&gt;
+&lt;h4&gt;登記出缺席&lt;/h4&gt;
+&lt;form method=&quot;post&quot; action=&quot;/action&quot;&gt;
+{hidden(&#x27;record_attendance&#x27;)}
+課程 &lt;select name=&quot;course_id&quot;&gt;{course_opts or &#x27;&lt;option value=&quot;&quot;&gt;（無課程）&lt;/option&gt;&#x27;}&lt;/select&gt;
+學生 &lt;select name=&quot;student_id&quot;&gt;{student_options()}&lt;/select&gt;
+日期 &lt;input type=&quot;date&quot; name=&quot;date&quot;&gt;
+狀態 &lt;select name=&quot;status&quot;&gt;&lt;option value=&quot;present&quot;&gt;出席&lt;/option&gt;
+&lt;option value=&quot;absent&quot;&gt;缺席&lt;/option&gt;&lt;option value=&quot;late&quot;&gt;遲到&lt;/option&gt;
+&lt;option value=&quot;leave&quot;&gt;請假&lt;/option&gt;&lt;/select&gt;
+備註 &lt;input name=&quot;note&quot; size=&quot;18&quot;&gt;&lt;button&gt;登記&lt;/button&gt;&lt;/form&gt;
+&lt;table&gt;&lt;tr&gt;&lt;th&gt;日期&lt;/th&gt;&lt;th&gt;課程&lt;/th&gt;&lt;th&gt;學生&lt;/th&gt;&lt;th&gt;姓名&lt;/th&gt;&lt;th&gt;狀態&lt;/th&gt;&lt;th&gt;備註&lt;/th&gt;&lt;/tr&gt;
+{att_rows or &#x27;&lt;tr&gt;&lt;td colspan=&quot;6&quot;&gt;尚無出缺席資料&lt;/td&gt;&lt;/tr&gt;&#x27;}&lt;/table&gt;
+&lt;h4&gt;請假審核&lt;/h4&gt;
+&lt;table&gt;&lt;tr&gt;&lt;th&gt;日期&lt;/th&gt;&lt;th&gt;學生&lt;/th&gt;&lt;th&gt;姓名&lt;/th&gt;&lt;th&gt;原因&lt;/th&gt;&lt;th&gt;狀態&lt;/th&gt;&lt;th&gt;動作&lt;/th&gt;&lt;/tr&gt;
+{&#x27;&#x27;.join(leave_rows) or &#x27;&lt;tr&gt;&lt;td colspan=&quot;6&quot;&gt;尚無請假申請&lt;/td&gt;&lt;/tr&gt;&#x27;}&lt;/table&gt;
+&lt;h4&gt;登錄生活紀錄&lt;/h4&gt;
+&lt;form method=&quot;post&quot; action=&quot;/action&quot;&gt;
+{hidden(&#x27;add_life&#x27;)}
+學生 &lt;select name=&quot;student_id&quot;&gt;{student_options()}&lt;/select&gt;
+類型 &lt;select name=&quot;kind&quot;&gt;&lt;option value=&quot;reward&quot;&gt;獎勵&lt;/option&gt;&lt;option value=&quot;penalty&quot;&gt;懲處&lt;/option&gt;&lt;/select&gt;
+標題 &lt;input name=&quot;title&quot; size=&quot;20&quot;&gt;說明 &lt;input name=&quot;detail&quot; size=&quot;26&quot;&gt;
+加減分 &lt;input name=&quot;points&quot; type=&quot;number&quot; value=&quot;1&quot; min=&quot;-100&quot; max=&quot;100&quot; size=&quot;4&quot;&gt;
+日期 &lt;input type=&quot;date&quot; name=&quot;date&quot;&gt;&lt;button&gt;新增&lt;/button&gt;&lt;/form&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;finance&quot;&gt;
+&lt;h3&gt;四、財務與補助&lt;/h3&gt;
+&lt;h4&gt;獎助學金推薦審核&lt;/h4&gt;
+&lt;table&gt;&lt;tr&gt;&lt;th&gt;學生&lt;/th&gt;&lt;th&gt;姓名&lt;/th&gt;&lt;th&gt;獎助學金&lt;/th&gt;&lt;th&gt;金額&lt;/th&gt;&lt;th&gt;狀態&lt;/th&gt;&lt;th&gt;審核&lt;/th&gt;&lt;/tr&gt;
+{&#x27;&#x27;.join(sch_rows) or &#x27;&lt;tr&gt;&lt;td colspan=&quot;6&quot;&gt;尚無獎助學金申請&lt;/td&gt;&lt;/tr&gt;&#x27;}&lt;/table&gt;
+&lt;h4&gt;學生助學貸款申請（參考）&lt;/h4&gt;
+&lt;table&gt;&lt;tr&gt;&lt;th&gt;學生&lt;/th&gt;&lt;th&gt;姓名&lt;/th&gt;&lt;th&gt;金額&lt;/th&gt;&lt;th&gt;狀態&lt;/th&gt;&lt;/tr&gt;
+{loan_rows or &#x27;&lt;tr&gt;&lt;td colspan=&quot;4&quot;&gt;尚無貸款申請&lt;/td&gt;&lt;/tr&gt;&#x27;}&lt;/table&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;lms&quot;&gt;
+&lt;h3&gt;五、數位學習 LMS&lt;/h3&gt;
+&lt;h4&gt;上傳教材&lt;/h4&gt;
+&lt;form method=&quot;post&quot; action=&quot;/action&quot;&gt;
+{hidden(&#x27;add_material&#x27;)}
+課程 &lt;select name=&quot;course_id&quot;&gt;{course_opts or &#x27;&lt;option value=&quot;&quot;&gt;（無課程）&lt;/option&gt;&#x27;}&lt;/select&gt;
+標題 &lt;input name=&quot;title&quot; size=&quot;24&quot;&gt;類型 &lt;input name=&quot;kind&quot; value=&quot;講義&quot; size=&quot;8&quot;&gt;
+內容 &lt;input name=&quot;content&quot; size=&quot;42&quot;&gt;&lt;button&gt;新增教材&lt;/button&gt;&lt;/form&gt;
+&lt;table&gt;&lt;tr&gt;&lt;th&gt;課號&lt;/th&gt;&lt;th&gt;標題&lt;/th&gt;&lt;th&gt;類型&lt;/th&gt;&lt;th&gt;內容&lt;/th&gt;&lt;th&gt;建立時間&lt;/th&gt;&lt;/tr&gt;
+{mat_rows or &#x27;&lt;tr&gt;&lt;td colspan=&quot;5&quot;&gt;尚無教材&lt;/td&gt;&lt;/tr&gt;&#x27;}&lt;/table&gt;
+&lt;h4&gt;建立作業&lt;/h4&gt;
+&lt;form method=&quot;post&quot; action=&quot;/action&quot;&gt;
+{hidden(&#x27;create_assignment&#x27;)}
+課程 &lt;select name=&quot;course_id&quot;&gt;{course_opts or &#x27;&lt;option value=&quot;&quot;&gt;（無課程）&lt;/option&gt;&#x27;}&lt;/select&gt;
+標題 &lt;input name=&quot;title&quot; size=&quot;22&quot;&gt;截止 &lt;input name=&quot;due_date&quot; placeholder=&quot;2027-01-05&quot; size=&quot;10&quot;&gt;
+說明 &lt;input name=&quot;description&quot; size=&quot;36&quot;&gt;&lt;button&gt;建立作業&lt;/button&gt;&lt;/form&gt;
+&lt;table&gt;&lt;tr&gt;&lt;th&gt;編號&lt;/th&gt;&lt;th&gt;課號&lt;/th&gt;&lt;th&gt;標題&lt;/th&gt;&lt;th&gt;截止&lt;/th&gt;&lt;th&gt;繳交數&lt;/th&gt;&lt;/tr&gt;
+{assign_rows or &#x27;&lt;tr&gt;&lt;td colspan=&quot;5&quot;&gt;尚無作業&lt;/td&gt;&lt;/tr&gt;&#x27;}&lt;/table&gt;
+&lt;h4&gt;作業批改&lt;/h4&gt;
+&lt;table&gt;&lt;tr&gt;&lt;th&gt;作業&lt;/th&gt;&lt;th&gt;課程&lt;/th&gt;&lt;th&gt;學生&lt;/th&gt;&lt;th&gt;內容&lt;/th&gt;&lt;th&gt;狀態&lt;/th&gt;&lt;th&gt;批改&lt;/th&gt;&lt;/tr&gt;
+{&#x27;&#x27;.join(sub_rows) or &#x27;&lt;tr&gt;&lt;td colspan=&quot;6&quot;&gt;尚無作業繳交&lt;/td&gt;&lt;/tr&gt;&#x27;}&lt;/table&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;admin&quot;&gt;
+&lt;h3&gt;六、一般行政與公告&lt;/h3&gt;
+&lt;h4&gt;發布公告&lt;/h4&gt;
+&lt;form method=&quot;post&quot; action=&quot;/action&quot;&gt;
+{hidden(&#x27;post_announcement&#x27;)}
+標題 &lt;input name=&quot;title&quot; size=&quot;24&quot;&gt;對象 &lt;select name=&quot;audience&quot;&gt;&lt;option value=&quot;all&quot;&gt;全體&lt;/option&gt;
+&lt;option value=&quot;student&quot;&gt;學生&lt;/option&gt;&lt;option value=&quot;teacher&quot;&gt;教師&lt;/option&gt;&lt;/select&gt;
+&lt;textarea name=&quot;content&quot; rows=&quot;2&quot;&gt;&lt;/textarea&gt;&lt;button&gt;發布公告&lt;/button&gt;&lt;/form&gt;
+&lt;ul&gt;{ann_rows or &#x27;&lt;li&gt;目前沒有公告&lt;/li&gt;&#x27;}&lt;/ul&gt;
+&lt;p&gt;&lt;a href=&quot;/profile&quot;&gt;前往個人資料維護&lt;/a&gt;&lt;/p&gt;
+&lt;/section&gt;
+&quot;&quot;&quot;
+    return body
+
+
+def admin_requests_page(db, user, msg=&quot;&quot;, ok=False):
+    d = school.admin_dashboard(db, user[&quot;id&quot;])
+    sr_rows = []
+    for r in d[&quot;service_requests&quot;]:
+        form = (
+            &quot;&lt;form method=&#x27;post&#x27; action=&#x27;/action&#x27; style=&#x27;display:inline&#x27;&gt;&quot; +
+            hidden(&quot;review_service&quot;, req_id=r[&quot;id&quot;]) +
+            &quot;&lt;input name=&#x27;reply&#x27; size=&#x27;18&#x27; placeholder=&#x27;回覆內容&#x27; value=&#x27;%s&#x27;&gt;&quot;
+            &quot;&lt;select name=&#x27;status&#x27;&gt;&lt;option value=&#x27;completed&#x27;&gt;完成&lt;/option&gt;&quot;
+            &quot;&lt;option value=&#x27;in_progress&#x27;&gt;處理中&lt;/option&gt;&quot;
+            &quot;&lt;option value=&#x27;rejected&#x27;&gt;駁回&lt;/option&gt;&lt;/select&gt;&quot;
+            &quot;&lt;button&gt;回覆&lt;/button&gt;&lt;/form&gt;&quot; % esc(r[&quot;reply&quot;]))
+        sr_rows.append(
+            &quot;&lt;tr&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;/tr&gt;&quot;
+            % (esc(r[&quot;user_id&quot;]), esc(r[&quot;user_name&quot;]), esc(r[&quot;request_type&quot;]),
+               esc(r[&quot;detail&quot;]), esc(r[&quot;status&quot;]), form))
+    sch_rows = []
+    for r in d[&quot;scholarship_apps&quot;]:
+        form = &quot;&quot;
+        if r[&quot;status&quot;] == &quot;pending&quot;:
+            form = (
+                &quot;&lt;form method=&#x27;post&#x27; action=&#x27;/action&#x27; style=&#x27;display:inline&#x27;&gt;&quot; +
+                hidden(&quot;review_scholarship&quot;, app_id=r[&quot;id&quot;]) +
+                &quot;&lt;button name=&#x27;approve&#x27; value=&#x27;1&#x27;&gt;核准&lt;/button&gt;&quot;
+                &quot;&lt;button name=&#x27;approve&#x27; value=&#x27;0&#x27;&gt;駁回&lt;/button&gt;&lt;/form&gt;&quot;)
+        sch_rows.append(
+            &quot;&lt;tr&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;/tr&gt;&quot;
+            % (esc(r[&quot;student_id&quot;]), esc(r[&quot;scholarship_name&quot;]),
+               esc(r[&quot;amount&quot;]), esc(r[&quot;status&quot;]), esc(form), esc(r[&quot;review_note&quot;])))
+    dorm_rows = []
+    for r in d[&quot;dorm_applications&quot;]:
+        form = &quot;&quot;
+        if r[&quot;status&quot;] == &quot;pending&quot;:
+            form = (
+                &quot;&lt;form method=&#x27;post&#x27; action=&#x27;/action&#x27; style=&#x27;display:inline&#x27;&gt;&quot; +
+                hidden(&quot;review_dorm&quot;, app_id=r[&quot;id&quot;]) +
+                &quot;&lt;button name=&#x27;approve&#x27; value=&#x27;1&#x27;&gt;核准&lt;/button&gt;&quot;
+                &quot;&lt;button name=&#x27;approve&#x27; value=&#x27;0&#x27;&gt;駁回&lt;/button&gt;&lt;/form&gt;&quot;)
+        dorm_rows.append(
+            &quot;&lt;tr&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;/tr&gt;&quot; % (
+                esc(r[&quot;student_id&quot;]), esc(r[&quot;semester&quot;]), esc(r[&quot;building&quot;]),
+                esc(r[&quot;status&quot;]), form))
+    park_rows = []
+    for r in d[&quot;parking_applications&quot;]:
+        form = &quot;&quot;
+        if r[&quot;status&quot;] == &quot;pending&quot;:
+            form = (
+                &quot;&lt;form method=&#x27;post&#x27; action=&#x27;/action&#x27; style=&#x27;display:inline&#x27;&gt;&quot; +
+                hidden(&quot;review_parking&quot;, app_id=r[&quot;id&quot;]) +
+                &quot;&lt;button name=&#x27;approve&#x27; value=&#x27;1&#x27;&gt;核准&lt;/button&gt;&quot;
+                &quot;&lt;button name=&#x27;approve&#x27; value=&#x27;0&#x27;&gt;駁回&lt;/button&gt;&lt;/form&gt;&quot;)
+        park_rows.append(
+            &quot;&lt;tr&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;/tr&gt;&quot; % (
+                esc(r[&quot;student_id&quot;]), esc(r[&quot;vehicle_type&quot;]), esc(r[&quot;plate&quot;]),
+                esc(r[&quot;status&quot;]), form))
+    loan_rows = []
+    for r in d[&quot;loans&quot;]:
+        form = &quot;&quot;
+        if r[&quot;status&quot;] == &quot;pending&quot;:
+            form = (
+                &quot;&lt;form method=&#x27;post&#x27; action=&#x27;/action&#x27; style=&#x27;display:inline&#x27;&gt;&quot; +
+                hidden(&quot;review_loan&quot;, app_id=r[&quot;id&quot;]) +
+                &quot;&lt;button name=&#x27;approve&#x27; value=&#x27;1&#x27;&gt;核准&lt;/button&gt;&quot;
+                &quot;&lt;button name=&#x27;approve&#x27; value=&#x27;0&#x27;&gt;駁回&lt;/button&gt;&lt;/form&gt;&quot;)
+        loan_rows.append(
+            &quot;&lt;tr&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;/tr&gt;&quot; % (
+                esc(r[&quot;student_id&quot;]), esc(r[&quot;semester&quot;]), esc(r[&quot;amount&quot;]),
+                esc(r[&quot;status&quot;]), form))
+    return f&quot;&quot;&quot;
+&lt;h2&gt;申請審核 (管理員)&lt;/h2&gt;
+{msg_html(msg, ok)}
+&lt;section&gt;&lt;h3&gt;一般行政申請&lt;/h3&gt;
+&lt;table&gt;&lt;tr&gt;&lt;th&gt;帳號&lt;/th&gt;&lt;th&gt;姓名&lt;/th&gt;&lt;th&gt;項目&lt;/th&gt;&lt;th&gt;說明&lt;/th&gt;&lt;th&gt;狀態&lt;/th&gt;&lt;th&gt;處理&lt;/th&gt;&lt;/tr&gt;
+{&#x27;&#x27;.join(sr_rows) or &#x27;&lt;tr&gt;&lt;td colspan=&quot;6&quot;&gt;尚無申請&lt;/td&gt;&lt;/tr&gt;&#x27;}&lt;/table&gt;&lt;/section&gt;
+&lt;section&gt;&lt;h3&gt;獎助學金申請&lt;/h3&gt;
+&lt;table&gt;&lt;tr&gt;&lt;th&gt;學生&lt;/th&gt;&lt;th&gt;獎助學金&lt;/th&gt;&lt;th&gt;金額&lt;/th&gt;&lt;th&gt;狀態&lt;/th&gt;&lt;th&gt;動作&lt;/th&gt;&lt;th&gt;備註&lt;/th&gt;&lt;/tr&gt;
+{&#x27;&#x27;.join(sch_rows) or &#x27;&lt;tr&gt;&lt;td colspan=&quot;6&quot;&gt;尚無申請&lt;/td&gt;&lt;/tr&gt;&#x27;}&lt;/table&gt;&lt;/section&gt;
+&lt;section&gt;&lt;h3&gt;住宿、停車與貸款申請&lt;/h3&gt;
+&lt;div class=&quot;grid&quot;&gt;&lt;div&gt;&lt;h4&gt;住宿&lt;/h4&gt;&lt;table&gt;&lt;tr&gt;&lt;th&gt;學生&lt;/th&gt;&lt;th&gt;學期&lt;/th&gt;&lt;th&gt;棟別&lt;/th&gt;&lt;th&gt;狀態&lt;/th&gt;&lt;th&gt;動作&lt;/th&gt;&lt;/tr&gt;
+{&#x27;&#x27;.join(dorm_rows) or &#x27;&lt;tr&gt;&lt;td colspan=&quot;5&quot;&gt;尚無申請&lt;/td&gt;&lt;/tr&gt;&#x27;}&lt;/table&gt;&lt;/div&gt;
+&lt;div&gt;&lt;h4&gt;停車證&lt;/h4&gt;&lt;table&gt;&lt;tr&gt;&lt;th&gt;學生&lt;/th&gt;&lt;th&gt;車種&lt;/th&gt;&lt;th&gt;車牌&lt;/th&gt;&lt;th&gt;狀態&lt;/th&gt;&lt;th&gt;動作&lt;/th&gt;&lt;/tr&gt;
+{&#x27;&#x27;.join(park_rows) or &#x27;&lt;tr&gt;&lt;td colspan=&quot;5&quot;&gt;尚無申請&lt;/td&gt;&lt;/tr&gt;&#x27;}&lt;/table&gt;&lt;/div&gt;
+&lt;div&gt;&lt;h4&gt;助學貸款&lt;/h4&gt;&lt;table&gt;&lt;tr&gt;&lt;th&gt;學生&lt;/th&gt;&lt;th&gt;學期&lt;/th&gt;&lt;th&gt;金額&lt;/th&gt;&lt;th&gt;狀態&lt;/th&gt;&lt;th&gt;動作&lt;/th&gt;&lt;/tr&gt;
+{&#x27;&#x27;.join(loan_rows) or &#x27;&lt;tr&gt;&lt;td colspan=&quot;5&quot;&gt;尚無申請&lt;/td&gt;&lt;/tr&gt;&#x27;}&lt;/table&gt;&lt;/div&gt;&lt;/div&gt;&lt;/section&gt;
+&quot;&quot;&quot;
+
+
+def handle_action(db, user, fields):
+    get = lambda key: fields.get(key, [&quot;&quot;])[0]
+    op = get(&quot;op&quot;)
+    uid = user[&quot;id&quot;]
+    if op == &quot;update_profile&quot;:
+        return school.update_profile(db, uid, get(&quot;email&quot;), get(&quot;phone&quot;), get(&quot;address&quot;))
+    if op == &quot;upload_syllabus&quot;:
+        return school.upload_syllabus(db, uid, get(&quot;course_id&quot;), get(&quot;description&quot;),
+                                      get(&quot;objectives&quot;), get(&quot;grading&quot;),
+                                      get(&quot;schedule&quot;), get(&quot;materials&quot;))
+    if op == &quot;submit_evaluation&quot;:
+        return school.submit_evaluation(db, uid, get(&quot;course_id&quot;), get(&quot;rating&quot;),
+                                        get(&quot;comment&quot;))
+    if op == &quot;request_add&quot;:
+        return school.request_add_course(db, uid, get(&quot;course_id&quot;), get(&quot;reason&quot;))
+    if op == &quot;review_add&quot;:
+        return school.review_add_request(db, uid, get(&quot;req_id&quot;), get(&quot;approve&quot;),
+                                         get(&quot;note&quot;))
+    if op == &quot;record_attendance&quot;:
+        return school.record_attendance(db, uid, get(&quot;course_id&quot;), get(&quot;student_id&quot;),
+                                        get(&quot;date&quot;), get(&quot;status&quot;), get(&quot;note&quot;))
+    if op == &quot;apply_leave&quot;:
+        return school.apply_leave(db, uid, get(&quot;course_id&quot;), get(&quot;date&quot;), get(&quot;reason&quot;))
+    if op == &quot;review_leave&quot;:
+        return school.review_leave(db, uid, get(&quot;leave_id&quot;), get(&quot;approve&quot;), get(&quot;note&quot;))
+    if op == &quot;add_life&quot;:
+        return school.add_life_record(db, uid, get(&quot;student_id&quot;), get(&quot;kind&quot;),
+                                      get(&quot;title&quot;), get(&quot;detail&quot;), get(&quot;points&quot;) or 0,
+                                      get(&quot;date&quot;))
+    if op == &quot;apply_dorm&quot;:
+        return school.apply_dorm(db, uid, get(&quot;semester&quot;), get(&quot;building&quot;), get(&quot;reason&quot;))
+    if op == &quot;apply_parking&quot;:
+        return school.apply_parking(db, uid, get(&quot;vehicle_type&quot;), get(&quot;plate&quot;))
+    if op == &quot;pay_bill&quot;:
+        return school.pay_bill(db, uid, get(&quot;bill_id&quot;))
+    if op == &quot;apply_loan&quot;:
+        return school.apply_loan(db, uid, get(&quot;semester&quot;), get(&quot;amount&quot;), get(&quot;note&quot;))
+    if op == &quot;apply_scholarship&quot;:
+        return school.apply_scholarship(db, uid, get(&quot;scholarship_id&quot;), get(&quot;statement&quot;))
+    if op == &quot;review_scholarship&quot;:
+        return school.review_scholarship(db, uid, get(&quot;app_id&quot;), get(&quot;approve&quot;), get(&quot;note&quot;))
+    if op == &quot;add_material&quot;:
+        return school.add_material(db, uid, get(&quot;course_id&quot;), get(&quot;title&quot;), get(&quot;kind&quot;),
+                                   get(&quot;content&quot;))
+    if op == &quot;create_assignment&quot;:
+        return school.create_assignment(db, uid, get(&quot;course_id&quot;), get(&quot;title&quot;),
+                                        get(&quot;description&quot;), get(&quot;due_date&quot;))
+    if op == &quot;submit_assignment&quot;:
+        return school.submit_assignment(db, uid, get(&quot;assignment_id&quot;), get(&quot;content&quot;))
+    if op == &quot;grade_submission&quot;:
+        return school.grade_submission(db, uid, get(&quot;submission_id&quot;), get(&quot;score&quot;),
+                                       get(&quot;feedback&quot;))
+    if op == &quot;post_announcement&quot;:
+        return school.add_announcement(db, uid, get(&quot;title&quot;), get(&quot;content&quot;),
+                                       get(&quot;audience&quot;) or &quot;all&quot;)
+    if op == &quot;service_request&quot;:
+        return school.submit_service_request(db, uid, get(&quot;request_type&quot;), get(&quot;detail&quot;))
+    if op == &quot;review_service&quot;:
+        return school.reply_service_request(db, uid, get(&quot;req_id&quot;), get(&quot;reply&quot;),
+                                            get(&quot;status&quot;) or &quot;completed&quot;)
+    if op == &quot;review_dorm&quot;:
+        return school.review_dorm(db, uid, get(&quot;app_id&quot;), get(&quot;approve&quot;), get(&quot;note&quot;))
+    if op == &quot;review_parking&quot;:
+        return school.review_parking(db, uid, get(&quot;app_id&quot;), get(&quot;approve&quot;), get(&quot;note&quot;))
+    if op == &quot;review_loan&quot;:
+        return school.review_loan(db, uid, get(&quot;app_id&quot;), get(&quot;approve&quot;), get(&quot;note&quot;))
+    return False, &quot;不支援的操作&quot;
+
+
 class Handler(BaseHTTPRequestHandler):
-    server_version = &quot;NQU-School/1.0&quot;
+    server_version = &quot;NQU-School/1.3&quot;
 
     def log_message(self, *a):
         pass  # 保持 test.sh 輸出乾淨
@@ -158,9 +998,11 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(raw)
             return
-        if path == &quot;/&quot; :
+        if path == &quot;/&quot;:
+            user = school.get_user(DB_PATH, sid) if sid else None
+            home = HOME_BY_ROLE.get(user[&quot;role&quot;], &quot;/courses&quot;) if user else &quot;/login&quot;
             self.send_response(302)
-            self.send_header(&quot;Location&quot;, &quot;/courses&quot; if sid else &quot;/login&quot;)
+            self.send_header(&quot;Location&quot;, home)
             self.end_headers()
             return
         if path == &quot;/login&quot;:
@@ -177,14 +1019,91 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header(&quot;Location&quot;, &quot;/login&quot;)
             self.end_headers()
             return
+        user = school.get_user(DB_PATH, sid)
+        if not user:
+            self.send_response(302)
+            self.send_header(&quot;Location&quot;, &quot;/login&quot;)
+            self.end_headers()
+            return
+        role = user[&quot;role&quot;]
+        deny = lambda: send_html(self, &quot;&lt;h2&gt;權限不足&lt;/h2&gt;&quot;
+                                 &quot;&lt;p&gt;此頁僅限特定角色&lt;/p&gt;&quot;, 403, role=role)
         if path == &quot;/courses&quot;:
             send_html(self, courses_page(DB_PATH, sid,
                       qs.get(&quot;msg&quot;, [&quot;&quot;])[0], qs.get(&quot;q&quot;, [&quot;&quot;])[0],
-                      qs.get(&quot;dept&quot;, [&quot;&quot;])[0]))
+                      qs.get(&quot;dept&quot;, [&quot;&quot;])[0],
+                      can_select=(role == &quot;student&quot;)), role=role)
             return
-        if path == &quot;/schedule&quot;:
+        if path == &quot;/schedule&quot; and role == &quot;student&quot;:
             send_html(self, schedule_page(DB_PATH, sid,
-                      qs.get(&quot;msg&quot;, [&quot;&quot;])[0]))
+                      qs.get(&quot;msg&quot;, [&quot;&quot;])[0]), role=role)
+            return
+        if path == &quot;/grades&quot; and role == &quot;student&quot;:
+            send_html(self, grades_page(DB_PATH, sid), role=role)
+            return
+        if path == &quot;/teaching&quot; and role == &quot;teacher&quot;:
+            send_html(self, teaching_page(DB_PATH, user,
+                      qs.get(&quot;msg&quot;, [&quot;&quot;])[0]), role=role)
+            return
+        if path == &quot;/gradebook&quot; and role == &quot;teacher&quot;:
+            course = qs.get(&quot;course&quot;, [&quot;&quot;])[0]
+            mine = [c[&quot;id&quot;] for c in school.teacher_courses(
+                DB_PATH, user[&quot;name&quot;])]
+            if course not in mine:
+                deny()
+                return
+            send_html(self, gradebook_page(DB_PATH, course,
+                      qs.get(&quot;msg&quot;, [&quot;&quot;])[0]), role=role)
+            return
+        if path == &quot;/addcourse&quot; and role == &quot;admin&quot;:
+            send_html(self, addcourse_page(DB_PATH,
+                      qs.get(&quot;msg&quot;, [&quot;&quot;])[0]), role=role)
+            return
+        if path == &quot;/syllabus&quot;:
+            course = qs.get(&quot;course&quot;, [&quot;&quot;])[0]
+            send_html(self, syllabus_page(DB_PATH, course,
+                      qs.get(&quot;msg&quot;, [&quot;&quot;])[0]), role=role)
+            return
+        if path == &quot;/student&quot; and role == &quot;student&quot;:
+            send_html(self, student_page(DB_PATH, user,
+                      qs.get(&quot;msg&quot;, [&quot;&quot;])[0]), role=role)
+            return
+        if path == &quot;/teacher&quot; and role == &quot;teacher&quot;:
+            send_html(self, teacher_page(DB_PATH, user,
+                      qs.get(&quot;msg&quot;, [&quot;&quot;])[0]), role=role)
+            return
+        if path == &quot;/profile&quot;:
+            send_html(self, profile_page(DB_PATH, user,
+                      qs.get(&quot;msg&quot;, [&quot;&quot;])[0]), role=role)
+            return
+        if path == &quot;/requests&quot; and role == &quot;admin&quot;:
+            send_html(self, admin_requests_page(DB_PATH, user,
+                      qs.get(&quot;msg&quot;, [&quot;&quot;])[0]), role=role)
+            return
+        if path in (&quot;/schedule&quot;, &quot;/grades&quot;):
+            deny()
+            return
+        if path in (&quot;/teaching&quot;, &quot;/gradebook&quot;, &quot;/teacher&quot;):
+            deny()
+            return
+        if path == &quot;/addcourse&quot; or path == &quot;/requests&quot;:
+            deny()
+            return
+        if path == &quot;/student&quot;:
+            deny()
+            return
+        if path == &quot;/api/grades&quot;:
+            who = qs.get(&quot;sid&quot;, [sid])[0]
+            avg, gpa, n = school.calc_gpa(DB_PATH, who)
+            data = json.dumps({&quot;grades&quot;: school.get_grades(DB_PATH, who),
+                               &quot;avg&quot;: avg, &quot;gpa&quot;: gpa, &quot;n&quot;: n},
+                              ensure_ascii=False)
+            raw = data.encode(&quot;utf-8&quot;)
+            self.send_response(200)
+            self.send_header(&quot;Content-Type&quot;, &quot;application/json; charset=utf-8&quot;)
+            self.send_header(&quot;Content-Length&quot;, str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
             return
         self.send_response(404)
         self.end_headers()
@@ -200,7 +1119,8 @@ class Handler(BaseHTTPRequestHandler):
             user = school.verify_user(DB_PATH, get(&quot;uid&quot;), get(&quot;password&quot;))
             if user:
                 self.send_response(302)
-                self.send_header(&quot;Location&quot;, &quot;/courses&quot;)
+                self.send_header(
+                    &quot;Location&quot;, HOME_BY_ROLE.get(user[&quot;role&quot;], &quot;/courses&quot;))
                 self.send_header(&quot;Set-Cookie&quot;,
                                  &quot;sid=%s; Path=/&quot; % user[&quot;id&quot;])
                 self.end_headers()
@@ -213,26 +1133,71 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header(&quot;Location&quot;, &quot;/login&quot;)
             self.end_headers()
             return
-        if path == &quot;/select&quot;:
+        user = school.get_user(DB_PATH, sid)
+        if not user:
+            self.send_response(302)
+            self.send_header(&quot;Location&quot;, &quot;/login&quot;)
+            self.end_headers()
+            return
+        role = user[&quot;role&quot;]
+        if path == &quot;/select&quot; and role == &quot;student&quot;:
             ok, msg = school.select_course(DB_PATH, sid, get(&quot;course_id&quot;))
             dest = &quot;/courses?msg=&quot; + urllib.parse.quote(msg)
             self.send_response(302)
             self.send_header(&quot;Location&quot;, dest)
             self.end_headers()
             return
-        if path == &quot;/drop&quot;:
+        if path == &quot;/drop&quot; and role == &quot;student&quot;:
             ok, msg = school.drop_course(DB_PATH, sid, get(&quot;course_id&quot;))
             dest = &quot;/schedule?msg=&quot; + urllib.parse.quote(msg)
             self.send_response(302)
             self.send_header(&quot;Location&quot;, dest)
             self.end_headers()
             return
-        self.send_response(404)
-        self.end_headers()
+        if path == &quot;/setscore&quot; and role == &quot;teacher&quot;:
+            course = get(&quot;course_id&quot;)
+            mine = [c[&quot;id&quot;] for c in school.teacher_courses(
+                DB_PATH, user[&quot;name&quot;])]
+            if course in mine:
+                ok, msg = school.set_score(DB_PATH, course,
+                                           get(&quot;student_id&quot;), get(&quot;score&quot;))
+            else:
+                ok, msg = False, &quot;只能替自己的課程登分&quot;
+            dest = (&quot;/gradebook?course=&quot; + urllib.parse.quote(course)
+                    + &quot;&amp;msg=&quot; + urllib.parse.quote(msg))
+            self.send_response(302)
+            self.send_header(&quot;Location&quot;, dest)
+            self.end_headers()
+            return
+        if path == &quot;/addcourse&quot; and role == &quot;admin&quot;:
+            ok, msg = school.add_course(DB_PATH, get(&quot;course_id&quot;),
+                                        get(&quot;dept&quot;), get(&quot;name&quot;),
+                                        get(&quot;teacher&quot;), get(&quot;credits&quot;),
+                                        get(&quot;capacity&quot;), get(&quot;time_slot&quot;))
+            dest = &quot;/addcourse?msg=&quot; + urllib.parse.quote(msg)
+            self.send_response(302)
+            self.send_header(&quot;Location&quot;, dest)
+            self.end_headers()
+            return
+        if path == &quot;/action&quot;:
+            ok, msg = handle_action(DB_PATH, user, fields)
+            if role == &quot;admin&quot;:
+                dest_path = &quot;/requests&quot;
+            elif role == &quot;teacher&quot;:
+                dest_path = &quot;/teacher&quot;
+            else:
+                dest_path = &quot;/student&quot;
+            dest = dest_path + &quot;?msg=&quot; + urllib.parse.quote((&quot;成功：&quot; if ok else &quot;失敗：&quot;) + msg)
+            self.send_response(302)
+            self.send_header(&quot;Location&quot;, dest)
+            self.end_headers()
+            return
+        send_html(self, &quot;&lt;h2&gt;權限不足&lt;/h2&gt;&lt;p&gt;此操作僅限特定角色&lt;/p&gt;&quot;,
+                  403, role=role)
 
 
 def build_parser():
-    p = argparse.ArgumentParser(description=&quot;金大校務系統 v1.0 (stdlib only)&quot;)
+    p = argparse.ArgumentParser(description=&quot;金大校務系統 v1.3 (stdlib only)&quot;)
     p.add_argument(&quot;--serve&quot;, nargs=&quot;?&quot;, const=8080, type=int, metavar=&quot;PORT&quot;,
                    help=&quot;啟動網頁 (預設只聽 127.0.0.1, 對外用 --host 0.0.0.0)&quot;)
     p.add_argument(&quot;--port&quot;, type=int, default=None, help=&quot;同 --serve 的埠號&quot;)
@@ -253,19 +1218,38 @@ def make_demo(out_path):
     rows = &quot;&quot;.join(&quot;&lt;tr&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&quot;
                    &quot;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;/tr&gt;&quot; % c
                    for c in school.SEED_COURSES)
-    body = &quot;&quot;&quot;&lt;h1&gt;金大校務系統 v1.0 (app1 選課核心)&lt;/h1&gt;
-&lt;p&gt;純 Python 標準函式庫 + sqlite3, 不需 pip install。展示帳號: s001/1234。&lt;/p&gt;
+    users = &quot;&quot;.join(&quot;&lt;tr&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;/tr&gt;&quot; % (
+        html.escape(u[0]), html.escape(u[1]),
+        {&quot;student&quot;: &quot;學生&quot;, &quot;teacher&quot;: &quot;老師&quot;, &quot;admin&quot;: &quot;管理員&quot;}.get(u[3], u[3]))
+        for u in school.SEED_USERS)
+    body = &quot;&quot;&quot;&lt;h1&gt;金大校務系統 v1.3 (app3 學生+老師+管理員期末擴充)&lt;/h1&gt;
+&lt;p&gt;純 Python 標準函式庫 + sqlite3, 不需 pip install。展示帳號: s001/1234、t001/1234、t003/1234。&lt;/p&gt;
 &lt;h2&gt;啟動&lt;/h2&gt;&lt;pre&gt;python app.py --initdb
 python app.py --serve 8080
 # 開 http://127.0.0.1:8080/ &lt;/pre&gt;
-&lt;h2&gt;功能&lt;/h2&gt;&lt;ul&gt;&lt;li&gt;登入/登出&lt;/li&gt;&lt;li&gt;課程查詢：科系下拉選單 + 關鍵字搜尋&lt;/li&gt;
-&lt;li&gt;加選/退選, 擋修: 額滿/衝堂/學分上限(%d)/重複&lt;/li&gt;&lt;li&gt;我的課表與學分統計&lt;/li&gt;&lt;/ul&gt;
+&lt;h2&gt;展示帳號&lt;/h2&gt;&lt;table&gt;&lt;tr&gt;&lt;th&gt;帳號&lt;/th&gt;&lt;th&gt;姓名(假名)&lt;/th&gt;&lt;th&gt;角色&lt;/th&gt;&lt;/tr&gt;%s&lt;/table&gt;
+&lt;h2&gt;學生端功能&lt;/h2&gt;&lt;ul&gt;
+&lt;li&gt;課務與選課：課程查詢/加退選/擋修、我的課表、下載課綱、加簽申請、期末教學評量&lt;/li&gt;
+&lt;li&gt;成績與學籍：成績/GPA/班排名、畢業學分檢核、學籍與證件申請&lt;/li&gt;
+&lt;li&gt;出缺席與生活：出缺席查詢、請假申請、獎懲紀錄、住宿與停車證申請&lt;/li&gt;
+&lt;li&gt;財務與補助：學雜費繳費、助學貸款、獎助學金申請與進度&lt;/li&gt;
+&lt;li&gt;數位學習：教材瀏覽、作業繳交與批改回饋&lt;/li&gt;
+&lt;li&gt;一般行政：公告、個人資料維護、行政申請與回覆&lt;/li&gt;&lt;/ul&gt;
+&lt;h2&gt;老師端功能&lt;/h2&gt;&lt;ul&gt;
+&lt;li&gt;課務與選課：授課課表、修課名單、加簽審核、上傳課綱、查看教學評量回饋&lt;/li&gt;
+&lt;li&gt;成績與學籍：點名登分/改分、課程成績統計與及格統計&lt;/li&gt;
+&lt;li&gt;出缺席與生活：登記出缺席、請假審核、登錄學生生活紀錄&lt;/li&gt;
+&lt;li&gt;財務與補助：獎助學金推薦審核、檢視學生助學貸款申請&lt;/li&gt;
+&lt;li&gt;數位學習：上傳教材、建立作業、批改作業繳交&lt;/li&gt;
+&lt;li&gt;一般行政：發布公告、個人資料維護&lt;/li&gt;&lt;/ul&gt;
+&lt;h2&gt;管理員功能&lt;/h2&gt;&lt;ul&gt;&lt;li&gt;開課管理 (新增課程)&lt;/li&gt;
+&lt;li&gt;申請審核：一般行政、獎助學金、住宿、停車證、助學貸款&lt;/li&gt;&lt;/ul&gt;
 &lt;h2&gt;預設課程&lt;/h2&gt;&lt;table&gt;
 &lt;tr&gt;&lt;th&gt;課號&lt;/th&gt;&lt;th&gt;科系&lt;/th&gt;&lt;th&gt;課名&lt;/th&gt;&lt;th&gt;老師&lt;/th&gt;&lt;th&gt;學分&lt;/th&gt;&lt;th&gt;上限&lt;/th&gt;&lt;th&gt;時間&lt;/th&gt;&lt;/tr&gt;%s&lt;/table&gt;
 &lt;h2&gt;檢測報告 (test-report.txt)&lt;/h2&gt;&lt;pre&gt;%s&lt;/pre&gt;&quot;&quot;&quot; % (
-        school.MAX_CREDITS, rows, html.escape(report))
+        users, rows, html.escape(report))
     page = (&quot;&lt;!doctype html&gt;&lt;html lang=&#x27;zh-Hant&#x27;&gt;&lt;head&gt;&lt;meta charset=&#x27;utf-8&#x27;&gt;&quot;
-            &quot;&lt;title&gt;金大校務系統 v1.0 展示&lt;/title&gt;&lt;/head&gt;&lt;body&gt;%s&lt;/body&gt;&lt;/html&gt;&quot;
+            &quot;&lt;title&gt;金大校務系統 v1.3 展示&lt;/title&gt;&lt;/head&gt;&lt;body&gt;%s&lt;/body&gt;&lt;/html&gt;&quot;
             % body)
     with open(out_path, &quot;w&quot;, encoding=&quot;utf-8&quot;) as f:
         f.write(page)
@@ -275,7 +1259,7 @@ python app.py --serve 8080
 def main(argv=None):
     args = build_parser().parse_args(argv)
     if args.version:
-        print(&quot;nqu-school-app1 %s (python stdlib only)&quot; % VERSION)
+        print(&quot;nqu-school-app3 %s (python stdlib only)&quot; % VERSION)
         return 0
     if args.initdb:
         school.seed_db(DB_PATH)
@@ -286,8 +1270,10 @@ def main(argv=None):
         return 0
     port = args.serve if args.serve else args.port
     if port:
-        if not os.path.exists(DB_PATH):
+        if not os.path.exists(DB_PATH) or not school.get_user(DB_PATH, &quot;t003&quot;):
             school.seed_db(DB_PATH)
+        else:
+            school.init_db(DB_PATH)
         host = args.host
         srv = HTTPServer((host, int(port)), Handler)
         print(&quot;serving http://%s:%d/ (Ctrl-C 停止)&quot; % (host, int(port)))

@@ -1,24 +1,46 @@
-<!doctype html><html lang='zh-Hant'><head><meta charset='utf-8'><title>金大校務系統 v1.2 展示</title></head><body><h1>金大校務系統 v1.2 (app3 學生+老師+管理員)</h1>
-<p>純 Python 標準函式庫 + sqlite3, 不需 pip install。展示帳號: s001/1234。</p>
+<!doctype html><html lang='zh-Hant'><head><meta charset='utf-8'><title>金大校務系統 v1.3 展示</title></head><body><h1>金大校務系統 v1.3 (app3 學生+老師+管理員期末擴充)</h1>
+<p>純 Python 標準函式庫 + sqlite3, 不需 pip install。展示帳號: s001/1234、t001/1234、t003/1234。</p>
 <h2>啟動</h2><pre>python app.py --initdb
 python app.py --serve 8080
 # 開 http://127.0.0.1:8080/ </pre>
-<h2>功能</h2><ul><li>登入/登出</li><li>課程查詢：科系下拉選單 + 關鍵字搜尋</li>
-<li>加選/退選, 擋修: 額滿/衝堂/學分上限(25)/重複</li><li>我的課表與學分統計</li><li>我的成績：分數查詢 + 學分加權平均 + GPA (三個帳號都有預設成績)</li>
-<li>老師 (t001/t002)：我的開課 + 點名登分/改分</li>
-<li>管理員 (admin)：開課管理 (新增課程)</li></ul>
+<h2>展示帳號</h2><table><tr><th>帳號</th><th>姓名(假名)</th><th>角色</th></tr><tr><td>s001</td><td>金小奕</td><td>學生</td></tr><tr><td>s002</td><td>門小寧</td><td>學生</td></tr><tr><td>s003</td><td>沙小安</td><td>學生</td></tr><tr><td>t001</td><td>高志遠</td><td>老師</td></tr><tr><td>t002</td><td>韓美玲</td><td>老師</td></tr><tr><td>t003</td><td>許明哲</td><td>老師</td></tr><tr><td>admin</td><td>系統管理員</td><td>管理員</td></tr></table>
+<h2>學生端功能</h2><ul>
+<li>課務與選課：課程查詢/加退選/擋修、我的課表、下載課綱、加簽申請、期末教學評量</li>
+<li>成績與學籍：成績/GPA/班排名、畢業學分檢核、學籍與證件申請</li>
+<li>出缺席與生活：出缺席查詢、請假申請、獎懲紀錄、住宿與停車證申請</li>
+<li>財務與補助：學雜費繳費、助學貸款、獎助學金申請與進度</li>
+<li>數位學習：教材瀏覽、作業繳交與批改回饋</li>
+<li>一般行政：公告、個人資料維護、行政申請與回覆</li></ul>
+<h2>老師端功能</h2><ul>
+<li>課務與選課：授課課表、修課名單、加簽審核、上傳課綱、查看教學評量回饋</li>
+<li>成績與學籍：點名登分/改分、課程成績統計與及格統計</li>
+<li>出缺席與生活：登記出缺席、請假審核、登錄學生生活紀錄</li>
+<li>財務與補助：獎助學金推薦審核、檢視學生助學貸款申請</li>
+<li>數位學習：上傳教材、建立作業、批改作業繳交</li>
+<li>一般行政：發布公告、個人資料維護</li></ul>
+<h2>管理員功能</h2><ul><li>開課管理 (新增課程)</li>
+<li>申請審核：一般行政、獎助學金、住宿、停車證、助學貸款</li></ul>
 <h2>預設課程</h2><table>
-<tr><th>課號</th><th>科系</th><th>課名</th><th>老師</th><th>學分</th><th>上限</th><th>時間</th></tr><tr><td>CS101</td><td>資訊工程系</td><td>程式設計(一)</td><td>高志遠</td><td>3</td><td>2</td><td>一34</td></tr><tr><td>CS102</td><td>資訊工程系</td><td>計算機概論</td><td>林曉峰</td><td>3</td><td>30</td><td>二12</td></tr><tr><td>CS201</td><td>資訊工程系</td><td>資料結構</td><td>高志遠</td><td>3</td><td>30</td><td>一34</td></tr><tr><td>CS202</td><td>資訊工程系</td><td>離散數學</td><td>趙文琪</td><td>3</td><td>30</td><td>三34</td></tr><tr><td>CS301</td><td>資訊工程系</td><td>作業系統</td><td>蔡佩君</td><td>3</td><td>30</td><td>五34</td></tr><tr><td>CS302</td><td>資訊工程系</td><td>資料庫系統</td><td>許明哲</td><td>3</td><td>30</td><td>二34</td></tr><tr><td>EE201</td><td>電機工程系</td><td>電路學</td><td>謝宗翰</td><td>3</td><td>35</td><td>一12</td></tr><tr><td>BA201</td><td>企業管理系</td><td>企業管理概論</td><td>韓美玲</td><td>3</td><td>40</td><td>二56</td></tr><tr><td>TM301</td><td>觀光管理系</td><td>觀光行銷學</td><td>羅國華</td><td>3</td><td>40</td><td>三56</td></tr><tr><td>FS201</td><td>食品科學系</td><td>食品化學</td><td>潘淑芬</td><td>3</td><td>35</td><td>四56</td></tr><tr><td>NR201</td><td>護理系</td><td>基本護理學</td><td>蔣心怡</td><td>3</td><td>30</td><td>五12</td></tr><tr><td>HS101</td><td>社會工作系</td><td>社會工作概論</td><td>馮建國</td><td>2</td><td>45</td><td>四12</td></tr><tr><td>GE101</td><td>通識中心</td><td>金門學概論</td><td>鄭雅婷</td><td>2</td><td>50</td><td>三12</td></tr><tr><td>PE101</td><td>體育室</td><td>體育(一)</td><td>黃俊傑</td><td>1</td><td>40</td><td>四34</td></tr><tr><td>EN101</td><td>語文中心</td><td>英文(一)</td><td>劉怡君</td><td>2</td><td>40</td><td>五56</td></tr></table>
+<tr><th>課號</th><th>科系</th><th>課名</th><th>老師</th><th>學分</th><th>上限</th><th>時間</th></tr><tr><td>CS101</td><td>資訊工程系</td><td>程式設計(一)</td><td>高志遠</td><td>3</td><td>2</td><td>一34</td></tr><tr><td>CS102</td><td>資訊工程系</td><td>計算機概論</td><td>林曉峰</td><td>3</td><td>30</td><td>二12</td></tr><tr><td>CS201</td><td>資訊工程系</td><td>資料結構</td><td>高志遠</td><td>3</td><td>30</td><td>一34</td></tr><tr><td>CS202</td><td>資訊工程系</td><td>離散數學</td><td>趙文琪</td><td>3</td><td>30</td><td>三34</td></tr><tr><td>CS203</td><td>資訊工程系</td><td>Web 程式設計</td><td>高志遠</td><td>3</td><td>30</td><td>四56</td></tr><tr><td>CS301</td><td>資訊工程系</td><td>作業系統</td><td>蔡佩君</td><td>3</td><td>30</td><td>五34</td></tr><tr><td>CS302</td><td>資訊工程系</td><td>資料庫系統</td><td>許明哲</td><td>3</td><td>30</td><td>二34</td></tr><tr><td>EE201</td><td>電機工程系</td><td>電路學</td><td>謝宗翰</td><td>3</td><td>35</td><td>一12</td></tr><tr><td>BA201</td><td>企業管理系</td><td>企業管理概論</td><td>韓美玲</td><td>3</td><td>40</td><td>二56</td></tr><tr><td>TM301</td><td>觀光管理系</td><td>觀光行銷學</td><td>羅國華</td><td>3</td><td>40</td><td>三56</td></tr><tr><td>FS201</td><td>食品科學系</td><td>食品化學</td><td>潘淑芬</td><td>3</td><td>35</td><td>四56</td></tr><tr><td>NR201</td><td>護理系</td><td>基本護理學</td><td>蔣心怡</td><td>3</td><td>30</td><td>五12</td></tr><tr><td>HS101</td><td>社會工作系</td><td>社會工作概論</td><td>馮建國</td><td>2</td><td>45</td><td>四12</td></tr><tr><td>GE101</td><td>通識中心</td><td>金門學概論</td><td>鄭雅婷</td><td>2</td><td>50</td><td>三12</td></tr><tr><td>PE101</td><td>體育室</td><td>體育(一)</td><td>黃俊傑</td><td>1</td><td>40</td><td>四34</td></tr><tr><td>EN101</td><td>語文中心</td><td>英文(一)</td><td>劉怡君</td><td>2</td><td>40</td><td>五56</td></tr></table>
 <h2>檢測報告 (test-report.txt)</h2><pre>=== [1] python 版本 (stdlib only, 不需 flask) ===
 Python 3.12.10
 PASS: python 可執行
 sqlite3 ok
 PASS: sqlite3 內建可用
 === [2] app.py 基本指令 ===
-nqu-school-app3 1.2.0 (python stdlib only)
+nqu-school-app3 1.3.0 (python stdlib only)
 PASS: app.py --version
 PASS: app.py --help
 === [3] 單元測試 (不需開 server, 不需外網) ===
+test_add_request_review (test_features.ExtensionTest.test_add_request_review) ... ok
+test_announcements_and_service_requests (test_features.ExtensionTest.test_announcements_and_service_requests) ... ok
+test_attendance_leave_life (test_features.ExtensionTest.test_attendance_leave_life) ... ok
+test_dashboards (test_features.ExtensionTest.test_dashboards) ... ok
+test_dorm_parking_bills_loans_scholarships (test_features.ExtensionTest.test_dorm_parking_bills_loans_scholarships) ... ok
+test_lms_materials_assignments (test_features.ExtensionTest.test_lms_materials_assignments) ... ok
+test_rank_and_graduation_audit (test_features.ExtensionTest.test_rank_and_graduation_audit) ... ok
+test_syllabus_and_evaluations (test_features.ExtensionTest.test_syllabus_and_evaluations) ... ok
+test_teacher_account_and_profiles (test_features.ExtensionTest.test_teacher_account_and_profiles) ... ok
 test_add_course (test_school.SchoolTest.test_add_course) ... ok
 test_dept_filter (test_school.SchoolTest.test_dept_filter) ... ok
 test_drop (test_school.SchoolTest.test_drop) ... ok
@@ -36,12 +58,12 @@ test_set_score (test_school.SchoolTest.test_set_score) ... ok
 test_teacher_courses_roster (test_school.SchoolTest.test_teacher_courses_roster) ... ok
 
 ----------------------------------------------------------------------
-Ran 15 tests in 0.882s
+Ran 24 tests in 6.676s
 
 OK
 PASS: unittest 全過
 === [4] 重建資料庫 + 種子資料 ===
-已重建 C:\Users\EleenH_user\_se\homework\HW02\app3\school.db
+已重建 C:\Users\EleenH_user\Desktop\_se\homework\HW02\app3\school.db
 PASS: --initdb 重建成功
 courses: 15
 PASS: 種子課程 &gt;=10 筆
@@ -51,16 +73,18 @@ PASS: index.html 產生成功
 PASS: index.html 內容正確
 === [6] 實機 smoke: 啟動 server + 查頁面與 API (只用本機 127.0.0.1) ===
 login page ok
-PASS: /login 有登入表單
+PASS: /login 有登入表單與帳號手選
 api courses: 15
 PASS: /api/courses &gt;=10 筆
 dept filter ok: 1
 PASS: 科系過濾 API 正常
 === [7] 端到端: 登入→加選→課表→衝堂擋→退選 (經 HTTP) ===
-已重建 C:\Users\EleenH_user\_se\homework\HW02\app3\school.db
+已重建 C:\Users\EleenH_user\Desktop\_se\homework\HW02\app3\school.db
 e2e ok
 PASS: HTTP 端到端全過 (選課/衝堂/退選)
+v1.3 e2e ok
+PASS: HTTP v1.3 六大領域/角色手選端到端全過
 ------------------------------
-結果: PASS=13 FAIL=0
+結果: PASS=14 FAIL=0
 ALL CHECKS PASSED
 </pre></body></html>

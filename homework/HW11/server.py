@@ -22,6 +22,7 @@ import os
 import re
 import shutil
 import socket
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -42,6 +43,7 @@ HOMEWORK = SITE.parent
 DATA_DIR = SITE / ".data"
 DEFAULT_HOST = "0.0.0.0"
 DEFAULT_PORT = 8011
+HW02_API_VERSION = 2
 
 DEMO_MOUNTS = {
     "/demos/hw03/": HOMEWORK / "HW03" / "demo" / "site",
@@ -217,12 +219,42 @@ def hw02_db() -> Path:
     return DATA_DIR / "hw02_school.db"
 
 
+def hw02_db_is_current(db: Path) -> bool:
+    try:
+        con = sqlite3.connect(str(db))
+        try:
+            tables = {
+                row[0]
+                for row in con.execute(
+                    "SELECT name FROM sqlite_master WHERE type='table'"
+                )
+            }
+            if not {"users", "user_profiles", "lms_materials",
+                    "service_requests"} <= tables:
+                return False
+            if con.execute(
+                "SELECT 1 FROM users WHERE id='t003' AND role='teacher'"
+            ).fetchone() is None:
+                return False
+            if con.execute(
+                "SELECT 1 FROM courses WHERE id='CS203'"
+            ).fetchone() is None:
+                return False
+            return con.execute(
+                "SELECT 1 FROM enrollments WHERE student_id='s002' AND course_id='CS203'"
+            ).fetchone() is not None
+        finally:
+            con.close()
+    except sqlite3.Error:
+        return False
+
+
 def ensure_hw02_db() -> Path:
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     db = hw02_db()
-    if not db.exists():
+    if not db.exists() or not hw02_db_is_current(db):
         with BACKEND_LOCK:
-            if not db.exists():
+            if not db.exists() or not hw02_db_is_current(db):
                 hw02_module().seed_db(str(db))
     return db
 
@@ -262,6 +294,7 @@ def hw02_meta_get(query: dict):
     users = [{"id": u[0], "name": u[1], "role": u[3]} for u in school.SEED_USERS]
     return 200, {
         "ok": True,
+        "api_version": HW02_API_VERSION,
         "users": users,
         "depts": depts,
         "max_credits": school.MAX_CREDITS,
@@ -279,10 +312,16 @@ def hw02_student_get(query: dict):
     credits = school.total_credits(str(db), uid)
     grades = school.get_grades(str(db), uid)
     avg, gpa, graded = school.calc_gpa(str(db), uid)
+    syllabi = [
+        syl for syl in (
+            school.get_syllabus(str(db), c["id"]) for c in schedule
+        ) if syl
+    ]
     return 200, {
         "ok": True,
         "student": {"id": user["id"], "name": user["name"]},
         "schedule": schedule,
+        "syllabi": syllabi,
         "credits": credits,
         "max_credits": school.MAX_CREDITS,
         "grades": grades,
@@ -405,6 +444,9 @@ def hw02_score_post(data: dict):
 def hw02_course_post(data: dict):
     db = ensure_hw02_db()
     school = hw02_module()
+    user = hw02_user(db, str(data.get("uid") or ""))
+    if user.get("role") != "admin":
+        raise ApiError(400, "只有管理員可以開課")
     cid = str(data.get("cid") or "").strip()
     dept = str(data.get("dept") or "").strip()
     name = str(data.get("name") or "").strip()
@@ -431,11 +473,201 @@ def hw02_course_post(data: dict):
     return 200, {"ok": True, "message": msg, "cid": cid}
 
 
+def hw02_dashboard_get(query: dict):
+    db = ensure_hw02_db()
+    school = hw02_module()
+    uid = query.get("uid", [""])[0]
+    user = hw02_user(db, uid)
+    role = user.get("role")
+    if role == "student":
+        data = school.student_dashboard(str(db), uid)
+    elif role == "teacher":
+        data = school.teacher_dashboard(str(db), uid)
+    elif role == "admin":
+        data = school.admin_dashboard(str(db), uid)
+    else:
+        raise ApiError(400, "不支援的角色")
+    data["role"] = role
+    if role in ("teacher", "admin"):
+        data["service_queue"] = school.list_service_requests(str(db))
+    return 200, {"ok": True, **data}
+
+
 def hw02_reset_post(data: dict):
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     with BACKEND_LOCK:
         hw02_module().seed_db(str(hw02_db()))
     return 200, {"ok": True, "message": "已還原為種子資料"}
+
+
+def _str_field(data: dict, key: str, default: str = "") -> str:
+    value = data.get(key, default)
+    if value is None:
+        return default
+    return str(value).strip()
+
+
+def hw02_action_post(data: dict):
+    db = ensure_hw02_db()
+    school = hw02_module()
+    uid = _str_field(data, "uid")
+    action = _str_field(data, "action")
+    user = hw02_user(db, uid)
+    dbp = str(db)
+
+    def active(approve_key: str = "approve") -> str:
+        value = data.get(approve_key)
+        if value in (None, ""):
+            return "0"
+        if isinstance(value, bool):
+            return "1" if value else "0"
+        return str(value).strip()
+
+    if action == "select":
+        if user.get("role") != "student":
+            raise ApiError(400, "只有學生可以選課")
+        call = lambda: school.select_course(dbp, uid, _str_field(data, "cid"))
+    elif action == "drop":
+        if user.get("role") != "student":
+            raise ApiError(400, "只有學生可以退選")
+        call = lambda: school.drop_course(dbp, uid, _str_field(data, "cid"))
+    elif action == "update_profile":
+        call = lambda: school.update_profile(
+            dbp, uid, _str_field(data, "email"), _str_field(data, "phone"),
+            _str_field(data, "address"),
+        )
+    elif action == "upload_syllabus":
+        call = lambda: school.upload_syllabus(
+            dbp, uid, _str_field(data, "course_id"),
+            _str_field(data, "description"), _str_field(data, "objectives"),
+            _str_field(data, "grading"), _str_field(data, "schedule"),
+            _str_field(data, "materials"),
+        )
+    elif action == "submit_evaluation":
+        call = lambda: school.submit_evaluation(
+            dbp, uid, _str_field(data, "course_id"),
+            _str_field(data, "rating"), _str_field(data, "comment"),
+        )
+    elif action == "request_add":
+        call = lambda: school.request_add_course(
+            dbp, uid, _str_field(data, "course_id"), _str_field(data, "reason"),
+        )
+    elif action == "review_add":
+        call = lambda: school.review_add_request(
+            dbp, uid, _str_field(data, "req_id"), active(),
+            _str_field(data, "note"),
+        )
+    elif action == "record_attendance":
+        call = lambda: school.record_attendance(
+            dbp, uid, _str_field(data, "course_id"),
+            _str_field(data, "student_id"), _str_field(data, "date"),
+            _str_field(data, "status"), _str_field(data, "note"),
+        )
+    elif action == "apply_leave":
+        call = lambda: school.apply_leave(
+            dbp, uid, _str_field(data, "course_id"), _str_field(data, "date"),
+            _str_field(data, "reason"),
+        )
+    elif action == "review_leave":
+        call = lambda: school.review_leave(
+            dbp, uid, _str_field(data, "leave_id"), active(),
+            _str_field(data, "note"),
+        )
+    elif action == "add_life":
+        call = lambda: school.add_life_record(
+            dbp, uid, _str_field(data, "student_id"), _str_field(data, "kind"),
+            _str_field(data, "title"), _str_field(data, "detail"),
+            data.get("points") or 0, _str_field(data, "date"),
+        )
+    elif action == "apply_dorm":
+        call = lambda: school.apply_dorm(
+            dbp, uid, _str_field(data, "semester"), _str_field(data, "building"),
+            _str_field(data, "reason"),
+        )
+    elif action == "apply_parking":
+        call = lambda: school.apply_parking(
+            dbp, uid, _str_field(data, "vehicle_type"), _str_field(data, "plate"),
+        )
+    elif action == "pay_bill":
+        call = lambda: school.pay_bill(dbp, uid, _str_field(data, "bill_id"))
+    elif action == "apply_loan":
+        call = lambda: school.apply_loan(
+            dbp, uid, _str_field(data, "semester"), _str_field(data, "amount"),
+            _str_field(data, "note"),
+        )
+    elif action == "apply_scholarship":
+        call = lambda: school.apply_scholarship(
+            dbp, uid, _str_field(data, "scholarship_id"),
+            _str_field(data, "statement"),
+        )
+    elif action == "review_scholarship":
+        call = lambda: school.review_scholarship(
+            dbp, uid, _str_field(data, "app_id"), active(),
+            _str_field(data, "note"),
+        )
+    elif action == "add_material":
+        call = lambda: school.add_material(
+            dbp, uid, _str_field(data, "course_id"), _str_field(data, "title"),
+            _str_field(data, "kind") or "講義", _str_field(data, "content"),
+        )
+    elif action == "create_assignment":
+        call = lambda: school.create_assignment(
+            dbp, uid, _str_field(data, "course_id"), _str_field(data, "title"),
+            _str_field(data, "description"), _str_field(data, "due_date"),
+        )
+    elif action == "submit_assignment":
+        call = lambda: school.submit_assignment(
+            dbp, uid, _str_field(data, "assignment_id"),
+            _str_field(data, "content"),
+        )
+    elif action == "grade_submission":
+        call = lambda: school.grade_submission(
+            dbp, uid, _str_field(data, "submission_id"),
+            _str_field(data, "score"), _str_field(data, "feedback"),
+        )
+    elif action == "post_announcement":
+        call = lambda: school.add_announcement(
+            dbp, uid, _str_field(data, "title"), _str_field(data, "content"),
+            _str_field(data, "audience") or "all",
+        )
+    elif action == "service_request":
+        call = lambda: school.submit_service_request(
+            dbp, uid, _str_field(data, "request_type"),
+            _str_field(data, "detail"),
+        )
+    elif action == "review_service":
+        call = lambda: school.reply_service_request(
+            dbp, uid, _str_field(data, "req_id"), _str_field(data, "reply"),
+            _str_field(data, "status") or "completed",
+        )
+    elif action == "review_dorm":
+        call = lambda: school.review_dorm(
+            dbp, uid, _str_field(data, "app_id"), active(),
+            _str_field(data, "note"),
+        )
+    elif action == "review_parking":
+        call = lambda: school.review_parking(
+            dbp, uid, _str_field(data, "app_id"), active(),
+            _str_field(data, "note"),
+        )
+    elif action == "review_loan":
+        call = lambda: school.review_loan(
+            dbp, uid, _str_field(data, "app_id"), active(),
+            _str_field(data, "note"),
+        )
+    else:
+        raise ApiError(400, "不支援的操作")
+
+    if not user:
+        raise ApiError(404, "查無此帳號")
+    try:
+        with BACKEND_LOCK:
+            ok, msg = call()
+    except (sqlite3.Error, ValueError) as exc:
+        raise ApiError(400, f"操作失敗：{exc}")
+    if not ok:
+        raise ApiError(400, msg)
+    return 200, {"ok": True, "message": msg, "action": action}
 
 
 # ---------------------------------------------------------------------------
@@ -995,6 +1227,7 @@ API_GET_ROUTES = {
     "/api/scores": dino_scores_get,
     "/api/stats": dino_stats_get,
     "/api/hw02/meta": hw02_meta_get,
+    "/api/hw02/dashboard": hw02_dashboard_get,
     "/api/hw02/student": hw02_student_get,
     "/api/hw02/courses": hw02_courses_get,
     "/api/hw02/teaching": hw02_teaching_get,
@@ -1007,6 +1240,7 @@ API_POST_ROUTES = {
     "/api/hw02/drop": hw02_drop_post,
     "/api/hw02/score": hw02_score_post,
     "/api/hw02/course": hw02_course_post,
+    "/api/hw02/action": hw02_action_post,
     "/api/hw02/reset": hw02_reset_post,
     "/api/scores": dino_scores_post,
     "/api/hw10/run": hw10_run_post,

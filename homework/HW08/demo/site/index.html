@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>群組訊息 → 行動看板</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">→</div>
+        <div>
+          <h1>群組訊息 → 行動看板</h1>
+          <p class="subtitle">只留下現在要做的事；紅標快訊必須人工確認，不會自動消失。</p>
+        </div>
+      </div>
+      <div class="clock" aria-label="示範基準時間">
+        <span class="clock-label">示範基準</span>
+        <strong id="liveClock">12:30</strong>
+      </div>
+      <div class="controls" role="toolbar" aria-label="顯示與輔助控制">
+        <button type="button" class="control-btn lock-disabled" id="contrastToggle" aria-pressed="false">高對比深色</button>
+        <button type="button" class="control-btn lock-disabled" id="soundToggle" aria-pressed="false">提示音：關</button>
+        <button type="button" class="control-btn lock-disabled" id="voiceToggle" aria-pressed="false">語音：關</button>
+        <button type="button" class="control-btn lock-disabled" id="simulateBtn">模擬新快訊</button>
+        <button type="button" class="control-btn lock-disabled" id="fullscreenBtn">全螢幕</button>
+        <button type="button" class="control-btn" id="lockToggle" aria-pressed="false">鎖定操作</button>
+        <button type="button" class="control-btn lock-disabled" id="resetBtn">重設示範</button>
+      </div>
+    </header>
+
+    <section class="status-line" aria-label="看板摘要">
+      <p id="summaryText"></p>
+      <p id="toast" class="toast" role="status" aria-live="polite"></p>
+    </section>
+
+    <main class="board-grid">
+      <section class="zone zone-main" aria-labelledby="mainTitle">
+        <header class="zone-head">
+          <div>
+            <span class="zone-kicker">先看這裡</span>
+            <h2 id="mainTitle">主卡區</h2>
+          </div>
+          <span class="zone-badge" id="mainCount"></span>
+        </header>
+        <div class="main-stage" id="mainCard" aria-live="polite"></div>
+        <footer class="main-footer">
+          <div class="nav">
+            <button type="button" class="nav-btn lock-disabled" id="prevBtn" aria-label="上一張主卡">←</button>
+            <button type="button" class="nav-btn lock-disabled" id="pauseBtn" aria-pressed="false">暫停輪播</button>
+            <button type="button" class="nav-btn lock-disabled" id="nextBtn" aria-label="下一張主卡">→</button>
+          </div>
+          <div class="dots" id="dots" aria-hidden="true"></div>
+          <div class="dwell" aria-hidden="true"><span class="progress" id="progress"></span></div>
+          <p class="dwell-note">每張停留 15 秒、整卡淡入切換，不用跑馬燈。</p>
+        </footer>
+      </section>
+
+      <section class="zone zone-urgent" aria-labelledby="urgentTitle">
+        <header class="zone-head">
+          <div>
+            <span class="zone-kicker">立即確認</span>
+            <h2 id="urgentTitle">紅標快訊</h2>
+          </div>
+          <span class="zone-badge urgent-badge" id="urgentCount"></span>
+        </header>
+        <div class="urgent-list" id="urgentList"></div>
+        <p class="zone-note">需人工按「我知道了」才移除；不會自動消失或自動降級。</p>
+      </section>
+
+      <aside class="zone zone-todo" aria-labelledby="todoTitle">
+        <header class="zone-head">
+          <div>
+            <span class="zone-kicker">今天要完成</span>
+            <h2 id="todoTitle">今日待辦</h2>
+          </div>
+          <span class="zone-badge" id="todoCount"></span>
+        </header>
+        <div class="todo-summary" id="todoSummary"></div>
+        <div class="todo-list" id="todoList"></div>
+        <div class="chat-filter" id="chatSummary"></div>
+      </aside>
+    </main>
+
+    <p class="sr-only" id="announcer" aria-live="polite"></p>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

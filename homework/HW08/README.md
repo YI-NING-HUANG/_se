@@ -1,409 +1,220 @@
-# xfrescue
+# HW08：群組訊息 → 行動看板
 
-`xfrescue` 是一套用 Python 標準庫寫成的 XenForo 論壇備份工具，目標是保存 **RPG Maker Web 論壇**（`forums.rpgmakerweb.com`）在唯讀與關站前的公開內容，尤其是插件、素材與其他可下載檔案。
+把高頻、混雜的群組訊息，轉成低認知負擔、遠距可讀、不漏關鍵動作的行動看板。這個作業不是再做一個聊天室，而是替「沒有力氣一直盯著畫面」的人，把現在真正需要處理的事情留下來。
 
-它會把討論串、文章、作者、時間、原始 HTML、附件與外部檔案抓下來，最後產生一份可離線瀏覽的靜態網站。所有進度都存在 SQLite，中斷後重跑同一道命令即可續傳。
+## 動機：為什麼要減少訊息，而不是增加通知
 
-## 價值主張（對應作業需求）
+很多中高齡工作者、輪班人員或需要同時照顧工作與家庭的人，並不是不想看群組，而是群組訊息的節奏對他們不友善：
 
-**使用價值（已成立）**
+- 任務、排班與交接訊息，常常被貼圖、早安與「收到」洗到很上面。
+- 有些同事眼力較差、容易疲勞，或同時有老花、乾眼、注意力不足、手部操作不那麼靈活的情況；在強光、反光或距離較遠的工作站前，小字與一直跳動的畫面更難讀。
+- 一般聊天室把每一則訊息都當成同等重要，導致真正要「取消、改時間、換地點、快點確認」的訊息也被淹沒。
+- 如果每個通知都響、都在跑馬燈，反而增加負擔，最後使用者會把通知全部關掉。
 
-- **我自己就是使用者**：RPG Maker Web 論壇已於 2026-06-18 轉為唯讀，並將於 2026-12-11 關閉；我需要把插件、素材、教學與公告備份到本機，關站後仍能查閱。
-- **需求真實且公開**：關站消息在 RPG Maker 社群引發大量備份討論。現有方案各有缺口：`rpgmakerchat` 是線上 archive、`dragonrefuge` 是現成唯讀 app、Internet Archive 偏 WARC；本工具補上「可續傳、以檔案為中心、可自行驗證」的位置。
-- **離線真的可用**：產生的靜態網站不依賴原站，支援討論串瀏覽、附件清單與**全部文章全文搜尋**（`site/search.json` 內含 threads 與 posts，搜尋結果直接跳到 `#post-ID`）。
+所以這個專案的目標是：**把群組訊息分流成少量主卡、必須人工確認的紅標快訊，以及不占版面的每日摘要**。字要大、對比要高、沒有跑馬燈，重要訊息不會自動消失；使用者可以鎖定誤觸，也可以用鍵盤或大字按鈕操作。
 
-**商業價值（可延伸）**
+這是一個介面與流程的臨時輔助方案，不是醫療治療，也不能取代正規的視力、神經或心理支持。它不要求使用者揭露自己的身體狀況；若用於真實團隊，應由使用者自行決定是否使用大字、高對比、語音或鎖定模式，而不是把「需要輔助」變成標籤。
 
-- **可接案**：任何 XenForo 論壇在遷移、關站或改版前，都需要選擇性備份、附件盤點、離線交付與 hash 驗證。同一套流程換 forum ID、preset、站台設定即可重用。
-- **可產品化**：以「保存專案」計價（一次性掃站 + 客製靜態站 + 驗證報告），或提供定期快照、異地備份訂閱；也可作為論壇搬遷前的資料盤點工具。
-- **成本結構清楚**：單機執行、零第三方 Python 依賴、SQLite 續傳，不需要雲端基礎設施，適合個人或小型工作室接案。
+## 功能總覽
 
-## 先說清楚：這個討論串不是插件串
+| 區域 | 畫面占比 | 放什麼 | 行為 |
+| --- | --- | --- | --- |
+| 主卡區 | 約 56% | 任務交代、排班、交接、需要準備或回報的事 | 一次只顯示一張，每 15 秒整卡淡入切換；可用「上一張／下一張」或「暫停輪播」；按「完成這項」才移出 |
+| 紅標快訊 | 約 24% | 取消、改時間、緊急集合、停水、停電、電梯故障、缺貨等異動 | 紅框高對比；顯示群組原文時間與「新／已修改」；必須人工按「我知道了」，不自動消失或自動降級 |
+| 今日待辦 | 約 20% | 目前所有待辦的短清單、完成進度、被過濾的閒聊摘要 | 可直接按「完成」；下方只顯示「N 則閒聊／貼圖已過濾」，不顯示聊天內容 |
 
-指定目標：
+另外有：
 
-```text
-https://forums.rpgmakerweb.com/threads/welcome-to-rpg-maker-guild.183984/
-```
+- 高對比淺色／深色模式、全螢幕、鎖定操作。
+- 可開關提示音與語音；預設關閉，只有「新緊急／異動」或「10 分鐘內到期」才提示，不在每張卡輪播時響。
+- 「模擬新快訊」按鈕：用於展示新緊急訊息加入紅標區，以及提示音／語音開關。
+- 隱私處理：看板不顯示完整聊天脈絡或原始訊息內文；電話、信箱、LINE ID、身分證號在行動卡上會遮罩。
 
-這是 **「Welcome to RPG MAKER GUILD」公告串**，不是插件發布串。實際內容是：
+## 分流規則
 
-- 273 篇文章、14 頁
-- 26 個 asset 參照
-- 其中 18 個是論壇附件，幾乎都是 PNG/JPG 圖片
-- 1 個是 `link_only` 的外部頁面（itch.io）
-- 沒有插件 zip
+規則集中在 `msgboard/classify.py`，依下列優先順序判斷，不依賴外部模型或網路：
 
-因此本專案已把這個公告串完整備份成範例（`demo/`），但如果你要的是「所有已發布的插件檔案」，必須再 crawl 插件與資源 forum。工具已內建 preset，指令在下面。
+1. **清除貼圖與表情符號**：移除 `(貼圖)`、`(表情)` 類型文字與 emoji，再折疊空白。
+2. **純回覆／閒聊 → `chat`**：只有「收到、好的、謝謝、辛苦了、哈哈、OK、早安」等回覆，或去掉標點後只剩這類字詞，就不進看板。
+3. **緊急或異動 → `urgent`**：
+   - 明確緊急字詞：`緊急、急件、火警、停電、停水、漏水、電梯故障、意外、受傷、急救、缺貨、停課、停班`。
+   - 取消或改動：`取消、改到、改為、改成、改至、更改、延期、延後、改期、更換`，以及「時間／地點／集合／會議／活動／數量／日期／班次／截止」附近的「改、提前、取消、延後」。
+4. **任務交代 → `task`**：包含 `請、麻煩、拜託、記得、要、需、準備、回報、確認、排班、值班、交接、領取、簽名、填寫、上傳、繳交、通知、聯絡、回電、統計、整理、盤點、交給…` 等要求字詞，或同時有期限與集合／會議／上課等排程字詞。即使開頭是「收到」，只要後面有真正的任務要求，仍會留下。
+5. **其他 → `chat`**：不進主卡或紅標區，只計入閒聊摘要數量。
 
-## 為什麼不直接爬官方論壇
+### 行動卡欄位
 
-官方論壇的 `robots.txt` 目前是：
+每張卡都盡量回答「誰、什麼時候前、要做什麼、對象是誰」：
 
-```text
-User-agent: *
-Disallow: /
-Crawl-delay: 10
-```
-
-只允許 Googlebot。工具預設 `--robots respect`，會拒絕下載被 disallow 的 URL。這個限制沒有被繞過。
-
-另外，論壇將於 **2026-12-11（JST）** 關閉，2026-06-18 起唯讀。時間有限，但請不要用無限制併發去撞站。
-
-本工具採用混合來源：
-
-1. **社群 archive API**（`https://rpgmakerchat.com/api/...`）取得完整的文章文字、作者、時間與 asset URL。該站 robots 允許一般爬蟲。
-2. **官方論壇 live HTML**（可選）取得原始頁面、附件與 archive API 沒收錄的內容。
-3. **下載器**負責附件、圖片、壓縮檔、GitHub raw 等檔案，含 rate limit、重試、SHA-256 去重與續傳。
-4. **靜態網站產生器**把資料變成離線 HTML。
-
-`--robots warn` 只應用在你有權限進行的保存工作。專案不提供登入繞過、付費牆繞過或私訊存取。
-
-## 已完成的範例
-
-`demo/` 是目標公告串的實際備份：
-
-- 273 posts，全部進入離線全文搜尋索引
-- 18/26 assets 已下載（1.8 MB）
-- 7 個外部圖片仍為 pending
-- 1 個 link-only 外部頁面
-- 已產生 `demo/site/index.html` 與討論串頁面
-
-`demo_live/` 是 live HTML parser 的兩頁測試樣本，用來驗證官方論壇版型解析。兩者都被 `.gitignore` 排除，不會進 git。
-
-## 實測：社群 → 資源（2026-11-07）
-
-以 forum `28`（General Resources）實測：
-
-```bash
-python -m xfrescue --out test_resources discover --forum 28 --with-posts --max-threads 3
-python -m xfrescue --out test_resources --robots warn download --kind attachment --limit 2
-python -m xfrescue --out test_resources download --kind image --host live.staticflickr.com --limit 2
-python -m xfrescue --out test_resources build
-```
-
-結果：
-
-- 3 個討論串、817 篇文章、260 個 asset 參照。
-- 成功下載 **2 個論壇附件**（GIF/PNG）與 **2 個 Flickr 圖片**，SHA-256 驗證 4/4 通過。
-- 離線頁面已把圖片 `src` 改寫成本機 `assets/...` 路徑，關站後仍可顯示。
-- 官方論壇附件受 `robots.txt` 限制：預設 `respect` 會回報 `blocked` 並以 exit 3 結束，不會把資產誤記為損壞；`warn` 模式僅供有保存權限時使用。
-- 實測也發現並修正 MediaFire 下載頁（網址結尾看似 `.zip`，實際回傳 HTML）被誤判為可直接下載的問題；現在一律標為 link-only，只有 CDN 直連檔才下載。
-
-`test_resources/` 是本次實測產物（含已下載檔案），已列入 `.gitignore`。
-
-## 安裝
-
-需求：Python 3.11 以上。沒有第三方 Python 依賴。
-
-```bash
-python -m xfrescue --help
-```
-
-或安裝成命令：
-
-```bash
-pip install -e .
-xfrescue --help
-```
-
-### Docker
-
-```bash
-docker build -t xfrescue .
-docker run --rm -v "%cd%/archive:/data" xfrescue --out /data/archive init
-```
-
-Windows PowerShell 也可以用：
-
-```powershell
-docker run --rm -v "${PWD}/archive:/data" xfrescue --out /data/archive init
-```
-
-Git Bash 會把容器內的 `/data` 轉成 Windows 路徑；若使用 Git Bash，請加 `MSYS_NO_PATHCONV=1`：
-
-```bash
-MSYS_NO_PATHCONV=1 docker run --rm \
-  -v "C:/path/to/archive:/data" xfrescue --out /data/archive init
-```
-
-或使用 compose：
-
-```bash
-docker compose run --rm xfrescue --out /data/archive init
-```
-
-## 快速開始：備份指定討論串
-
-```bash
-python -m xfrescue --out archive init
-python -m xfrescue --out archive discover --thread 183984
-python -m xfrescue --out archive download --kind attachment
-python -m xfrescue --out archive build
-```
-
-開啟：
-
-```bash
-start archive\site\index.html
-```
-
-如果官方論壇的附件需要 live 下載，而 robots 檢查會擋下：
-
-```bash
-python -m xfrescue --out archive --robots warn download --kind attachment
-```
-
-再次提醒：`warn` 只在你確認有保存權限時使用。工具會在 stderr 印出每一個被 disallow 的 URL。
-
-## 備份插件與資源 forum
-
-只抓論壇列表與文章，不下載檔案：
-
-```bash
-python -m xfrescue --out archive discover --preset plugins --with-posts
-```
-
-下載所有已記錄的檔案：
-
-```bash
-python -m xfrescue --out archive --robots warn download
-```
-
-把插件、資源、公告 forum 都納入：
-
-```bash
-python -m xfrescue --out archive discover --preset assets --with-posts
-python -m xfrescue --out archive --robots warn download
-python -m xfrescue --out archive build
-```
-
-全站（很大，會跑很久）：
-
-```bash
-python -m xfrescue --out archive discover --all-forums --with-posts
-python -m xfrescue --out archive --robots warn download
-```
-
-全站約 151,936 個討論串、百萬級文章。請預期數天以上，並用預設的 `--delay 1.0` 或更高。中斷是安全的；重跑同一道命令會從 SQLite 續傳。
-
-### 指定 forum 或 thread
-
-```bash
-python -m xfrescue --out archive discover --forum 199 --with-posts
-python -m xfrescue --out archive discover --thread https://forums.rpgmakerweb.com/threads/183984/
-```
-
-`--thread` 與 `--forum` 都可重複指定。`--max-threads`、`--max-pages` 可限制單次工作量。
-
-### 使用 live HTML
-
-```bash
-python -m xfrescue --out archive --robots warn discover \
-  --source live \
-  --thread https://forums.rpgmakerweb.com/threads/welcome-to-rpg-maker-guild.183984/ \
-  --max-pages 3
-```
-
-live 模式會保存原始 HTML 到 `raw/live/`，並解析文章與 asset。這是 best-effort：XenForo 版型改動可能讓 parser 失效，請以測試與 `verify` 檢查。
-
-## 指令
-
-| 指令 | 用途 |
+| 欄位 | 說明 |
 | --- | --- |
-| `init` | 建立 archive 目錄與 SQLite |
-| `list-forums` | 列出已知 forum；`--refresh` 重新抓取 |
-| `discover` | 探索 thread/forum、文章與 asset URL |
-| `download` | 下載 pending asset；可限 kind/host/數量 |
-| `build` | 產生離線靜態網站 |
-| `status` | 顯示 counts、bytes、錯誤 |
-| `verify` | 檢查檔案 hash；`--fix` 把壞檔重設為 pending |
-| `export` | 匯出 forums/threads/posts/assets 為 JSONL 或 CSV |
+| 一句話動作 | 清除貼圖／emoji 後的行動句，過長截斷，保留關鍵動作 |
+| 期限 | 支援「今天、明天、後天、今晚、明早、明晚、X月X日、週X、上午／下午／晚上X點、HH:MM、X點前」；若句子同時有「今天」與後面的「12:40前」，會合併為「今天 12:40前」 |
+| 對象 | 優先抓 `@某人`、常見稱呼（王姐、組長、主任、美玲、阿明、小林等），以及「請／麻煩／通知／交給／回報給」後的對象；「跟我說」會帶入原發話者 |
+| 異動後的新時間 | 像「下午2點的會議改到3點」會優先採用「改到」後的新時間，不會把舊的下午2點當期限 |
+| 原文時間與狀態 | 保留群組原訊息時間；若訊息有修改時間，標記「已修改」並顯示原時間與修改時間；否則標記「新」 |
+| 原因 | 例如「緊急」「取消或異動」「任務交代」 |
+| 個資遮罩 | `09xx-xxx-xxx`、市話、Email、LINE ID、身分證格式會變成「[電話已隱藏]」等標記，`redacted` 標記為 true |
 
-共同參數可放在子命令前或後：
+### 過去 24 小時示範訊息（15 則）
 
-```text
---out DIR           archive 目錄（預設 ./archive）
---delay SECONDS     同一 host 的請求間隔（預設 1.0）
---timeout SECONDS   單一請求 timeout
---retries N         重試次數
---user-agent STRING 自訂 UA
---robots MODE       respect / warn / ignore（預設 respect）
--v, --verbose       詳細輸出
---archive-base URL  社群 archive API base
-```
+`msgboard/seed.py` 內建 15 則分佈在 08:05–12:25 的訊息，涵蓋貼圖、純回覆、任務、停電／停水與臨時改時間。示範基準時間為 12:30。
 
-常用 `discover` 參數：
+| # | 時間 | 發話者 | 訊息摘要 | 分類 | 看板行動卡 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 08:05 | 王姐 | 早安，今天記得帶識別證 | 主卡 | 今天記得帶識別證喔（期限：今天） |
+| 2 | 08:20 | 組長 | 緊急，明天集合地點改到 A 棟 3 樓 | 紅標 | 集合地點改到 A 棟 3 樓（緊急） |
+| 3 | 08:40 | 阿明 | 哈哈昨天貼圖太好笑 | 過濾 | 閒聊 |
+| 4 | 09:10 | 美玲 | 麻煩小林今天下午 3 點前把盤點表交給主任 | 主卡 | 對象小林，期限今天下午3點前 |
+| 5 | 09:15 | 小林 | 收到，我中午前會弄好 | 過濾 | 回覆不占看板 |
+| 6 | 09:30 | 王姐 | 今天午餐加訂便當，要的人 12:40 前跟我說 | 主卡 | 對象王姐，期限今天 12:40前 |
+| 7 | 10:05 | 美玲 | 盤點表已上傳，請大家確認 | 主卡 | 對象全體同仁，無指定期限 |
+| 8 | 10:30 | 主任 | 緊急通知，下午停水到 4 點，請先儲水 | 紅標 | 期限下午4點（緊急） |
+| 9 | 10:45 | 阿明 | 貼圖 | 過濾 | 貼圖與表情已移除 |
+| 10 | 11:00 | 王姐 | 下午 2 點會議改到 3 點（11:08 修改） | 紅標 | 已修改；期限下午3點 |
+| 11 | 11:20 | 組長 | 明天早上 8 點前回報志工排班，麻煩阿明整理名單 | 主卡 | 對象阿明，期限明天早上8點前 |
+| 12 | 11:40 | 小林 | 謝謝大家幫忙，辛苦了 | 過濾 | 閒聊 |
+| 13 | 12:05 | 主任 | 緊急，B 棟電梯故障，請改走樓梯 | 紅標 | 不自動消失，需人工確認 |
+| 14 | 12:20 | 美玲 | 便當數量改為 12 個，取消原本 15 個 | 紅標 | 取消或異動 |
+| 15 | 12:25 | 美玲 | 請阿明回電 0912-345-678 給主任確認貨況 | 主卡 | 電話顯示為 [電話已隱藏]，對象阿明 |
 
-```text
---source archive|live
---thread ID_OR_URL     可重複
---forum ID_OR_URL      可重複
---preset announcements|plugins|resources|assets|everything
---all-forums
---with-posts
---max-threads N
---max-pages N
---force                live 模式重抓
---no-raw               不存原始 JSON/HTML
-```
+驗證結果：15 則訊息 → 6 張主卡、5 則紅標、4 則閒聊／貼圖被過濾；紅標中 1 則為「已修改」，主卡中 1 則使用期限倒數（12:40 在基準時間 12:30 的 10 分鐘內）。
 
-常用 `download` 參數：
+## 無障礙與防誤觸設計
 
-```text
---kind attachment,image,archive,code,document,audio,video,page_asset
---limit N
---host HOST
---max-mb N
---dry-run
---retry-errors
-```
-
-## 輸出結構
-
-```text
-archive/
-  xfrescue.sqlite3          # 進度、metadata、asset 狀態
-  assets/                   # 實際檔案（依 host 分目錄）
-  raw/
-    archive/                # 社群 API 原始 JSON
-    live/                   # 官方論壇原始 HTML
-  site/
-    index.html
-    threads/183984/index.html
-    forums/199/index.html
-    assets.html
-    assets.csv
-    search.json
-  exports/
-```
-
-同一份檔案內容只會存一次（SHA-256 去重），DB 內不同 URL 可指向同一個 local path。
-
-## 設計與安全邊界
-
-- 只處理公開頁面；不登入、不繞過付費牆、不存取私訊。
-- 預設尊重 `robots.txt` 與 `Crawl-delay`；`--robots ignore` 只保留給明確有權限的情況。
-- 預設 1 秒/同一 host，且遇到 `429`/`503` 會退避。
-- 下載有大小上限（預設 200 MB/檔），避免誤抓巨大檔案。
-- 只保存檔案與靜態 HTML，不執行 JavaScript，也不保存完整原始 CSS/JS。
-- 外部檔案若 403/404/404，會記錄為 error，之後可用 `--retry-errors` 重試。
-- 需要登入才看得到的附件不會被下載；這是刻意設計。
-
-## 驗證
-
-```bash
-python -m unittest discover -s tests -v
-```
-
-目前 27 個測試，涵蓋分類、HTML parser、archive API、下載、robots 阻擋、SQLite、builder 與全文搜尋索引，全部使用本機 mock server，不需要網路。
-
-驗證已下載檔案：
-
-```bash
-python -m xfrescue --out archive verify
-python -m xfrescue --out archive verify --fix
-```
-
-## 已知限制
-
-- Live HTML parser 只針對目前 XenForo 版型，站方改版可能需要更新 selector。
-- JS-only 嵌入（例如部分 itch.io/YouTube 預覽）只保留連結，不保證可離線播放。
-- 不是 WARC；這是「可閱讀的靜態備份」，不是像素級完整 replay。
-- 附件若需要登入，工具不會嘗試取得。
-- 全站 crawl 的規模很大，請先從 `--preset plugins` 或單一 forum 開始。
-
-## 與 HW3（ForumKeep）的差異
-
-HW3 的定位是「任意公開論壇的通用 BFS 爬蟲」；HW8 則是「XenForo／RPG Maker Web 關站保存」的專用資料管線。以下只列不同與強化處，兩者相同的標準庫、SQLite 續傳、robots、SHA-256 去重與離線網站不再重述。
-
-| 面向 | HW3 ForumKeep | HW8 xfrescue |
-| --- | --- | --- |
-| 入口 | 任意 seed URL，沿站內連結 BFS | forum/thread ID、preset（plugins/resources/assets/everything） |
-| 主要來源 | live HTML 爬取 | 社群 archive JSON API；live XenForo HTML 可選 |
-| 資料單位 | page / queue / link / alias | forum / thread / post（作者、樓層、時間、HTML、純文字、URL） |
-| 資源判定 | 通用副檔名＋CSS 依賴 | XenForo 附件優先、GitHub blob→raw、檔案主機頁 vs CDN 直連 |
-| 離線輸出 | 重寫原始頁面 | 重建討論串分頁（50 篇/頁）、forum 頁、素材 CSV |
-| 搜尋 | 頁面級 | thread＋post 級，直接跳到 `#post-ID` |
-| 交付 | mini_forum＋test.sh E2E | 真實 273 篇 demo＋forum 28 資源實測＋Docker |
-
-### 1. 來源架構：從 live 爬取改成 archive API 優先
-
-HW3 只能從 live HTML 開始 BFS，因此遇到官方論壇 `robots.txt` 全面 `Disallow: /` 時會直接 blocked，無法取得內容。HW8 增加 `rpgmakerchat.com` 的社群 JSON archive API 作為主要來源：可取得完整文章文字、作者、時間與 asset URL，且該站允許一般爬蟲；官方論壇的 live HTML 則降為可選來源，用於需要原始頁面或 archive API 未收錄內容時。
-
-這是兩個專案最根本的差異：HW3 是「站方允許才爬得到」；HW8 是「官方不允許時，改用已存在的社群 archive，並保留禮貌性的 live 模式」。
-
-### 2. 資料模型：page 級 → post 級
-
-HW8 新增 `forums/threads/posts` 三層結構，每篇文章獨立記錄 `post_index`、`posted_at`、`content_html`、`content_text`、原始 URL 與所屬 thread。這讓 HW8 可以：
-
-- 依樓層重建討論串分頁，而不是保存一整頁混在一起的 HTML。
-- 在離線網站產生 `#post-ID` 錨點，搜尋結果可直接跳到某一篇回覆。
-- 只更新缺少頁數的 thread，不必整串重抓。
-- 輸出 assets 與 post 的關聯，顯示「這篇回覆附了哪些檔案」。
-
-HW3 的 page/queue 模型仍適合任意網站，但無法表達「第幾樓、誰在什麼時候發文」這種論壇語意；HW8 是針對這個語意重新設計 schema。
-
-### 3. 資源分類與下載：XenForo 專用強化
-
-- **附件優先**：`/attachments/`、`/data/attachments/` 直接標為 attachment（priority 0），論壇頁面、頭像、CSS/JS 等 page asset 分開處理，避免把討論串頁面誤當檔案。
-- **分享連結正規化**：GitHub `blob` 自動改寫成 `raw`；Google Drive、Dropbox 分享連結會正規化，但無法確認是直連檔者仍標為 link-only。
-- **下載頁 vs 直連檔**：HW8 會區分「檔案主機頁」與「CDN 直連檔」。例如 MediaFire 的 `/download/....zip` 雖然網址結尾是 `.zip`，實際回傳 HTML；本版已修正為 link-only，不會把 HTML 存成假 ZIP。這是本次實測社群資源區時發現並補上的。
-- **blocked 與 error 分離**：下載遇到 robots 阻擋時保留 pending、回報 blocked 數量；若全部被擋，CLI 以 exit 3 結束，不會把資產誤記成損壞。
-
-HW3 的 CSS `url(...)`／`@import` 依賴探索並沒有搬進 HW8；HW8 的目標是文章中的附件與外部檔案，不是完整前端資產鏡像。
-
-### 4. 離線網站與搜尋：重建討論串，而不是重寫原頁
-
-HW3 把抓到的原始頁面直接重寫，優點是保留頁面原貌，搜尋以「頁」為單位。HW8 則從結構化 posts 重建：
-
-- 每個討論串依 50 篇一頁產生頁碼導覽。
-- 每篇回覆下方列出該文章的下載檔案。
-- 另外產生 forum 列表、素材表 `assets.html`／`assets.csv` 與 manifest。
-- `search.json` 同時索引 **thread 與 post**；thread 結果導向討論串，post 結果導向 `#post-ID`。這是 HW8 相對 HW3 最主要的輸出強化。
-
-### 5. CLI、部署與交付差異
-
-- HW8 新增 `list-forums`、`discover --source archive|live`、`--preset`、`--max-threads/--max-pages`、`--no-raw`、`--archive-base` 等站點導向參數。
-- HW8 的 `export` 支援 forums/threads/posts/assets；HW3 是 pages/assets/links。
-- HW8 內建 `Dockerfile` 與 `docker-compose.yml`；HW3 沒有。
-- HW8 附真實 273 篇文章的 `demo/`，以及 forum 28（General Resources）的 `test_resources/` 實測；HW3 附可重現的 `mini_forum` 與 `test.sh` E2E。
-
-### 6. HW8 刻意未重複的 HW3 能力
-
-以下不是退化，而是兩個工具的目標不同：
-
-- HW3 的通用 BFS、`--allow-host`、`--path-prefix`、`--include/--exclude` 政策 DSL：HW8 不需要，因為入口已改成 forum/thread/preset。
-- HW3 的 CSS 依賴圖與原頁面 HTML 驗證：HW8 聚焦在 post 與附件，`verify` 只驗證已下載檔案。
-- HW3 的 `test.sh` 端到端本機論壇測試：HW8 改用 unittest＋mock server，並以真實 archive 做驗收。
-
-## 與現有保存方案的關係
-
-- `https://rpgmakerchat.com`：已有的完整社群 archive 與 JSON API，本工具用它取得文章內容。
-- `https://dragonrefuge.itch.io/rmw-archive`：現成的 Windows 離線 archive app，適合只想下載現成備份的人。
-- Internet Archive / Archive Team：適合 WARC 與全站鏡像。
-- 新官方論壇：`https://guild.rpgmakerofficial.com`。
-
-`xfrescue` 的定位是：**可續傳、以檔案為中心、可自行驗證的本機保存工具**，不是要取代上述方案。
+- **高對比與大字**：使用無襯線中文字體堆疊（Noto Sans TC、微軟正黑體、蘋方等）；淺色與深色模式都有粗邊框、高對比文字；主卡動作字級約 `1.9rem–3.35rem`，紅標動作約 `1.05rem–1.28rem`，重要按鈕至少 46–52px 高。
+- **不用跑馬燈**：主卡一次一張、整卡淡入切換，每張停留 15 秒；有進度條、暫停、前後切換；滑鼠移入或鍵盤聚焦時自動暫停計時，滑出才重新開始。系統設定 `prefers-reduced-motion` 時停用動畫。
+- **三區比例**：桌面版以 CSS Grid `56fr 24fr 20fr` 呈現主卡、紅標、待辦；窄於 1050px 改為單欄，頁面可捲動。
+- **操作鎖定**：「鎖定操作」後，主卡完成、待辦完成、設定與重設都停用，只保留紅標區的「我知道了」與「解除鎖定」，避免手部不靈活或經過時誤觸。解鎖後才恢復其他控制。
+- **全螢幕**：優先呼叫 Fullscreen API；若嵌入環境（例如 iframe）不允許，改用頁面內全螢幕模式，並在提示列說明。
+- **聲音與語音預設關閉**：只有使用者主動開啟後才會提示；提示路徑僅限「新緊急／異動」與「10 分鐘內到期」。主卡自動輪播不會發出聲音，閒聊與一般任務切換也不會響。瀏覽器可能因自動播放政策阻擋語音，實際裝置需再確認。
+- **手動確認**：紅標快訊必須按「我知道了」，不因時間到、輪播到下一張或重新整理而自動消失；重新整理後已確認狀態仍保留於 localStorage，可由「重設示範」還原。
+- **隱私**：看板回傳卡片時不包含原始 `body`；完整原文只存在 SQLite 的 `messages` 表供離線處理。畫面只顯示遮罩後的一句話動作、來源顯示名稱與時間狀態，不顯示完整聊天串或私人電話。示範資料也避免使用真實姓名與真實個資。
 
 ## 專案結構
 
-```text
-xfrescue/
-  cli.py          # argparse 入口
-  db.py           # SQLite schema 與 Store
-  net.py          # HTTP、rate limit、robots、重試
-  classify.py     # URL/asset 分類、GitHub blob -> raw
-  archive_api.py  # rpgmakerchat API
-  live.py         # XenForo HTML parser
-  download.py     # 下載、hash、去重、verify
-  build.py        # 靜態網站產生器
-  extract.py      # HTML link/asset 抽取與改寫
-tests/            # unittest + mock server
-Dockerfile
-docker-compose.yml
+```
+homework/HW08/
+├─ README.md
+├─ test.sh
+├─ msgboard/
+│  ├─ __init__.py       # 對外 API
+│  ├─ __main__.py       # python -m msgboard
+│  ├─ classify.py       # 規則分流、期限／對象抽取、個資遮罩
+│  ├─ store.py          # SQLite schema、訊息寫入、看板組裝、人工確認
+│  ├─ seed.py           # 15 則示範訊息與 demo payload
+│  └─ cli.py            # 命令列輸出
+├─ tools/
+│  └─ build_demo.py     # 重新產生 demo/site/data.js
+├─ tests/
+│  └─ test_msgboard.py  # 22 個 unittest
+└─ demo/site/
+   ├─ index.html        # 可直接開啟或嵌入 iframe 的示範頁
+   ├─ styles.css        # 高對比版面與三區 Grid
+   ├─ app.js            # 輪播、人工確認、鎖定、提示音／語音、全螢幕
+   └─ data.js           # 由 build_demo.py 產生的看板資料
 ```
 
-## 授權與內容權利
+## 使用方式
 
-程式碼以 MIT 釋出。論壇文章、圖片、插件與其他檔案的著作權屬於原作者；本工具只協助保存，不改變授權，也不應被用來大量再散布別人的作品。
+需求：Python 3.10+（僅用標準函式庫、SQLite 與內建 `unittest`）；示範頁不需要 npm、Node 套件或網路。
+
+### 執行測試
+
+```bash
+cd homework/HW08
+bash test.sh
+```
+
+或分開執行：
+
+```bash
+python tools/build_demo.py
+python -m unittest discover -s tests -v
+```
+
+`test.sh` 會先重建 `demo/site/data.js`，再跑 22 個測試。測試涵蓋規則分類、日期與期限抽取、個資遮罩、看板三區比例與計數、修改狀態、人工確認限制、修改訊息後重新開啟確認、24 小時時間窗、示範頁控制與 CLI 輸出。
+
+### 開啟示範
+
+直接用瀏覽器開 `demo/site/index.html`，或在 HW11 中由 `works/hw08.html` 以 iframe 載入 `../demos/hw08/`。示範頁可操作：
+
+- 完成主卡或今日待辦，觀察計數與下一張卡。
+- 按紅標快訊的「我知道了」，觀察未確認數量減少。
+- 開關提示音／語音，再按「模擬新快訊」或讓 12:40 前的待辦觸發一次 10 分鐘內提示。
+- 按「高對比深色」「全螢幕」「鎖定操作」；鎖定時只有紅標確認與解除鎖定仍可按。
+- 按「重設示範」還原完成與確認狀態（顯示與提示設定會保留）。
+
+### Python API 範例
+
+```python
+from datetime import datetime
+from msgboard import MessageStore
+
+store = MessageStore(":memory:")
+sent = datetime.fromisoformat("2026-12-27T09:10:00+08:00")
+store.ingest(
+    "m1",
+    "美玲",
+    "麻煩小林今天下午3點前把盤點表交給主任",
+    sent,
+)
+board = store.board(sent)
+print(board["summary"])
+print(board["main"][0]["action"], board["main"][0]["who"], board["main"][0]["deadline"])
+store.acknowledge("m1", "done")
+print(store.board(sent)["summary"]["done_tasks"])
+```
+
+### 命令列
+
+```bash
+python -m msgboard demo
+python -m msgboard demo --json
+```
+
+## 建置與現場驗證清單
+
+以下 15 分鐘、20 分鐘與 1 週步驟是給實際導入時的驗證流程；本專案已用 15 則種子訊息與 22 個自動測試驗證規則，示範頁也以桌面尺寸檢查過版面，但**尚未代替真實場域的照明、反光、站立距離與一週漏看紀錄**。
+
+### 15 分鐘：定義規則並用 10 則訊息驗證
+
+1. 收集團隊最近 24 小時至少 10 則群組訊息，標記每則真正需要動作的內容。
+2. 對照 `classify.py` 看是否被分成主卡、紅標或過濾；使用 `tests/test_msgboard.py` 加入遺漏字詞。
+3. 檢查每張卡是否都有「一句話動作、期限或時間、對象」；若句子同時含舊時間與新時間，確認採用的是異動後時間。
+4. 確認「收到、謝謝、貼圖、純 emoji」不會留下；真正的請求即使包在「收到」後面也會留下。
+5. 以 10 則以上訊息檢查沒有關鍵動作漏掉，再調整關鍵字或稱呼清單。
+
+### 20 分鐘：高對比版面與輪播測試
+
+1. 在實際會使用的螢幕或平板上開啟 `demo/site/index.html`，切到淺色與深色模式。
+2. 站在實際觀看距離（約 1–2 公尺）目測：主卡動作、期限、對象是否可讀；三區是否維持主卡最多、紅標其次、待辦最少。
+3. 在強光或反光環境檢查粗邊框與按鈕是否仍清楚；若反光嚴重，優先改深色模式或調整螢幕位置。
+4. 看主卡輪播至少 3 張：確認每次只換整張卡、停留 15 秒、不裁切文字、不因換頁中斷；測試暫停、前後切換與滑入暫停。
+5. 按紅標「我知道了」確認必須人工操作；切到「鎖定操作」確認其他按鈕停用、只有紅標確認與解除鎖定可用。
+6. 開啟提示音或語音一次，確認只在 10 分鐘內到期或新模擬快訊時提示；一般輪播與閒聊不會響。
+
+### 1 週：漏看紀錄與微調
+
+每天用下表記錄一次，連續 7 天；若沒有漏看也記「0」。優先處理「漏看原因」是分類錯誤或版面遮擋的項目，不要一直增加通知音。
+
+| 日期 | 漏看的訊息或動作 | 當時狀態（分類／縮放／反光／誤觸） | 原因 | 調整方式 |
+| --- | --- | --- | --- | --- |
+|  |  |  |  |  |
+|  |  |  |  |  |
+|  |  |  |  |  |
+|  |  |  |  |  |
+|  |  |  |  |  |
+|  |  |  |  |  |
+|  |  |  |  |  |
+
+一週後檢查：主卡是否仍過多（超過 5–6 張就要收緊任務判斷）、紅標是否有應降級而未降級、字級與停留秒數是否需要再放大或延長、提示聲是否造成困擾而想整體關閉。
+
+## 已知限制
+
+- 分類是透明規則，不是語意模型；反諷、否定句、專業代號或沒收進清單的稱呼可能誤判，需靠 15 分鐘驗證與一週紀錄微調。
+- 示範資料採固定基準時間 2026-12-27 12:30，方便重現截圖與測試；真即時使用時應由後端以目前時間寫入 `sent_at`、`due_at`，並定期重建看板。
+- 示範頁狀態存在瀏覽器 localStorage，只在同一瀏覽器保留；不同裝置不會同步，也不應在共用工作站保留私人資料，離開前可按「重設示範」。
+- 提示音依賴 Web Audio、語音依賴 `speechSynthesis`；不同瀏覽器、靜音設定或 iframe 權限可能不同。兩者預設關閉，且不應作為緊急通報的唯一管道。
+- 全螢幕在部分 iframe 或嵌入式瀏覽器會被拒絕，示範頁會退回頁面內全螢幕；正式部署需在主機頁面加上 fullscreen 權限。
+- 本專案未包含帳號驗證、推播伺服器或雲端同步；若接上真實群組，必須先做存取控制、資料保留期限與個資審查。

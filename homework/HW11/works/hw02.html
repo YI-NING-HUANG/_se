@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>HW2 · 校務系統 Web 應用（三個版本） · 現代軟體工程作品總覽</title>
-  <meta name="description" content="HW2（HW02）從 v1.0 到 v1.2 的校務系統：選課、擋修、成績與 GPA、老師登分、管理員開課，三個版本各自有完整測試。">
+  <meta name="description" content="HW2（HW02）從 v1.0 選課核心到 v1.3：成績與 GPA、老師登分、管理員開課，再到角色分離的學生／教師六大領域服務台與老師 t003，三個版本各有完整測試。">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <script>(function(){var t='light';try{var s=localStorage.getItem('hw11-theme');if(s==='dark'||s==='light'){t=s;}else if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}}catch(e){}document.documentElement.setAttribute('data-theme',t);document.documentElement.classList.add('js');})();</script>
@@ -34,7 +34,7 @@
       </nav>
     </div>
   </header>
-  <div class="offline-banner" role="note">目前以 <code>file://</code> 直接開啟檔案：頁面與文件可以閱讀，但互動實驗、iframe 展示與 API 需要本機伺服器。請在 <code>homework/HW11</code> 執行 <code>python server.py</code>，再開 <code>http://127.0.0.1:8011/</code>。</div>
+  <div class="offline-banner" role="note">目前以 <code>file://</code> 直接開啟檔案：頁面、文件與內建種子資料的展示（如 HW02、HW08）可直接使用；需要本機後端的互動實驗室與 API，請在 <code>homework/HW11</code> 執行 <code>python server.py</code>，再開 <code>http://127.0.0.1:8011/</code>。</div>
   <main id="main">
     <section class="work-hero">
       <div class="container">
@@ -47,12 +47,12 @@
           <div>
             <div class="work-kicker">
               <span class="week-badge">WEEK 02 · HW02</span>
-              <span class="pill">三版皆 PASS=13</span>
+              <span class="pill">app3 v1.3 · PASS=14</span>
               <span class="pill">互動展示</span>
             </div>
             <h1>校務系統 Web 應用（三個版本）</h1>
-            <p class="lede">從 v1.0 到 v1.2 的校務系統：選課、擋修、成績與 GPA、老師登分、管理員開課，三個版本各自有完整測試。</p>
-            <div class="meta-chips"><span class="meta-chip"><b>主題</b>類似金門大學校務系統的選課 Web 應用</span><span class="meta-chip"><b>技術</b>Python 標準庫、<code>sqlite3</code>、HTML/CSS/JS、Bash</span><span class="meta-chip"><b>測試</b>三個版本皆 PASS=13 FAIL=0</span><span class="meta-chip"><b>進入點</b><code>homework/HW02/app1/app.py</code>、<code>app2/</code>、<code>app3/</code></span></div>
+            <p class="lede">從 v1.0 選課核心到 v1.3：成績與 GPA、老師登分、管理員開課，再到角色分離的學生／教師六大領域服務台與老師 t003，三個版本各有完整測試。</p>
+            <div class="meta-chips"><span class="meta-chip"><b>主題</b>類似金門大學校務系統的選課 Web 應用</span><span class="meta-chip"><b>技術</b>Python 標準庫、<code>sqlite3</code>、HTML/CSS/JS、Bash</span><span class="meta-chip"><b>測試</b>app1/app2：PASS=13 FAIL=0；app3 v1.3：24 unittest、PASS=14 FAIL=0</span><span class="meta-chip"><b>進入點</b><code>homework/HW02/app1/app.py</code>、<code>app2/</code>、<code>app3/</code></span></div>
             <div class="work-actions">
               <a class="btn btn-primary" href="../docs/hw02.html">讀完整原始 README</a>
               <a class="btn btn-ghost" href="../source/HW02/">看原始碼資料夾 ↗</a>
@@ -78,18 +78,18 @@ python server.py
 <section class="interactive-section" id="lab" aria-labelledby="lab-title">
   <div class="container">
     <div class="interactive-head">
-      <p class="eyebrow">互動實驗室 · HW02 · 真實後端邏輯</p>
-      <h2 id="lab-title">校務系統 v1.2：選課、擋修、登分、開課都在這裡操作</h2>
-      <p>三個角色共用同一份 SQLite 種子資料：學生選課與看成績、老師登分、管理員開課。每個按鈕背後都是真的 Python 函式呼叫。</p>
+      <p class="eyebrow">互動實驗室 · HW02 · 真實後端＋離線展示</p>
+      <h2 id="lab-title">校務系統 v1.3：學生與教師分開的六大領域服務台</h2>
+      <p>介面依角色分離：學生選課、看成績、請假、繳費、申請補助與交作業；老師維護課綱、登分、點名、審核加簽／請假／獎助學金與批改作業；管理員開課並審核跨單位申請。本機有 <code>server.py</code> 時直接呼叫真的 <code>app3/school.py</code> 與 SQLite；沒有後端時自動改用瀏覽器內建的 v1.3 種子資料，操作規則相同，仍可直接互動。</p>
     </div>
     
-    <div class="backend-guide" data-backend-guide data-health="../api/health" role="note">
+    <div class="backend-guide" data-backend-guide data-health="../api/health" data-offline-demo data-hw02-meta="../api/hw02/meta" role="note">
       <div class="backend-guide-head">
-        <strong>完整功能需要本機後端</strong>
+        <strong>本機模式使用真實後端；沒有後端或版本過舊時自動使用內建展示資料</strong>
         <span class="status-dot" data-backend-status>檢查後端中…</span>
       </div>
       <div class="backend-guide-detail">
-        <p>學生選課／擋修、老師登分與管理員開課都直接呼叫真的 <code>app3/school.py</code> 與 SQLite；沒有後端時實驗室無法載入與操作。 靜態託管（GitHub Pages）或直接雙擊 HTML（file://）沒有這個後端；請下載 repo 後在本機啟動（在 repo 根目錄）：</p>
+        <p>本機啟動時，六大領域的查詢與操作都直接呼叫真的 <code>app3/school.py</code> 與 SQLite；若偵測到舊版本機後端（API 版本不符或缺新端點），會自動改用內建 v1.3 種子資料並在頁面上方提示，重新啟動 <code>homework/HW11/server.py</code> 即可恢復真實後端。 靜態託管（GitHub Pages）或直接雙擊 HTML（file://）時，HW02 會自動切換成瀏覽器內建的 v1.3 種子資料與相同操作規則，所有角色分頁仍可直接互動。若想改由真實 Python 後端執行，請下載 repo 後在本機啟動（在 repo 根目錄）：</p>
         <pre class="terminal-pre">cd homework/HW11
 python server.py
 # Windows 也可直接雙擊 homework\HW11\start.bat；macOS / Linux 可在 HW11 用 bash start.sh
@@ -111,7 +111,7 @@ python server.py
           <button class="role-btn" type="button" data-role="admin" aria-pressed="false">管理員</button>
         </div>
         <div class="account-switch">
-          <label class="inline-field">帳號 <select id="school-account" aria-label="選擇帳號"></select></label>
+          <label class="inline-field">手選帳號 <select id="school-account" aria-label="選擇帳號"></select></label>
           <span class="status-dot" id="school-status">連線中…</span>
           <button class="btn-mini" type="button" id="school-reset">還原種子資料</button>
         </div>
@@ -119,110 +119,73 @@ python server.py
       <div class="school-banner">
         <strong id="school-name">—</strong>
         <span id="school-role-label"></span>
-        <span class="badge">Python 標準庫 + SQLite</span>
+        <span class="badge" id="school-mode-badge">v1.3 · 連線中…</span>
       </div>
-      <div class="school-layout">
-        <div class="panel" data-role-panel="student">
-          <div class="panel-head">
-            <h3>課程目錄</h3>
-            <span class="hint" style="margin:0">GET /api/hw02/courses</span>
-          </div>
-          <div class="school-toolbar">
-            <label class="field">關鍵字
-              <input id="school-kw" type="search" placeholder="課號、課名或老師" autocomplete="off">
-            </label>
-            <label class="field">科系
-              <select id="school-dept"><option value="">全部科系</option></select>
-            </label>
-            <button class="btn btn-ghost btn-sm" type="button" id="school-clear">清除篩選</button>
-          </div>
-          <div class="school-table-wrap">
-            <table class="school-table">
-              <thead>
-                <tr><th>課號</th><th>課程</th><th>時間</th><th>學分</th><th>人數</th><th>狀態</th><th>動作</th></tr>
-              </thead>
-              <tbody id="school-courses">
-                <tr><td colspan="7" class="loading-row">載入中…</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <p class="hint">擋修規則直接來自 <code>school.py</code>：重複加選、額滿、衝堂、超過 25 學分上限都會被擋下並回傳原因。試試用 s001 加選 CS101 後再選 CS201（衝堂），或連按兩次 CS101（額滿）。</p>
-        </div>
+      <div class="offline-banner school-fallback-note" id="school-fallback-note" role="status" hidden></div>
 
-        <div class="student-side" data-role-panel="student">
-          <div class="panel">
-            <div class="panel-head">
-              <h3>我的課表</h3>
-              <span class="badge" id="school-credits">—</span>
-            </div>
-            <ul class="side-list" id="school-schedule"></ul>
-          </div>
-          <div class="panel">
-            <div class="panel-head"><h3>我的成績</h3></div>
-            <div class="grade-summary">
-              <div class="gpa-box"><strong id="school-gpa">—</strong><span>加權 GPA（4.0 制）</span></div>
-              <div class="gpa-box"><strong id="school-avg">—</strong><span>加權平均（百分制）</span></div>
-            </div>
-            <p class="hint" id="school-graded" style="margin:0 0 10px">—</p>
-            <div class="school-table-wrap">
-              <table class="school-table" style="min-width:0">
-                <thead><tr><th>課號</th><th>課程</th><th>學分</th><th>分數</th></tr></thead>
-                <tbody id="school-grades"></tbody>
-              </table>
-            </div>
-          </div>
+      <div class="panel school-role-panel" data-role-panel="student">
+        <div class="panel-head">
+          <h3>學生端 · 六大領域</h3>
+          <span class="hint" style="margin:0">學生介面與老師介面分開；登入後只能操作學生權限內的資料</span>
         </div>
-
-        <div class="panel" data-role-panel="teacher" hidden>
-          <div class="panel-head">
-            <h3>任教課程與登分</h3>
-            <span class="hint" style="margin:0" id="teacher-meta">—</span>
-          </div>
-          <div class="school-toolbar">
-            <label class="field">選擇課程 <select id="teacher-course"></select></label>
-          </div>
-          <div class="school-table-wrap">
-            <table class="school-table" style="min-width:0">
-              <thead><tr><th>學號</th><th>姓名</th><th>分數（0–100）</th><th>動作</th></tr></thead>
-              <tbody id="teacher-roster">
-                <tr><td colspan="4" class="loading-row">載入中…</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <p class="hint">老師 t001 任教 CS101 / CS201，t002 任教 BA201。登分後切到「學生」分頁選 s001 / s002 / s003，就能看到 GPA 與加權平均跟著更新。</p>
+        <div class="school-tabs" id="student-tabs" role="tablist" aria-label="學生六大領域">
+          <button class="school-tab is-active" type="button" data-role-tab="student" data-tab-key="courses">一、課務與選課</button>
+          <button class="school-tab" type="button" data-role-tab="student" data-tab-key="grades">二、成績與學籍</button>
+          <button class="school-tab" type="button" data-role-tab="student" data-tab-key="life">三、出缺席與生活</button>
+          <button class="school-tab" type="button" data-role-tab="student" data-tab-key="finance">四、財務與補助</button>
+          <button class="school-tab" type="button" data-role-tab="student" data-tab-key="lms">五、數位學習 LMS</button>
+          <button class="school-tab" type="button" data-role-tab="student" data-tab-key="admin">六、一般行政與公告</button>
         </div>
-
-        <div class="panel" data-role-panel="admin" hidden>
-          <div class="panel-head">
-            <h3>新增課程</h3>
-            <span class="hint" style="margin:0">POST /api/hw02/course</span>
-          </div>
-          <form id="admin-form" class="lab-form" novalidate>
-            <div class="form-grid">
-              <label class="field">課號 <input name="cid" placeholder="CS401" required></label>
-              <label class="field">科系 <input name="dept" placeholder="資訊工程系" required></label>
-              <label class="field">課名 <input name="name" placeholder="軟體工程" required></label>
-              <label class="field">老師 <input name="teacher" placeholder="高志遠" required></label>
-              <label class="field">學分 <input name="credits" type="number" min="1" max="6" value="3" required></label>
-              <label class="field">人數上限 <input name="capacity" type="number" min="1" max="200" value="30" required></label>
-              <label class="field">時間（星期 + 節次） <input name="time_slot" placeholder="四34" required></label>
-            </div>
-            <div class="lab-actions">
-              <button class="btn btn-primary" type="submit">開課</button>
-            </div>
-          </form>
-          <h4>目前課程清單</h4>
-          <div class="school-table-wrap">
-            <table class="school-table" style="min-width:0">
-              <thead><tr><th>課號</th><th>課名</th><th>老師</th><th>時間</th><th>學分</th><th>人數</th></tr></thead>
-              <tbody id="admin-list"><tr><td colspan="6" class="loading-row">載入中…</td></tr></tbody>
-            </table>
-          </div>
-        </div>
+        <div class="school-tab-body" id="student-view"><p class="loading-row">載入中…</p></div>
       </div>
-      <p class="hint">這個展示直接呼叫 HW02 的 <code>app3/school.py</code>，操作的是複製到 <code>HW11/.data/hw02_school.db</code> 的 SQLite 資料庫，不會改到原作業的 <code>school.db</code>；按「還原種子資料」可重建。</p>
+
+      <div class="panel school-role-panel" data-role-panel="teacher" hidden>
+        <div class="panel-head">
+          <h3>教師端 · 六大領域</h3>
+          <span class="hint" style="margin:0">老師只能登分、審核與維護自己任教的課程</span>
+        </div>
+        <div class="school-tabs" id="teacher-tabs" role="tablist" aria-label="教師六大領域">
+          <button class="school-tab is-active" type="button" data-role-tab="teacher" data-tab-key="courses">一、課務與選課</button>
+          <button class="school-tab" type="button" data-role-tab="teacher" data-tab-key="grades">二、成績與學籍</button>
+          <button class="school-tab" type="button" data-role-tab="teacher" data-tab-key="life">三、出缺席與生活</button>
+          <button class="school-tab" type="button" data-role-tab="teacher" data-tab-key="finance">四、財務與補助</button>
+          <button class="school-tab" type="button" data-role-tab="teacher" data-tab-key="lms">五、數位學習 LMS</button>
+          <button class="school-tab" type="button" data-role-tab="teacher" data-tab-key="admin">六、一般行政與公告</button>
+        </div>
+        <div class="school-tab-body" id="teacher-view"><p class="loading-row">載入中…</p></div>
+      </div>
+
+      <div class="panel school-role-panel" data-role-panel="admin" hidden>
+        <div class="panel-head">
+          <h3>管理員端 · 開課與跨單位審核</h3>
+          <span class="hint" style="margin:0">管理員不進學生／老師頁面，只處理開課與申請審核</span>
+        </div>
+        <div class="school-tabs" id="admin-tabs" role="tablist" aria-label="管理員功能">
+          <button class="school-tab is-active" type="button" data-role-tab="admin" data-tab-key="courses">課務與開課</button>
+          <button class="school-tab" type="button" data-role-tab="admin" data-tab-key="finance">財務與補助審核</button>
+          <button class="school-tab" type="button" data-role-tab="admin" data-tab-key="life">生活與住宿審核</button>
+          <button class="school-tab" type="button" data-role-tab="admin" data-tab-key="admin">公告、行政與個人資料</button>
+        </div>
+        <div class="school-tab-body" id="admin-view"><p class="loading-row">載入中…</p></div>
+      </div>
+
+      <p class="hint">本機執行 <code>python server.py</code> 時，這個展示直接呼叫 HW02 的 <code>app3/school.py</code>，資料庫是 <code>HW11/.data/hw02_school.db</code>，不會改到原作業的 <code>school.db</code>；若沒有後端（GitHub Pages 或直接開檔），會自動切換成瀏覽器內建的同一份 v1.3 種子資料與操作規則。學生 s001–s003、老師 t001–t003（含許明哲）、管理員 admin 都能用上方「手選帳號」切換；不同角色看到的頁面與可執行的功能不同，越權操作會被拒絕。</p>
     </div>
-
+    <div class="panel school-usage-guide" id="school-usage-guide">
+      <div class="panel-head">
+        <h3>建議操作方式（第一次看就上手）</h3>
+        <span class="hint" style="margin:0">三個角色、六大領域都可直接點選；變更只會影響展示資料，按「還原種子資料」可復原。</span>
+      </div>
+      <ol>
+        <li><strong>先選角色與帳號：</strong>上方切換「學生／老師／管理員」，再用「手選帳號」選 <code>s001</code>–<code>s003</code>、<code>t001</code>–<code>t003</code> 或 <code>admin</code>。看到「已載入 … 的資料」與模式標示後即可操作；頁面上方提示會說明目前使用真實後端或瀏覽器內建展示資料。</li>
+        <li><strong>學生（建議 s001）：</strong>在「一、課務與選課」看課表並按每列「看課綱」展開內容，往下查課程目錄並試加選／退選；可試 <code>CS101</code>（上限 2 人）與 <code>CS201</code>（同為一34，會被衝堂擋下）。再切「二」看成績與排名、提出行政申請；「三」看出缺席、請假與生活紀錄；「四」繳費、申請貸款或獎助學金；「五」看 s001 的 GE101／EN101 教材、繳交或重新繳交作業；「六」看公告與行政申請。切到 s002 可看到已選 CS203 與作業，s003 則有 CS201 加簽申請等待審核。</li>
+        <li><strong>老師（建議 t001 或 t003）：</strong>「一」看任教課程（t001 有 CS101、CS201、CS203；t003 有 CS302）、課綱與加簽審核；「二」選課程載入名單並輸入分數登分；「三」登記出缺席、審核請假與新增生活紀錄；「四」查看獎助學金與貸款申請；「五」新增教材／作業並批改學生繳交（t001 的 CS203 已有 s002 作業可批改）；「六」發布公告、回覆行政申請與維護個人資料。</li>
+        <li><strong>管理員：</strong>在「課務與開課」新增課程（課號 2–12 碼英數字、時間像 <code>一34</code>）；在「財務與補助審核」「生活與住宿審核」處理 s001／s002 的待審申請；在「公告、行政與個人資料」發布公告與回覆申請。</li>
+        <li><strong>模式與還原：</strong>靜態開啟（GitHub Pages／<code>file://</code>）或偵測到本機後端版本過舊時，會自動切換為瀏覽器內建種子資料並顯示提示，所有操作仍可進行；若要改用真實 Python + SQLite，請在 <code>homework/HW11</code> 執行 <code>python server.py</code> 後重新開頁。按「還原種子資料」會還原目前使用的資料庫或瀏覽器資料。</li>
+      </ol>
+      <p class="hint">操作只會寫入展示用資料庫 <code>homework/HW11/.data/hw02_school.db</code> 或此瀏覽器的 <code>localStorage</code>，不會修改 <code>homework/HW02/app3/school.db</code>。所有帳號與資料皆為虛構展示資料。</p>
+    </div>
+<script>window.HW02_OFFLINE_SEED = {"version":1,"max_credits":25,"graduation_credits":128,"tables":{"users":[{"id":"s001","name":"金小奕","password":"1234","role":"student"},{"id":"s002","name":"門小寧","password":"1234","role":"student"},{"id":"s003","name":"沙小安","password":"1234","role":"student"},{"id":"t001","name":"高志遠","password":"1234","role":"teacher"},{"id":"t002","name":"韓美玲","password":"1234","role":"teacher"},{"id":"t003","name":"許明哲","password":"1234","role":"teacher"},{"id":"admin","name":"系統管理員","password":"admin123","role":"admin"}],"courses":[{"id":"CS101","dept":"資訊工程系","name":"程式設計(一)","teacher":"高志遠","credits":3,"capacity":2,"time_slot":"一34"},{"id":"CS102","dept":"資訊工程系","name":"計算機概論","teacher":"林曉峰","credits":3,"capacity":30,"time_slot":"二12"},{"id":"CS201","dept":"資訊工程系","name":"資料結構","teacher":"高志遠","credits":3,"capacity":30,"time_slot":"一34"},{"id":"CS202","dept":"資訊工程系","name":"離散數學","teacher":"趙文琪","credits":3,"capacity":30,"time_slot":"三34"},{"id":"CS203","dept":"資訊工程系","name":"Web 程式設計","teacher":"高志遠","credits":3,"capacity":30,"time_slot":"四56"},{"id":"CS301","dept":"資訊工程系","name":"作業系統","teacher":"蔡佩君","credits":3,"capacity":30,"time_slot":"五34"},{"id":"CS302","dept":"資訊工程系","name":"資料庫系統","teacher":"許明哲","credits":3,"capacity":30,"time_slot":"二34"},{"id":"EE201","dept":"電機工程系","name":"電路學","teacher":"謝宗翰","credits":3,"capacity":35,"time_slot":"一12"},{"id":"BA201","dept":"企業管理系","name":"企業管理概論","teacher":"韓美玲","credits":3,"capacity":40,"time_slot":"二56"},{"id":"TM301","dept":"觀光管理系","name":"觀光行銷學","teacher":"羅國華","credits":3,"capacity":40,"time_slot":"三56"},{"id":"FS201","dept":"食品科學系","name":"食品化學","teacher":"潘淑芬","credits":3,"capacity":35,"time_slot":"四56"},{"id":"NR201","dept":"護理系","name":"基本護理學","teacher":"蔣心怡","credits":3,"capacity":30,"time_slot":"五12"},{"id":"HS101","dept":"社會工作系","name":"社會工作概論","teacher":"馮建國","credits":2,"capacity":45,"time_slot":"四12"},{"id":"GE101","dept":"通識中心","name":"金門學概論","teacher":"鄭雅婷","credits":2,"capacity":50,"time_slot":"三12"},{"id":"PE101","dept":"體育室","name":"體育(一)","teacher":"黃俊傑","credits":1,"capacity":40,"time_slot":"四34"},{"id":"EN101","dept":"語文中心","name":"英文(一)","teacher":"劉怡君","credits":2,"capacity":40,"time_slot":"五56"}],"enrollments":[{"student_id":"s001","course_id":"GE101","score":88},{"student_id":"s001","course_id":"EN101","score":76},{"student_id":"s002","course_id":"BA201","score":85},{"student_id":"s002","course_id":"PE101","score":90},{"student_id":"s002","course_id":"CS203","score":null},{"student_id":"s003","course_id":"GE101","score":88},{"student_id":"s003","course_id":"PE101","score":92},{"student_id":"s003","course_id":"EN101","score":76}],"user_profiles":[{"user_id":"s001","email":"s001@student.nqu.test","phone":"0912-000-001","address":"金門縣金寧鄉大學路1號","class_name":"資工一甲","department":"資訊工程系","enrollment_year":115,"updated_at":"2026-12-27T23:17:03"},{"user_id":"s002","email":"s002@student.nqu.test","phone":"0912-000-002","address":"金門縣金寧鄉大學路1號","class_name":"企管一甲","department":"企業管理系","enrollment_year":115,"updated_at":"2026-12-27T23:17:03"},{"user_id":"s003","email":"s003@student.nqu.test","phone":"0912-000-003","address":"金門縣金寧鄉大學路1號","class_name":"資工一甲","department":"資訊工程系","enrollment_year":115,"updated_at":"2026-12-27T23:17:03"},{"user_id":"t001","email":"t001@teacher.nqu.test","phone":"082-000-101","address":"金門縣金寧鄉大學路1號","class_name":"","department":"資訊工程系","enrollment_year":null,"updated_at":"2026-12-27T23:17:03"},{"user_id":"t002","email":"t002@teacher.nqu.test","phone":"082-000-102","address":"金門縣金寧鄉大學路1號","class_name":"","department":"企業管理系","enrollment_year":null,"updated_at":"2026-12-27T23:17:03"},{"user_id":"t003","email":"t003@teacher.nqu.test","phone":"082-000-103","address":"金門縣金寧鄉大學路1號","class_name":"","department":"資訊工程系","enrollment_year":null,"updated_at":"2026-12-27T23:17:03"},{"user_id":"admin","email":"admin@nqu.test","phone":"082-000-100","address":"金門縣金寧鄉大學路1號","class_name":"","department":"教務處","enrollment_year":null,"updated_at":"2026-12-27T23:17:03"}],"syllabi":[{"course_id":"CS101","description":"以 Python 建立程式設計基礎，從變數、控制結構到函式與檔案處理。","objectives":"能讀寫基礎程式、拆解問題並通過線上與紙筆測驗。","grading":"作業 30%、期中 30%、期末 40%","schedule":"第1-16週：Python 基礎、流程控制、函式、檔案、例外處理、專題。","materials":"Python 官方教學、課程講義、每週範例程式。","updated_by":"高志遠","updated_at":"2026-12-27T23:17:03"},{"course_id":"CS302","description":"關聯式資料庫設計、SQL 查詢、正規化與交易基礎。","objectives":"能設計小型資料庫並撰寫正確的 SQL 查詢。","grading":"作業 35%、專題 30%、期末 35%","schedule":"第1-16週：ER 模型、SQL、正規化、索引、交易與備份。","materials":"SQLite 文件、範例資料庫、課堂投影片。","updated_by":"許明哲","updated_at":"2026-12-27T23:17:03"},{"course_id":"BA201","description":"介紹企業管理的基本概念與個案分析。","objectives":"能運用管理職能分析日常企業個案。","grading":"個案 40%、期中 30%、期末 30%","schedule":"第1-16週：管理理論、規劃、組織、領導、控制。","materials":"個案講義、課堂活動單。","updated_by":"韓美玲","updated_at":"2026-12-27T23:17:03"},{"course_id":"CS201","description":"介紹線性資料結構、樹與圖形及其時間複雜度分析。","objectives":"能以 Python 實作常見資料結構並分析操作效能。","grading":"程式作業 40%、期中 30%、期末 30%","schedule":"第1-16週：陣列、鏈結串列、堆疊、佇列、樹、圖形與複雜度。","materials":"課程講義、鏈結串列範例程式、Big-O 對照表。","updated_by":"高志遠","updated_at":"2026-12-27T23:17:03"},{"course_id":"CS203","description":"從 HTML、CSS、JavaScript 到 Flask 建立小型動態網站。","objectives":"能完成具前端互動與後端資料存取的小型 Web 專案。","grading":"個人首頁 25%、作業 35%、期末專題 40%","schedule":"第1-16週：HTML/CSS、JavaScript、表單、Flask 路由、資料庫與部署。","materials":"MDN 文件、範例程式碼、每週練習檔案。","updated_by":"高志遠","updated_at":"2026-12-27T23:17:03"},{"course_id":"GE101","description":"認識金門的地理、歷史、聚落、飲食與社會變遷。","objectives":"能從在地觀點觀察並說明金門的文化特色與永續議題。","grading":"課堂參與 30%、觀察報告 40%、期末測驗 30%","schedule":"第1-16週：地理環境、歷史發展、聚落建築、僑鄉文化、永續發展。","materials":"課程閱讀選輯、聚落觀察指引。","updated_by":"鄭雅婷","updated_at":"2026-12-27T23:17:03"},{"course_id":"PE101","description":"建立基本體適能知識並學習常見球類與運動安全。","objectives":"能完成體適能檢測並規劃個人運動習慣。","grading":"出席與參與 60%、體適能檢測 20%、課堂報告 20%","schedule":"第1-16週：體適能、田徑、球類活動、運動傷害預防與健康管理。","materials":"體育館器材使用說明、體適能紀錄表。","updated_by":"黃俊傑","updated_at":"2026-12-27T23:17:03"},{"course_id":"EN101","description":"培養日常英文聽、說、讀、寫基礎與課堂溝通能力。","objectives":"能完成簡單自我介紹、日常對話及短篇閱讀理解。","grading":"作業 30%、口說 20%、期中 25%、期末 25%","schedule":"第1-16週：發音、基本句型、自我介紹、校園生活、短文閱讀。","materials":"課程講義、基礎文法複習表、口說練習音檔。","updated_by":"劉怡君","updated_at":"2026-12-27T23:17:03"}],"evaluations":[{"id":1,"student_id":"s002","course_id":"CS101","rating":5,"comment":"範例清楚，作業量適中。","submitted_at":"2026-12-27T23:17:03"},{"id":2,"student_id":"s002","course_id":"CS203","rating":5,"comment":"Web 範例循序漸進，對期末專題有幫助。","submitted_at":"2026-12-27T23:17:03"},{"id":3,"student_id":"s003","course_id":"CS302","rating":4,"comment":"SQL 範例實用，希望多一點索引實作。","submitted_at":"2026-12-27T23:17:03"}],"add_requests":[{"id":1,"student_id":"s003","course_id":"CS302","reason":"這學期專題需要資料庫實作能力，希望能加簽此課。","status":"pending","reviewed_by":"","review_note":"","created_at":"2026-12-27T23:17:03","reviewed_at":""},{"id":2,"student_id":"s003","course_id":"CS201","reason":"想補強資料結構基礎，請老師協助加簽。","status":"pending","reviewed_by":"","review_note":"","created_at":"2026-12-27T23:17:03","reviewed_at":""}],"attendance":[{"id":1,"student_id":"s001","course_id":"GE101","date":"2026-12-01","status":"present","note":"","recorded_by":"鄭雅婷"},{"id":2,"student_id":"s001","course_id":"GE101","date":"2026-12-08","status":"present","note":"","recorded_by":"鄭雅婷"},{"id":3,"student_id":"s002","course_id":"BA201","date":"2026-12-02","status":"present","note":"","recorded_by":"韓美玲"},{"id":4,"student_id":"s002","course_id":"BA201","date":"2026-12-09","status":"late","note":"遲到 5 分鐘","recorded_by":"韓美玲"},{"id":5,"student_id":"s002","course_id":"CS203","date":"2026-12-03","status":"present","note":"","recorded_by":"高志遠"},{"id":6,"student_id":"s003","course_id":"GE101","date":"2026-12-01","status":"present","note":"","recorded_by":"鄭雅婷"}],"leave_requests":[{"id":1,"student_id":"s002","course_id":"BA201","date":"2026-12-16","reason":"感冒就醫","status":"pending","reviewed_by":"","review_note":"","created_at":"2026-12-27T23:17:03","reviewed_at":""},{"id":2,"student_id":"s002","course_id":"CS203","date":"2026-12-17","reason":"參加校外專題說明會","status":"pending","reviewed_by":"","review_note":"","created_at":"2026-12-27T23:17:03","reviewed_at":""},{"id":3,"student_id":"s001","course_id":"GE101","date":"2026-12-15","reason":"返鄉參加家庭活動","status":"approved","reviewed_by":"鄭雅婷","review_note":"準假","created_at":"2026-12-27T23:17:03","reviewed_at":"2026-12-27T23:17:03"}],"life_records":[{"id":1,"student_id":"s001","kind":"reward","title":"校內程式競賽佳作","detail":"代表班級參加程式設計競賽獲佳作。","points":2,"date":"2026-11-20","recorded_by":"系統管理員"},{"id":2,"student_id":"s002","kind":"reward","title":"擔任班級幹部","detail":"協助班級事務運作。","points":1,"date":"2026-11-15","recorded_by":"系統管理員"},{"id":3,"student_id":"s003","kind":"penalty","title":"逾期歸還圖書","detail":"提醒後已歸還。","points":-1,"date":"2026-10-30","recorded_by":"系統管理員"}],"dorm_applications":[{"id":1,"student_id":"s001","semester":"114-2","building":"男生宿舍 A 棟","reason":"新學期住宿申請","status":"pending","created_at":"2026-12-27T23:17:03","reviewed_by":"","review_note":""},{"id":2,"student_id":"s002","semester":"114-1","building":"女生宿舍 B 棟","reason":"既有床位","status":"approved","created_at":"2026-12-27T23:17:03","reviewed_by":"系統管理員","review_note":"已配床"}],"parking_applications":[{"id":1,"student_id":"s001","vehicle_type":"機車","plate":"123-ABC","status":"pending","created_at":"2026-12-27T23:17:03","reviewed_by":"","review_note":""},{"id":2,"student_id":"s003","vehicle_type":"汽車","plate":"ABC-1234","status":"approved","created_at":"2026-12-27T23:17:03","reviewed_by":"系統管理員","review_note":"已核發"}],"bills":[{"id":1,"student_id":"s001","semester":"114-2","item":"學雜費","amount":28500,"due_date":"2027-01-05","status":"unpaid","paid_at":""},{"id":2,"student_id":"s001","semester":"114-1","item":"平安保險費","amount":500,"due_date":"2026-09-20","status":"paid","paid_at":"2026-09-12"},{"id":3,"student_id":"s002","semester":"114-2","item":"學雜費","amount":28500,"due_date":"2027-01-05","status":"paid","paid_at":"2026-12-20"},{"id":4,"student_id":"s002","semester":"114-2","item":"住宿費","amount":12000,"due_date":"2027-01-08","status":"unpaid","paid_at":""},{"id":5,"student_id":"s003","semester":"114-2","item":"學雜費","amount":28500,"due_date":"2027-01-05","status":"unpaid","paid_at":""}],"loans":[{"id":1,"student_id":"s002","semester":"114-2","amount":30000,"status":"pending","note":"課業與生活支出","created_at":"2026-12-27T23:17:03","reviewed_by":"","review_note":""}],"scholarships":[{"id":"SCH-1141","name":"清寒獎助學金","amount":20000,"deadline":"2027-01-15","description":"提供經濟不利學生生活與學習協助。","requirement":"附相關證明文件與自述。"},{"id":"SCH-1142","name":"學業優良獎學金","amount":10000,"deadline":"2027-01-10","description":"鼓勵學業表現優良學生。","requirement":"前一學期成績達 80 分以上。"},{"id":"SCH-1143","name":"服務學習獎學金","amount":5000,"deadline":"2027-01-20","description":"鼓勵積極參與校內外服務學習。","requirement":"服務時數 20 小時以上。"}],"scholarship_apps":[{"id":1,"student_id":"s001","scholarship_id":"SCH-1141","statement":"家庭近期有醫療支出，希望減輕負擔。","status":"pending","reviewed_by":"","review_note":"","created_at":"2026-12-27T23:17:03","reviewed_at":""},{"id":2,"student_id":"s002","scholarship_id":"SCH-1142","statement":"上學期成績平均 88 分，請老師協助推薦。","status":"pending","reviewed_by":"","review_note":"","created_at":"2026-12-27T23:17:03","reviewed_at":""}],"lms_materials":[{"id":1,"course_id":"CS101","title":"Python 環境安裝與第一支程式","kind":"講義","content":"安裝 Python 3.11，完成 hello.py 並執行。","uploaded_by":"高志遠","created_at":"2026-12-27T23:17:03"},{"id":2,"course_id":"CS101","title":"第一週課程公告","kind":"公告","content":"請先加入課程討論區，記得帶筆電。","uploaded_by":"高志遠","created_at":"2026-12-27T23:17:03"},{"id":3,"course_id":"CS302","title":"SQLite 範例資料庫","kind":"檔案","content":"課堂示範用 school.sqlite，包含學生與選課資料表。","uploaded_by":"許明哲","created_at":"2026-12-27T23:17:03"},{"id":4,"course_id":"BA201","title":"企業個案分析模板","kind":"講義","content":"包含問題界定、分析架構與建議格式。","uploaded_by":"韓美玲","created_at":"2026-12-27T23:17:03"},{"id":5,"course_id":"CS201","title":"資料結構與複雜度整理","kind":"講義","content":"陣列、鏈結串列、堆疊、佇列與樹狀結構的 Big-O 對照。","uploaded_by":"高志遠","created_at":"2026-12-27T23:17:03"},{"id":6,"course_id":"CS203","title":"Web 程式設計環境與範例","kind":"講義","content":"HTML、CSS、JavaScript 與 Flask 的最小範例專案。","uploaded_by":"高志遠","created_at":"2026-12-27T23:17:03"},{"id":7,"course_id":"GE101","title":"金門學導讀與課程說明","kind":"講義","content":"從金門的地理、歷史與社會變遷建立課程脈絡。","uploaded_by":"鄭雅婷","created_at":"2026-12-27T23:17:03"},{"id":8,"course_id":"PE101","title":"體育館使用與體適能檢測說明","kind":"公告","content":"上課請穿著運動服裝，並於期末前完成體適能檢測。","uploaded_by":"黃俊傑","created_at":"2026-12-27T23:17:03"},{"id":9,"course_id":"EN101","title":"Basic English Grammar Review","kind":"講義","content":"Review present simple, past simple, and common classroom expressions.","uploaded_by":"劉怡君","created_at":"2026-12-27T23:17:03"}],"lms_assignments":[{"id":1,"course_id":"CS101","title":"作業一：流程圖與基礎語法","description":"畫出一個生活中的決策流程，並完成十題基礎語法練習。","due_date":"2027-01-05","created_by":"高志遠","created_at":"2026-12-27T23:17:03"},{"id":2,"course_id":"CS302","title":"SQL 查詢練習","description":"依照題目完成 JOIN、GROUP BY 與子查詢。","due_date":"2027-01-07","created_by":"許明哲","created_at":"2026-12-27T23:17:03"},{"id":3,"course_id":"BA201","title":"個案分析報告","description":"選擇一家熟悉的企業，套用五項管理職能分析。","due_date":"2027-01-09","created_by":"韓美玲","created_at":"2026-12-27T23:17:03"},{"id":4,"course_id":"BA201","title":"課堂討論回應","description":"針對責任中心制個案寫下 200 字回應。","due_date":"2026-12-12","created_by":"韓美玲","created_at":"2026-12-27T23:17:03"},{"id":5,"course_id":"GE101","title":"金門聚落觀察小記","description":"選擇一處金門聚落，記錄建築特色與生活紋理（300 字）。","due_date":"2027-01-12","created_by":"鄭雅婷","created_at":"2026-12-27T23:17:03"},{"id":6,"course_id":"EN101","title":"英文自我介紹錄音","description":"錄製 1 分鐘英文自我介紹並繳交逐字稿。","due_date":"2027-01-14","created_by":"劉怡君","created_at":"2026-12-27T23:17:03"},{"id":7,"course_id":"CS201","title":"鏈結串列實作","description":"以 Python 實作單向鏈結串列的新增、刪除與反轉。","due_date":"2027-01-11","created_by":"高志遠","created_at":"2026-12-27T23:17:03"},{"id":8,"course_id":"CS203","title":"個人首頁設計","description":"使用 HTML、CSS 與 JavaScript 完成個人首頁。","due_date":"2027-01-16","created_by":"高志遠","created_at":"2026-12-27T23:17:03"},{"id":9,"course_id":"PE101","title":"體適能活動紀錄","description":"記錄兩週運動內容與自我檢測結果。","due_date":"2027-01-08","created_by":"黃俊傑","created_at":"2026-12-27T23:17:03"}],"lms_submissions":[{"id":1,"assignment_id":4,"student_id":"s002","content":"我認為責任中心應依可控成本分攤，並定期檢視績效。","submitted_at":"2026-12-10","score":88,"feedback":"分析有條理，可再補充具體數據。","graded_by":"韓美玲"},{"id":2,"assignment_id":5,"student_id":"s001","content":"我觀察莒光樓周邊聚落，發現洋樓與閩南建築交錯，街巷尺度親近。","submitted_at":"2026-12-18","score":90,"feedback":"觀察具體，能補上訪談或照片會更完整。","graded_by":"鄭雅婷"},{"id":3,"assignment_id":5,"student_id":"s003","content":"我以山后民俗文化村為例，整理閩南建築燕尾脊與巷弄配置。","submitted_at":"2026-12-19","score":null,"feedback":"","graded_by":""},{"id":4,"assignment_id":8,"student_id":"s002","content":"已完成個人首頁草稿，包含自我介紹、課程表與聯絡表單。","submitted_at":"2026-12-22","score":null,"feedback":"","graded_by":""}],"announcements":[{"id":1,"title":"114學年度第2學期選課時程","content":"初選即日起至 2027-01-03，加退選至 2027-01-15。","audience":"all","author":"系統管理員","created_at":"2026-12-27T23:17:03"},{"id":2,"title":"期末教學評量開放中","content":"請學生於 2027-01-10 前完成各科教學評量。","audience":"student","author":"系統管理員","created_at":"2026-12-27T23:17:03"},{"id":3,"title":"期末成績登錄提醒","content":"教師請於 2027-01-18 前完成成績登錄。","audience":"teacher","author":"系統管理員","created_at":"2026-12-27T23:17:03"}],"service_requests":[{"id":1,"user_id":"s001","role":"student","request_type":"在學證明","detail":"申請2份在學證明。","status":"pending","reply":"","handled_by":"","created_at":"2026-12-27T23:17:03","handled_at":""},{"id":2,"user_id":"s002","role":"student","request_type":"成績單","detail":"申請中文成績單1份。","status":"completed","reply":"已可至教務處領取。","handled_by":"系統管理員","created_at":"2026-12-27T23:17:03","handled_at":"2026-12-27T23:17:03"},{"id":3,"user_id":"t001","role":"teacher","request_type":"教室設備","detail":"申請借用單槍投影機一次。","status":"pending","reply":"","handled_by":"","created_at":"2026-12-27T23:17:03","handled_at":""}]},"signature":"4fc7d1b510e92890"};</script>
   </div>
 </section>
 
@@ -231,17 +194,21 @@ python server.py
       <div class="container">
         <article class="prose" aria-label="本週重點整理">
           <h3 id="ov-專案簡介">專案簡介</h3>
-<p>以 Python 標準庫 + SQLite 實作選課系統，不需要 <code>pip install</code>。專案採版本演進：每一版都有獨立資料夾、獨立測試與前一版回歸測試，確保新增功能不會破壞選課核心。</p>
+<p>以 Python 標準庫 + SQLite 實作校務系統，不需要 <code>pip install</code>。專案採版本演進：每一版都有獨立資料夾、獨立測試與前一版回歸測試，確保新增功能不會破壞選課核心；最新 v1.3 再把學生端與教師端分成各自獨立的六大領域服務台，並加入老師帳號 <code>t003</code>（許明哲）與完整種子資料。</p>
 <blockquote><p>個資聲明：本專案所有人名皆為虛構假名，與現實人物無關；<br>課程橫跨多系所，取材自綜合型大學常見開課。</p></blockquote>
 <h3 id="ov-版本對照">版本對照</h3>
-<div class="table-wrap"><table><thead><tr><th>版</th><th>資料夾</th><th>測試入口</th><th>內容</th><th>結果</th></tr></thead><tbody><tr><td>v1.0</td><td><code>app1/</code></td><td><code>test/test.sh</code></td><td>選課核心：登入、課程查詢/搜尋、加選/退選、擋修（額滿/衝堂/學分上限/重複）、我的課表</td><td>PASS=13 FAIL=0</td></tr><tr><td>v1.1</td><td><code>app2/</code></td><td><code>test/test2.sh</code></td><td>v1.0 + 我的成績（分數/等第/加權平均/GPA）+ <code>/api/grades</code>，含 v1.0 回歸</td><td>PASS=13 FAIL=0</td></tr><tr><td>v1.2</td><td><code>app3/</code></td><td><code>test/test3.sh</code></td><td>v1.1 + 老師登分/改分 + 管理員開課，導覽按角色顯示，含回歸</td><td>PASS=13 FAIL=0</td></tr><tr><td>展示</td><td><code>docs/</code></td><td>—</td><td>靜態展示頁；<code>python docs/build.py</code> 可重建</td><td>已產生</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>版</th><th>資料夾</th><th>測試入口</th><th>內容</th><th>結果</th></tr></thead><tbody><tr><td>v1.0</td><td><code>app1/</code></td><td><code>test/test.sh</code></td><td>選課核心：登入、課程查詢/搜尋、加選/退選、擋修（額滿/衝堂/學分上限/重複）、我的課表</td><td>PASS=13 FAIL=0</td></tr><tr><td>v1.1</td><td><code>app2/</code></td><td><code>test/test2.sh</code></td><td>v1.0 + 我的成績（分數/等第/加權平均/GPA）+ <code>/api/grades</code>，含 v1.0 回歸</td><td>PASS=13 FAIL=0</td></tr><tr><td>v1.3</td><td><code>app3/</code></td><td><code>test/test3.sh</code></td><td>角色分離的學生／教師六大領域、舊版功能回歸、老師登分與 t003、管理員開課與審核</td><td>24 unittest、PASS=14 FAIL=0</td></tr><tr><td>展示</td><td><code>docs/</code></td><td>—</td><td>v1.3 靜態展示頁；<code>python docs/build.py</code> 可重建</td><td>已產生</td></tr></tbody></table></div>
+<h3 id="ov-六大領域與角色分離">六大領域與角色分離</h3>
+<ul><li><strong>一、課務與選課</strong>：課程查詢、加退選擋修、個人課表、課綱、教學評量、加簽申請與審核。</li><li><strong>二、成績與學籍</strong>：成績／GPA／班排名、畢業學分稽核、教師登分與課程統計、在學證明等學籍申請。</li><li><strong>三、出缺席與生活</strong>：點名、請假申請與審核、獎懲生活紀錄、住宿與停車證申請。</li><li><strong>四、財務與補助</strong>：繳費單、助學貸款、獎助學金申請與推薦／審核。</li><li><strong>五、數位學習 LMS</strong>：教材上傳、作業建置、繳交與批改。</li><li><strong>六、一般行政與公告</strong>：依角色發布公告、行政申請與回覆、個人資料維護。</li></ul>
+<p>學生與教師各自有獨立頁面：學生看不到老師的登分／審核介面，老師也進不了學生的學習中心；管理員只處理開課與跨單位審核。所有函式都會在後端檢查角色、課程擁有權與申請狀態，越權操作回傳拒絕原因。</p>
 <h3 id="ov-快速開始">快速開始</h3>
-<p>在 repo 根目錄執行（以 v1.0 為例）：</p>
-<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#ov-code-1" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="ov-code-1">python homework/HW02/app1/app.py --initdb
-python homework/HW02/app1/app.py --serve 8080
-# 開 http://127.0.0.1:8080/
-# 帳號 s001、密碼 1234</code></pre></div>
-<p>免跑 server 也能看：雙擊 <code>homework/HW02/app1/index.html</code>。</p>
+<p>在 repo 根目錄執行：</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#ov-code-1" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="ov-code-1"># 最新 v1.3（學生 s001–s003、老師 t001–t003、管理員 admin）
+python homework/HW02/app3/app.py --initdb
+python homework/HW02/app3/app.py --serve 8080
+# 開 http://127.0.0.1:8080/login
+# 登入頁提供「展示帳號快速登入（手選角色帳號）」，密碼：師生 1234、admin/admin123</code></pre></div>
+<p>免跑 server 也能看靜態展示：雙擊 <code>homework/HW02/docs/index.html</code>。</p>
 <p>一次跑完三個版本的回歸測試：</p>
 <div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#ov-code-2" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="ov-code-2">bash homework/HW02/test/test-all.sh</code></pre></div>
 <h3 id="ov-版本門檻">版本門檻</h3>
@@ -250,19 +217,19 @@ python homework/HW02/app1/app.py --serve 8080
 <div class="code-block"><div class="code-head"><span>text</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#ov-code-3" data-copy-msg="已複製 text 程式碼">複製</button></div><pre><code id="ov-code-3">homework/HW02/
   app1/       # v1.0 選課核心
   app2/       # v1.1 成績與 GPA
-  app3/       # v1.2 老師登分與管理員開課
+  app3/       # v1.3 角色分離六大領域 + 老師登分/管理員審核
   docs/       # 靜態展示頁（非版本）
   test/       # test.sh、test2.sh、test3.sh、test-all.sh</code></pre></div>
 <h3 id="ov-測試與成果">測試與成果</h3>
-<p>三個版本皆為 <strong>PASS=13 FAIL=0，ALL CHECKS PASSED</strong>。測試分門別類收在 <code>test/</code>，<code>test-all.sh</code> 可一次全跑，詳見 <code>test/README.md</code>。</p>
+<ul><li>app1、app2：各 <strong>PASS=13 FAIL=0，ALL CHECKS PASSED</strong>。</li><li>app3：舊有 15 個 unittest + 新功能 9 個 unittest，共 <strong>24 個通過</strong>；<code>bash homework/HW02/app3/test.sh</code> 顯示 <strong>PASS=14 FAIL=0，ALL CHECKS PASSED</strong>，含 v1.0/v1.1 回歸、v1.2 老師登分／管理員開課，以及 v1.3 角色分離、快速登入、學生與教師六大領域的 HTTP e2e 測試。</li><li>測試入口與報告說明見 <code>homework/HW02/test/README.md</code>、<code>app3/test-report.txt</code>。</li></ul>
 <h3 id="ov-限制與備註">限制與備註</h3>
-<ul><li>以教學與展示為目的，沒有正式的身分驗證、密碼雜湊或權限控管。</li><li>資料庫為本機 SQLite 檔案，不適合直接當成正式校務系統部署。</li><li><strong>完整功能開法</strong>：互動實驗室直接呼叫真的 <code>app3/school.py</code>，需要本機後端；在 <code>homework/HW11</code>執行 <code>python server.py</code> 後開 <code>http://127.0.0.1:8011/works/hw02.html</code>（GitHub Pages 只有靜態展示）。</li></ul>
+<ul><li>以教學與展示為目的，密碼以明碼存於種子 SQLite，沒有正式身分驗證、密碼雜湊或 CSRF 防護。</li><li>資料庫為本機 SQLite 檔案，不適合直接當成正式校務系統部署。</li><li><strong>本機後端模式</strong>：在 <code>homework/HW11</code> 執行 <code>python server.py</code> 後開<code>http://127.0.0.1:8011/works/hw02.html</code>，互動實驗室會直接呼叫真的 <code>app3/school.py</code> 與<code>HW11/.data/hw02_school.db</code>（舊 schema 或缺少 CS203 種子時會自動重建為 v1.3 種子資料），不會改到原作業的<code>school.db</code>。前端以 <code>api_version</code> 握手驗證後端版本；若 8011 上仍有舊版程式或缺少新端點，會自動切到離線示範並顯示提示，不需使用者手動設定。</li><li><strong>靜態展示模式</strong>：GitHub Pages 或直接雙擊 HTML（<code>file://</code>）沒有 Python 後端時，HW02 展示頁會自動切換成瀏覽器內建的同一份 v1.3 種子資料與相同加退選、登分、申請、審核規則，仍可直接操作；上方可用角色切換與「手選帳號」選 <code>s001</code>–<code>s003</code>、<code>t001</code>–<code>t003</code>（含許明哲）或 <code>admin</code>，操作結果存在瀏覽器 <code>localStorage</code>，按「還原種子資料」可回到初始狀態。</li><li><strong>展示種子資料</strong>：16 門課程，<code>t001</code> 任教 CS101／CS201／CS203（Web 程式設計），<code>s002</code> 已選CS203；學生所選課程皆有課綱與 LMS 教材／作業，另有 s002 待審助學貸款與 BA201／CS203 請假、s003 的 CS302／CS201 加簽申請，方便展示各角色待辦與審核。頁面底部附「建議操作方式」與展示模式說明。</li></ul>
 <h3 id="ov-補充原始題目對照">補充：原始題目對照</h3>
-<ul><li><strong>原始題目重點（依 HW02/README.md 的版本門檻）</strong>：校務系統分三版演進（v1.0 選課核心 → v1.1 成績／GPA → v1.2 老師登分與管理員開課）；每版都要有自己的 <code>test.sh</code>／<code>test-report.txt</code>，該版全過才能開下一版，且下一版要含上一版回歸測試。</li><li><strong>本頁已呈現</strong>：上方實驗室直接呼叫真的 v1.2 <code>app3/school.py</code>，可操作學生選課／擋修／課表／成績、老師登分與管理員開課；資料寫在 HW11 的 SQLite，不會改到原作業資料。</li><li><strong>未直接呈現</strong>：v1.0、v1.1 的獨立介面與三份版本測試報告不在此重播；請看原始碼資料夾與 <code>test/</code> 的 <code>test.sh</code>、<code>test2.sh</code>、<code>test3.sh</code>、<code>test-all.sh</code>。</li></ul>
+<ul><li><strong>原始題目重點（依 HW02/README.md 的版本門檻）</strong>：校務系統分三版演進（v1.0 選課核心 → v1.1 成績／GPA → v1.3 角色分離六大領域）；每版都要有自己的 <code>test.sh</code>／<code>test-report.txt</code>，該版全過才能開下一版，且下一版要含上一版回歸測試。</li><li><strong>本頁已呈現</strong>：上方實驗室直接呼叫真的 v1.3 <code>app3/school.py</code>，可切換學生 <code>s001</code>–<code>s003</code>、老師 <code>t001</code>–<code>t003</code> 與 <code>admin</code>。學生端與教師端各有六大領域（課務與選課、成績與學籍、出缺席與生活、財務與補助、數位學習 LMS、一般行政與公告），操作涵蓋加退選擋修、登分、課綱、評量、加簽、點名、請假、住宿停車、繳費貸款獎助學金、教材作業批改與公告審核；資料寫在 HW11 的 SQLite，不會改到原作業資料。</li><li><strong>未直接呈現</strong>：v1.0、v1.1 的獨立介面與三份版本測試報告不在此重播；請看原始碼資料夾與 <code>test/</code> 的 <code>test.sh</code>、<code>test2.sh</code>、<code>test3.sh</code>、<code>test-all.sh</code>。完整 app3 測試結果為 24 個 unittest 通過、<code>PASS=14 FAIL=0</code>。</li></ul>
         </article>
         <aside class="toc" aria-label="本頁目錄">
           <p class="toc-title">本頁目錄</p>
-          <ul><li class="toc-sub"><a href="#ov-專案簡介">專案簡介</a></li><li class="toc-sub"><a href="#ov-版本對照">版本對照</a></li><li class="toc-sub"><a href="#ov-快速開始">快速開始</a></li><li class="toc-sub"><a href="#ov-版本門檻">版本門檻</a></li><li class="toc-sub"><a href="#ov-專案結構">專案結構</a></li><li class="toc-sub"><a href="#ov-測試與成果">測試與成果</a></li><li class="toc-sub"><a href="#ov-限制與備註">限制與備註</a></li><li class="toc-sub"><a href="#ov-補充原始題目對照">補充：原始題目對照</a></li></ul>
+          <ul><li class="toc-sub"><a href="#ov-專案簡介">專案簡介</a></li><li class="toc-sub"><a href="#ov-版本對照">版本對照</a></li><li class="toc-sub"><a href="#ov-六大領域與角色分離">六大領域與角色分離</a></li><li class="toc-sub"><a href="#ov-快速開始">快速開始</a></li><li class="toc-sub"><a href="#ov-版本門檻">版本門檻</a></li><li class="toc-sub"><a href="#ov-專案結構">專案結構</a></li><li class="toc-sub"><a href="#ov-測試與成果">測試與成果</a></li><li class="toc-sub"><a href="#ov-限制與備註">限制與備註</a></li><li class="toc-sub"><a href="#ov-補充原始題目對照">補充：原始題目對照</a></li></ul>
           <div class="toc-links"><a href="../docs/hw02.html">完整原始 README →</a><a href="../source/HW02/">原始碼資料夾 →</a><a href="../index.html#catalog">回作品目錄 →</a></div>
         </aside>
       </div>
@@ -285,6 +252,7 @@ python homework/HW02/app1/app.py --serve 8080
     </div>
   </footer>
   <script src="../assets/app.js"></script>
+  <script src="../assets/hw02-offline.js"></script>
   <script src="../assets/hw02.js"></script>
 </body>
 </html>

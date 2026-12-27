@@ -34,7 +34,7 @@
       </nav>
     </div>
   </header>
-  <div class="offline-banner" role="note">目前以 <code>file://</code> 直接開啟檔案：頁面與文件可以閱讀，但互動實驗、iframe 展示與 API 需要本機伺服器。請在 <code>homework/HW11</code> 執行 <code>python server.py</code>，再開 <code>http://127.0.0.1:8011/</code>。</div>
+  <div class="offline-banner" role="note">目前以 <code>file://</code> 直接開啟檔案：頁面、文件與內建種子資料的展示（如 HW02、HW08）可直接使用；需要本機後端的互動實驗室與 API，請在 <code>homework/HW11</code> 執行 <code>python server.py</code>，再開 <code>http://127.0.0.1:8011/</code>。</div>
   <main id="main">
     <section class="work-hero">
       <div class="container">
@@ -55,20 +55,26 @@
 <p>執行方式（每版相同，統一入口在 <code>test/</code>）：</p>
 <div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-1" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="doc-code-1">bash homework/HW02/test/test.sh    # v1.0 (app1)
 bash homework/HW02/test/test2.sh   # v1.1 (app2)
-bash homework/HW02/test/test3.sh   # v1.2 (app3)
+bash homework/HW02/test/test3.sh   # v1.3 (app3)
 bash homework/HW02/test/test-all.sh  # 一次全跑</code></pre></div>
 <h2 id="doc-版本對照">版本對照</h2>
-<div class="table-wrap"><table><thead><tr><th>版</th><th>資料夾</th><th>測試入口</th><th>測試結果</th><th>內容</th></tr></thead><tbody><tr><td>v1.0 主要功能</td><td><code>app1/</code></td><td><code>test/test.sh</code></td><td><code>test/test-report.txt</code></td><td>選課核心：登入、課程查詢/搜尋、加選/退選、擋修（額滿/衝堂/學分上限/重複）、我的課表</td></tr><tr><td>v1.1</td><td><code>app2/</code></td><td><code>test/test2.sh</code></td><td><code>test/test-report2.txt</code></td><td>= app1 + 我的成績（分數/等第/加權平均/GPA）+ <code>/api/grades</code>，含 app1 回歸</td></tr><tr><td>v1.2</td><td><code>app3/</code></td><td><code>test/test3.sh</code></td><td><code>test/test-report3.txt</code></td><td>= app2 + 老師登分/改分 + 管理員開課，導覽按角色顯示，含回歸</td></tr><tr><td>展示（非版本）</td><td><code>docs/</code></td><td>—</td><td>—</td><td>靜態展示頁：雙擊或 Pages 連結可看；<code>python docs/build.py</code> 重建</td></tr></tbody></table></div>
-<blockquote><p>測試分門別類收在 <code>test/</code>：<code>test.sh</code>=v1.0、<code>test2.sh</code>=v1.1、<code>test3.sh</code>=v1.2，<br><code>test-all.sh</code> 一次全跑，詳見 <code>test/README.md</code>。</p></blockquote>
+<div class="table-wrap"><table><thead><tr><th>版</th><th>資料夾</th><th>測試入口</th><th>測試結果</th><th>內容</th></tr></thead><tbody><tr><td>v1.0 主要功能</td><td><code>app1/</code></td><td><code>test/test.sh</code></td><td><code>test/test-report.txt</code></td><td>選課核心：登入、課程查詢/搜尋、加選/退選、擋修（額滿/衝堂/學分上限/重複）、我的課表</td></tr><tr><td>v1.1</td><td><code>app2/</code></td><td><code>test/test2.sh</code></td><td><code>test/test-report2.txt</code></td><td>= app1 + 我的成績（分數/等第/加權平均/GPA）+ <code>/api/grades</code>，含 app1 回歸</td></tr><tr><td>v1.2</td><td><code>app3/</code>（中間版）</td><td><code>test/test3.sh</code></td><td><code>test/test-report3.txt</code></td><td>= app2 + 老師登分/改分 + 管理員開課，導覽按角色顯示，含回歸</td></tr><tr><td>v1.3 期末擴充（目前）</td><td><code>app3/</code></td><td><code>test/test3.sh</code></td><td><code>test/test-report3.txt</code></td><td>新增老師 <code>t003</code>、登入快速手選帳號、學生／老師介面分流；六大領域（課務選課、成績學籍、出缺席生活、財務補助、LMS、一般行政）師生功能；24 單元測試 + 14 檢查 PASS=14 FAIL=0</td></tr><tr><td>展示（非版本）</td><td><code>docs/</code></td><td>—</td><td>—</td><td>靜態展示頁：雙擊或 Pages 連結可看；<code>python docs/build.py</code> 重建</td></tr></tbody></table></div>
+<blockquote><p>測試分門別類收在 <code>test/</code>：<code>test.sh</code>=v1.0、<code>test2.sh</code>=v1.1、<code>test3.sh</code>=v1.2→v1.3 的 app3 最新版，<br><code>test-all.sh</code> 一次全跑，詳見 <code>test/README.md</code>。</p></blockquote>
+<h2 id="doc-app3-v13-快速開始老師用">app3 v1.3 快速開始（老師用）</h2>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-2" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="doc-code-2">python homework/HW02/app3/app.py --initdb
+python homework/HW02/app3/app.py --serve 8080
+# 開 http://127.0.0.1:8080/ ，可手選 s001/1234（學生）或 t003/1234（老師）
+# 免跑 server 也能看：雙擊 homework/HW02/app3/index.html 或 homework/HW02/docs/index.html</code></pre></div>
+<blockquote><p>v1.3 展示種子資料已擴充為 16 門課程：<code>t001</code> 任教 CS101/CS201/CS203（Web 程式設計），<br><code>s002</code> 已選 CS203；<code>s001</code>/<code>s002</code>/<code>s003</code> 皆有對應課程的課綱、LMS 教材與作業，<br>另有 <code>s002</code> 待審助學貸款與 <code>s003</code> CS201 加簽申請。完整帳號與資料說明見<br><code>homework/HW02/app3/README.md</code>。</p></blockquote>
 <h2 id="doc-app1-快速開始老師用">app1 快速開始（老師用）</h2>
-<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-2" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="doc-code-2">python homework/HW02/app1/app.py --initdb
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-3" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="doc-code-3">python homework/HW02/app1/app.py --initdb
 python homework/HW02/app1/app.py --serve 8080
 # 開 http://127.0.0.1:8080/ ，帳號 s001 密碼 1234
 # 免跑 server 也能看：雙擊 homework/HW02/app1/index.html</code></pre></div>
         </article>
         <aside class="toc" aria-label="文件目錄">
           <p class="toc-title">文件目錄</p>
-          <ul><li class="toc-top"><a href="#doc-版本門檻你定的規則">版本門檻（你定的規則）</a></li><li class="toc-top"><a href="#doc-版本對照">版本對照</a></li><li class="toc-top"><a href="#doc-app1-快速開始老師用">app1 快速開始（老師用）</a></li></ul>
+          <ul><li class="toc-top"><a href="#doc-版本門檻你定的規則">版本門檻（你定的規則）</a></li><li class="toc-top"><a href="#doc-版本對照">版本對照</a></li><li class="toc-top"><a href="#doc-app3-v13-快速開始老師用">app3 v1.3 快速開始（老師用）</a></li><li class="toc-top"><a href="#doc-app1-快速開始老師用">app1 快速開始（老師用）</a></li></ul>
           <div class="toc-links"><a href="../works/hw02.html">回 HW2 互動展示 →</a><a href="../source/HW02/">原始碼資料夾 →</a><a href="homework.html">作業索引文件 →</a><a href="../index.html#catalog">回作品目錄 →</a></div>
         </aside>
       </div>

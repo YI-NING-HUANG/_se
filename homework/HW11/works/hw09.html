@@ -34,7 +34,7 @@
       </nav>
     </div>
   </header>
-  <div class="offline-banner" role="note">目前以 <code>file://</code> 直接開啟檔案：頁面與文件可以閱讀，但互動實驗、iframe 展示與 API 需要本機伺服器。請在 <code>homework/HW11</code> 執行 <code>python server.py</code>，再開 <code>http://127.0.0.1:8011/</code>。</div>
+  <div class="offline-banner" role="note">目前以 <code>file://</code> 直接開啟檔案：頁面、文件與內建種子資料的展示（如 HW02、HW08）可直接使用；需要本機後端的互動實驗室與 API，請在 <code>homework/HW11</code> 執行 <code>python server.py</code>，再開 <code>http://127.0.0.1:8011/</code>。</div>
   <main id="main">
     <section class="work-hero">
       <div class="container">
@@ -118,6 +118,7 @@ python server.py
       </div>
 
       <iframe class="demo-frame demo-frame-game" src="../demos/hw09/" data-default-src="../demos/hw09/" title="HW09 DINO RUN on Cloudflare 遊戲" loading="lazy"></iframe>
+      <p class="frame-note"><strong>Cloudflare 網址</strong>：<a href="https://hw9-dino-run.deciduous-device.workers.dev" target="_blank" rel="noopener">https://hw9-dino-run.deciduous-device.workers.dev</a>（HW09 部署於 Cloudflare Workers + D1）</p>
       
       <div class="game-meta" data-api-console>
         <div class="panel-head" style="margin:0">
@@ -151,7 +152,7 @@ python server.py
         <article class="prose" aria-label="本週重點整理">
           <h3 id="ov-專案簡介">專案簡介</h3>
 <p>HW9 延續 HW7 的 DINO RUN，把「Python <code>ThreadingHTTPServer</code> + 本機 SQLite」換成「Cloudflare Worker + D1」，其餘前端與 API 契約盡量沿用：</p>
-<ul><li><strong>保留 HW7 的成果</strong>：Canvas 遊戲、<code>style.css</code>、<code>index.html</code>、Service Worker、PWA manifest 全部沿用。</li><li><strong>補上 HW7 的缺口</strong>：排行榜不再需要自己開伺服器，任何人打開同一網址都會看到同一份全球排行榜。</li><li><strong>保持 API 相容</strong>：<code>/api/health</code>、<code>/api/scores</code>、<code>/api/stats</code> 與 HW7 格式一致。</li><li><strong>增加分享方式</strong>：除 Cloudflare 完整版，還能產生單檔 HTML 放到 GitHub Pages。</li></ul>
+<ul><li><strong>保留 HW7 的成果</strong>：Canvas 遊戲、<code>style.css</code>、<code>index.html</code>、Service Worker、PWA manifest 全部沿用。</li><li><strong>補上 HW7 的缺口</strong>：排行榜不再需要自己開伺服器，任何人打開同一網址都會看到同一份全球排行榜。</li><li><strong>保持 API 相容</strong>：<code>/api/health</code>、<code>/api/scores</code>、<code>/api/stats</code> 與 HW7 格式一致。</li><li><strong>增加分享方式</strong>：除 Cloudflare 完整版，還能產生單檔 HTML 放到 GitHub Pages。</li><li><strong>Cloudflare 線上版</strong>：<a href="https://hw9-dino-run.deciduous-device.workers.dev" target="_blank" rel="noopener">https://hw9-dino-run.deciduous-device.workers.dev</a>（Wrangler temporary preview 帳號；長期展示請照「部署到自己的 Cloudflare 帳號」重新部署）。</li></ul>
 <h3 id="ov-系統架構">系統架構</h3>
 <div class="code-block"><div class="code-head"><span>text</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#ov-code-1" data-copy-msg="已複製 text 程式碼">複製</button></div><pre><code id="ov-code-1">                        Browser
                            │
@@ -230,7 +231,7 @@ ALL CHECKS PASSED</code></pre></div>
 <h3 id="ov-限制與備註">限制與備註</h3>
 <ul><li>沒有帳號系統與防作弊；前端可任意送出 0～1,000,000 的分數。</li><li>沒有速率限制；公開排行榜可能被大量請求洗版。</li><li>免費方案有限額，流量大時需升級。</li><li>temporary preview 有期限；長期展示請用自己的帳號重新部署。</li><li>離線時沒有全球排行榜，只保留本機最高分（刻意設計）。</li><li>尚未把 Playwright E2E 指向 Cloudflare 版本。</li><li><strong>完整功能開法</strong>：本頁排行榜 API 測試台由本機 <code>server.py</code> 提供 Workers 契約；在 <code>homework/HW11</code>執行 <code>python server.py</code> 後開 <code>http://127.0.0.1:8011/works/hw09.html</code>（線上靜態頁只保留遊戲）。</li></ul>
 <h3 id="ov-補充原始題目對照">補充：原始題目對照</h3>
-<ul><li><strong>原始題目重點（依 HW09/README.md）</strong>：把 HW07 的 DINO RUN 搬上 Cloudflare：Static Assets 託管前端、Workers 實作排行榜 API、D1 儲存分數，並提供 Wrangler 部署與單檔 HTML 分享版。</li><li><strong>本頁已呈現</strong>：上方 iframe 直接跑 HW09 原始前端與排行榜測試台；本機由 <code>server.py</code> 提供相同契約的 <code>/api/scores</code>、<code>/api/stats</code>、<code>/api/health</code>，資料與 HW07 共用 SQLite。</li><li><strong>未直接呈現</strong>：真正的 Cloudflare Workers／D1 部署與 <code>wrangler deploy</code> 需在自己的 Cloudflare 帳號執行；頁面示範的是相同 API 契約的本機版本，部署步驟見原始 README。</li></ul>
+<ul><li><strong>原始題目重點（依 HW09/README.md）</strong>：把 HW07 的 DINO RUN 搬上 Cloudflare：Static Assets 託管前端、Workers 實作排行榜 API、D1 儲存分數，並提供 Wrangler 部署與單檔 HTML 分享版。</li><li><strong>本頁已呈現</strong>：上方 iframe 直接跑 HW09 原始前端與排行榜測試台；本機由 <code>server.py</code> 提供相同契約的 <code>/api/scores</code>、<code>/api/stats</code>、<code>/api/health</code>，資料與 HW07 共用 SQLite。</li><li><strong>未直接呈現</strong>：真正的 Cloudflare Workers／D1 部署與 <code>wrangler deploy</code> 需在自己的 Cloudflare 帳號執行；HW09 的 Cloudflare 線上網址為 <a href="https://hw9-dino-run.deciduous-device.workers.dev" target="_blank" rel="noopener">https://hw9-dino-run.deciduous-device.workers.dev</a>，頁面示範的是相同 API 契約的本機版本，部署步驟見原始 README。</li></ul>
         </article>
         <aside class="toc" aria-label="本頁目錄">
           <p class="toc-title">本頁目錄</p>
@@ -241,7 +242,7 @@ ALL CHECKS PASSED</code></pre></div>
     </section>
 
     <div class="container">
-      <nav class="prev-next" aria-label="前後週導覽"><a class="" href="hw08.html"><span class="pn-label">← 上一週 · HW8</span><span class="pn-title">xfrescue XenForo 論壇備份</span></a><a class="is-next" href="hw10.html"><span class="pn-label">下一週 → · HW10</span><span class="pn-title">cafeteria-sim 排隊模擬套件</span></a></nav>
+      <nav class="prev-next" aria-label="前後週導覽"><a class="" href="hw08.html"><span class="pn-label">← 上一週 · HW8</span><span class="pn-title">群組訊息 → 行動看板</span></a><a class="is-next" href="hw10.html"><span class="pn-label">下一週 → · HW10</span><span class="pn-title">cafeteria-sim 排隊模擬套件</span></a></nav>
     </div>
   </main>
 

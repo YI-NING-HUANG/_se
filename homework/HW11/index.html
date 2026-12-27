@@ -34,7 +34,7 @@
       </nav>
     </div>
   </header>
-  <div class="offline-banner" role="note">目前以 <code>file://</code> 直接開啟檔案：頁面與文件可以閱讀，但互動實驗、iframe 展示與 API 需要本機伺服器。請在 <code>homework/HW11</code> 執行 <code>python server.py</code>，再開 <code>http://127.0.0.1:8011/</code>。</div>
+  <div class="offline-banner" role="note">目前以 <code>file://</code> 直接開啟檔案：頁面、文件與內建種子資料的展示（如 HW02、HW08）可直接使用；需要本機後端的互動實驗室與 API，請在 <code>homework/HW11</code> 執行 <code>python server.py</code>，再開 <code>http://127.0.0.1:8011/</code>。</div>
   <main id="main">
     <section class="hero">
       <div class="container hero-inner">
@@ -111,13 +111,13 @@
         </div>
       </a>
       <a class="week-card reveal" style="--accent:#1d4ed8" href="works/hw02.html"
-         data-week-card data-tags="python web interactive" data-keywords="校務系統 選課 加選 退選 擋修 衝堂 成績 gpa 老師 登分 管理員 開課 sqlite flask">
+         data-week-card data-tags="python web interactive" data-keywords="校務系統 選課 加選 退選 擋修 衝堂 成績 gpa 老師 登分 管理員 開課 六大領域 lms 請假 獎助學金 sqlite">
         <div class="week-card-top">
           <span class="week-num">W02</span>
-          <span class="week-status">三版皆 PASS=13</span>
+          <span class="week-status">app3 v1.3 · PASS=14</span>
         </div>
         <h3>校務系統 Web 應用（三個版本）</h3>
-        <p>從 v1.0 到 v1.2 的校務系統：選課、擋修、成績與 GPA、老師登分、管理員開課，三個版本各自有完整測試。</p>
+        <p>從 v1.0 選課核心到 v1.3：成績與 GPA、老師登分、管理員開課，再到角色分離的學生／教師六大領域服務台與老師 t003，三個版本各有完整測試。</p>
         <div class="tag-row"><span class="tag">python</span><span class="tag">web</span><span class="tag">interactive</span></div>
         <div class="week-card-foot">
           <span class="card-cta">進入互動展示 <span>→</span></span>
@@ -194,14 +194,14 @@
           <span class="mini-hint">原始 README</span>
         </div>
       </a>
-      <a class="week-card reveal" style="--accent:#b45309" href="works/hw08.html"
-         data-week-card data-tags="python web interactive" data-keywords="xfrescue xenforo 論壇 備份 rpg maker 爬蟲 sqlite 離線 靜態網站">
+      <a class="week-card reveal" style="--accent:#7c2d12" href="works/hw08.html"
+         data-week-card data-tags="python web interactive" data-keywords="msgboard 群組訊息 行動看板 高對比 無障礙 紅標快訊 sqlite 輪播 隱私 防誤觸 閒聊過濾">
         <div class="week-card-top">
           <span class="week-num">W08</span>
-          <span class="week-status">27 tests · 273 posts</span>
+          <span class="week-status">22 tests · 三區看板</span>
         </div>
-        <h3>xfrescue XenForo 論壇備份</h3>
-        <p>XenForo 公開論壇備份工具：BFS 抓取討論串與會員、下載素材、SQLite 索引並產生可離線瀏覽的靜態站，另附 273 篇貼文的展示站。</p>
+        <h3>群組訊息 → 行動看板</h3>
+        <p>把混雜的群組訊息分流成少量主卡、人工確認紅標與今日待辦摘要；示範看板具 15 秒輪播、高對比大字、鎖定防誤觸與隱私遮罩。</p>
         <div class="tag-row"><span class="tag">python</span><span class="tag">web</span><span class="tag">interactive</span></div>
         <div class="week-card-foot">
           <span class="card-cta">進入互動展示 <span>→</span></span>
@@ -261,7 +261,7 @@
           <div>
             <p class="eyebrow">本機與區域網路啟動</p>
             <h2 id="run-title">一個指令，把整套展示連同後端跑起來</h2>
-            <p>互動實驗室需要伺服器：HW01 會真的執行 mycurl、HW02 操作 SQLite 複本、HW10 呼叫 SimPy、HW7／HW9 的排行榜共用同一個 API。伺服器預設監聽 <code>0.0.0.0:8011</code>，啟動時會印出本機與區域網路 URL，同 Wi-Fi 的手機／平板也能打開。</p>
+            <p>互動實驗室需要伺服器：HW01 會真的執行 mycurl、HW02 操作 SQLite 複本（無後端時自動切換瀏覽器內建展示資料）、HW10 呼叫 SimPy、HW7／HW9 的排行榜共用同一個 API。伺服器預設監聽 <code>0.0.0.0:8011</code>，啟動時會印出本機與區域網路 URL，同 Wi-Fi 的手機／平板也能打開。</p>
             <p class="mini-hint" style="text-align:left;margin-top:12px">也可以雙擊 <code>start.bat</code>（Windows）或執行 <code>bash start.sh</code>。若只需要靜態頁面，直接開 <code>index.html</code> 也能瀏覽目錄與文件。</p>
           </div>
           <div>
@@ -303,7 +303,7 @@ python server.py
       <article class="stack-item reveal">
         <h3>前端</h3>
         <p>HTML/CSS/JavaScript、Canvas、PWA、Service Worker</p>
-        <div class="tag-row"><span class="tag">HW1、HW2、HW7、HW9</span></div>
+        <div class="tag-row"><span class="tag">HW1、HW2、HW7、HW8、HW9</span></div>
       </article>
       <article class="stack-item reveal">
         <h3>資料庫</h3>
@@ -318,7 +318,7 @@ python server.py
       <article class="stack-item reveal">
         <h3>測試</h3>
         <p>unittest、Playwright、Bash test.sh</p>
-        <div class="tag-row"><span class="tag">HW1、HW2、HW3、HW7、HW10</span></div>
+        <div class="tag-row"><span class="tag">HW1、HW2、HW3、HW7、HW8、HW10</span></div>
       </article>
       <article class="stack-item reveal">
         <h3>套件與發佈</h3>
@@ -333,9 +333,9 @@ python server.py
         </div>
         <div class="panel reveal" style="margin-top:26px;padding:26px 28px">
           <div class="prose"><h2 id="快速連結">快速連結</h2>
-<div class="table-wrap"><table><thead><tr><th>作業</th><th>原始文件</th><th>展示／套件</th></tr></thead><tbody><tr><td>HW1</td><td><a href="docs/hw01.html">HW01/README.md</a></td><td><a href="https://yi-ning-huang.github.io/_se/homework/HW01/mycurl/" target="_blank" rel="noopener">mycurl 線上展示</a></td></tr><tr><td>HW2</td><td><a href="docs/hw02.html">HW02/README.md</a></td><td><a href="https://yi-ning-huang.github.io/_se/homework/HW02/docs/" target="_blank" rel="noopener">校務系統展示</a></td></tr><tr><td>HW3</td><td><a href="docs/hw03.html">HW03/README.md</a></td><td>本機 <code>archive/site/index.html</code></td></tr><tr><td>HW4</td><td><a href="docs/hw04.html">HW04/README.md</a></td><td><a href="https://github.com/YI-NING-HUANG/se_example/pull/1" target="_blank" rel="noopener">PR #1</a></td></tr><tr><td>HW6</td><td><a href="docs/hw06.html">HW06/README.md</a></td><td>本機 <a href="http://localhost:8080/" target="_blank" rel="noopener">http://localhost:8080/</a></td></tr><tr><td>HW7</td><td><a href="docs/hw07.html">HW07/README.md</a></td><td>本機 <a href="http://127.0.0.1:8787/" target="_blank" rel="noopener">http://127.0.0.1:8787/</a></td></tr><tr><td>HW8</td><td><a href="docs/hw08.html">HW08/README.md</a></td><td>本機 <code>archive/site/index.html</code></td></tr><tr><td>HW9</td><td><a href="docs/hw09.html">HW09/README.md</a></td><td><a href="https://yi-ning-huang.github.io/_se/homework/HW09/" target="_blank" rel="noopener">GitHub Pages 單檔版</a></td></tr><tr><td>HW10</td><td><a href="docs/hw10.html">HW10/README.md</a></td><td><a href="https://pypi.org/project/cafeteria-sim/" target="_blank" rel="noopener">PyPI</a></td></tr><tr><td>HW11</td><td><a href="docs/hw11.html">本頁</a></td><td>—</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>作業</th><th>原始文件</th><th>展示／套件</th></tr></thead><tbody><tr><td>HW1</td><td><a href="docs/hw01.html">HW01/README.md</a></td><td><a href="https://yi-ning-huang.github.io/_se/homework/HW01/mycurl/" target="_blank" rel="noopener">mycurl 線上展示</a></td></tr><tr><td>HW2</td><td><a href="docs/hw02.html">HW02/README.md</a></td><td><a href="https://yi-ning-huang.github.io/_se/homework/HW02/docs/" target="_blank" rel="noopener">校務系統展示</a></td></tr><tr><td>HW3</td><td><a href="docs/hw03.html">HW03/README.md</a></td><td>本機 <code>archive/site/index.html</code></td></tr><tr><td>HW4</td><td><a href="docs/hw04.html">HW04/README.md</a></td><td><a href="https://github.com/YI-NING-HUANG/se_example/pull/1" target="_blank" rel="noopener">PR #1</a></td></tr><tr><td>HW6</td><td><a href="docs/hw06.html">HW06/README.md</a></td><td>本機 <a href="http://localhost:8080/" target="_blank" rel="noopener">http://localhost:8080/</a></td></tr><tr><td>HW7</td><td><a href="docs/hw07.html">HW07/README.md</a></td><td>本機 <a href="http://127.0.0.1:8787/" target="_blank" rel="noopener">http://127.0.0.1:8787/</a></td></tr><tr><td>HW8</td><td><a href="docs/hw08.html">HW08/README.md</a></td><td><a href="source/HW08/demo/site/index.html">本機展示</a></td></tr><tr><td>HW9</td><td><a href="docs/hw09.html">HW09/README.md</a></td><td><a href="https://hw9-dino-run.deciduous-device.workers.dev" target="_blank" rel="noopener">Cloudflare 線上版</a> ／ <a href="https://yi-ning-huang.github.io/_se/homework/HW09/" target="_blank" rel="noopener">GitHub Pages 單檔版</a></td></tr><tr><td>HW10</td><td><a href="docs/hw10.html">HW10/README.md</a></td><td><a href="https://pypi.org/project/cafeteria-sim/" target="_blank" rel="noopener">PyPI</a></td></tr><tr><td>HW11</td><td><a href="docs/hw11.html">本頁</a></td><td>—</td></tr></tbody></table></div>
 <h2 id="授權與資料權利">授權與資料權利</h2>
-<p>各作業的授權依其資料夾內的 <code>LICENSE</code> 或 README 說明為準。論壇文章、圖片、插件與其他檔案的著作權屬於原作者；HW3 與 HW8 只協助保存公開內容，不改變原授權，也不應被用來大量再散布他人的作品。</p></div>
+<p>各作業的授權依其資料夾內的 <code>LICENSE</code> 或 README 說明為準。論壇文章、圖片、插件與其他檔案的著作權屬於原作者；HW3 只協助保存公開論壇內容，不改變原授權，也不應被用來大量再散布他人的作品；HW8 的示範訊息全為虛構資料，正式接上群組前仍需取得同意並做好個資保護。</p></div>
         </div>
       </div>
     </section>

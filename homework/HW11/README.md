@@ -20,7 +20,7 @@
 | 5 | HW5 | 未提供（repo 中無此資料夾） | [前往](#hw5) | — |
 | 6 | HW6 | Docker Compose 微服務系統 | [前往](#hw6) | [HW06/README.md](../HW06/README.md) |
 | 7 | HW7 | DINO RUN 離線小恐龍 PWA | [前往](#hw7) | [HW07/README.md](../HW07/README.md) |
-| 8 | HW8 | xfrescue XenForo 論壇備份 | [前往](#hw8) | [HW08/README.md](../HW08/README.md) |
+| 8 | HW8 | 群組訊息 → 行動看板 | [前往](#hw8) | [HW08/README.md](../HW08/README.md) |
 | 9 | HW9 | DINO RUN on Cloudflare + D1 | [前往](#hw9) | [HW09/README.md](../HW09/README.md) |
 | 10 | HW10 | cafeteria-sim 排隊模擬套件 | [前往](#hw10) | [HW10/README.md](../HW10/README.md) |
 | 11 | HW11 | 作業總覽、PyPI 發佈與 AI 使用說明 | [前往](#hw11) | [本頁](README.md) |
@@ -207,14 +207,15 @@ bash homework/HW01/mycurl/test.sh 2>&1 | tee homework/HW01/mycurl/test-report.tx
 | 主題 | 類似金門大學校務系統的選課 Web 應用 |
 | 技術 | Python 標準庫、`sqlite3`、HTML/CSS/JS、Bash |
 | 進入點 | `homework/HW02/app1/app.py`、`app2/`、`app3/` |
-| 測試 | 三個版本皆 PASS=13 FAIL=0 |
+| 測試 | app1/app2：PASS=13 FAIL=0；app3 v1.3：24 unittest、PASS=14 FAIL=0 |
 | 原始文件 | [HW02/README.md](../HW02/README.md) |
 
 ### 專案簡介
 
-以 Python 標準庫 + SQLite 實作選課系統，不需要 `pip install`。
+以 Python 標準庫 + SQLite 實作校務系統，不需要 `pip install`。
 專案採版本演進：每一版都有獨立資料夾、獨立測試與前一版回歸測試，
-確保新增功能不會破壞選課核心。
+確保新增功能不會破壞選課核心；最新 v1.3 再把學生端與教師端分成各自獨立的
+六大領域服務台，並加入老師帳號 `t003`（許明哲）與完整種子資料。
 
 > 個資聲明：本專案所有人名皆為虛構假名，與現實人物無關；
 > 課程橫跨多系所，取材自綜合型大學常見開課。
@@ -225,21 +226,35 @@ bash homework/HW01/mycurl/test.sh 2>&1 | tee homework/HW01/mycurl/test-report.tx
 |---|---|---|---|---|
 | v1.0 | `app1/` | `test/test.sh` | 選課核心：登入、課程查詢/搜尋、加選/退選、擋修（額滿/衝堂/學分上限/重複）、我的課表 | PASS=13 FAIL=0 |
 | v1.1 | `app2/` | `test/test2.sh` | v1.0 + 我的成績（分數/等第/加權平均/GPA）+ `/api/grades`，含 v1.0 回歸 | PASS=13 FAIL=0 |
-| v1.2 | `app3/` | `test/test3.sh` | v1.1 + 老師登分/改分 + 管理員開課，導覽按角色顯示，含回歸 | PASS=13 FAIL=0 |
-| 展示 | `docs/` | — | 靜態展示頁；`python docs/build.py` 可重建 | 已產生 |
+| v1.3 | `app3/` | `test/test3.sh` | 角色分離的學生／教師六大領域、舊版功能回歸、老師登分與 t003、管理員開課與審核 | 24 unittest、PASS=14 FAIL=0 |
+| 展示 | `docs/` | — | v1.3 靜態展示頁；`python docs/build.py` 可重建 | 已產生 |
+
+### 六大領域與角色分離
+
+- **一、課務與選課**：課程查詢、加退選擋修、個人課表、課綱、教學評量、加簽申請與審核。
+- **二、成績與學籍**：成績／GPA／班排名、畢業學分稽核、教師登分與課程統計、在學證明等學籍申請。
+- **三、出缺席與生活**：點名、請假申請與審核、獎懲生活紀錄、住宿與停車證申請。
+- **四、財務與補助**：繳費單、助學貸款、獎助學金申請與推薦／審核。
+- **五、數位學習 LMS**：教材上傳、作業建置、繳交與批改。
+- **六、一般行政與公告**：依角色發布公告、行政申請與回覆、個人資料維護。
+
+學生與教師各自有獨立頁面：學生看不到老師的登分／審核介面，老師也進不了學生的
+學習中心；管理員只處理開課與跨單位審核。所有函式都會在後端檢查角色、課程擁有權
+與申請狀態，越權操作回傳拒絕原因。
 
 ### 快速開始
 
-在 repo 根目錄執行（以 v1.0 為例）：
+在 repo 根目錄執行：
 
 ```bash
-python homework/HW02/app1/app.py --initdb
-python homework/HW02/app1/app.py --serve 8080
-# 開 http://127.0.0.1:8080/
-# 帳號 s001、密碼 1234
+# 最新 v1.3（學生 s001–s003、老師 t001–t003、管理員 admin）
+python homework/HW02/app3/app.py --initdb
+python homework/HW02/app3/app.py --serve 8080
+# 開 http://127.0.0.1:8080/login
+# 登入頁提供「展示帳號快速登入（手選角色帳號）」，密碼：師生 1234、admin/admin123
 ```
 
-免跑 server 也能看：雙擊 `homework/HW02/app1/index.html`。
+免跑 server 也能看靜態展示：雙擊 `homework/HW02/docs/index.html`。
 
 一次跑完三個版本的回歸測試：
 
@@ -259,22 +274,36 @@ bash homework/HW02/test/test-all.sh
 homework/HW02/
   app1/       # v1.0 選課核心
   app2/       # v1.1 成績與 GPA
-  app3/       # v1.2 老師登分與管理員開課
+  app3/       # v1.3 角色分離六大領域 + 老師登分/管理員審核
   docs/       # 靜態展示頁（非版本）
   test/       # test.sh、test2.sh、test3.sh、test-all.sh
 ```
 
 ### 測試與成果
 
-三個版本皆為 **PASS=13 FAIL=0，ALL CHECKS PASSED**。
-測試分門別類收在 `test/`，`test-all.sh` 可一次全跑，詳見 `test/README.md`。
+- app1、app2：各 **PASS=13 FAIL=0，ALL CHECKS PASSED**。
+- app3：舊有 15 個 unittest + 新功能 9 個 unittest，共 **24 個通過**；
+  `bash homework/HW02/app3/test.sh` 顯示 **PASS=14 FAIL=0，ALL CHECKS PASSED**，
+  含 v1.0/v1.1 回歸、v1.2 老師登分／管理員開課，以及 v1.3 角色分離、快速登入、
+  學生與教師六大領域的 HTTP e2e 測試。
+- 測試入口與報告說明見 `homework/HW02/test/README.md`、`app3/test-report.txt`。
 
 ### 限制與備註
 
-- 以教學與展示為目的，沒有正式的身分驗證、密碼雜湊或權限控管。
+- 以教學與展示為目的，密碼以明碼存於種子 SQLite，沒有正式身分驗證、密碼雜湊或 CSRF 防護。
 - 資料庫為本機 SQLite 檔案，不適合直接當成正式校務系統部署。
-- **完整功能開法**：互動實驗室直接呼叫真的 `app3/school.py`，需要本機後端；在 `homework/HW11`
-  執行 `python server.py` 後開 `http://127.0.0.1:8011/works/hw02.html`（GitHub Pages 只有靜態展示）。
+- **本機後端模式**：在 `homework/HW11` 執行 `python server.py` 後開
+  `http://127.0.0.1:8011/works/hw02.html`，互動實驗室會直接呼叫真的 `app3/school.py` 與
+  `HW11/.data/hw02_school.db`（舊 schema 或缺少 CS203 種子時會自動重建為 v1.3 種子資料），不會改到原作業的
+  `school.db`。前端以 `api_version` 握手驗證後端版本；若 8011 上仍有舊版程式或缺少新端點，
+  會自動切到離線示範並顯示提示，不需使用者手動設定。
+- **靜態展示模式**：GitHub Pages 或直接雙擊 HTML（`file://`）沒有 Python 後端時，HW02 展示頁會
+  自動切換成瀏覽器內建的同一份 v1.3 種子資料與相同加退選、登分、申請、審核規則，仍可直接操作；
+  上方可用角色切換與「手選帳號」選 `s001`–`s003`、`t001`–`t003`（含許明哲）或 `admin`，
+  操作結果存在瀏覽器 `localStorage`，按「還原種子資料」可回到初始狀態。
+- **展示種子資料**：16 門課程，`t001` 任教 CS101／CS201／CS203（Web 程式設計），`s002` 已選
+  CS203；學生所選課程皆有課綱與 LMS 教材／作業，另有 s002 待審助學貸款與 BA201／CS203 請假、
+  s003 的 CS302／CS201 加簽申請，方便展示各角色待辦與審核。頁面底部附「建議操作方式」與展示模式說明。
 
 [回目錄](#toc) ｜ [完整內容](../HW02/README.md) ｜ [線上展示](https://yi-ning-huang.github.io/_se/homework/HW02/docs/)
 
@@ -771,114 +800,69 @@ E2E 使用 `.tmp/e2e.db`，不影響正式資料。
 ---
 
 <a id="hw8"></a>
-## HW8：xfrescue XenForo 論壇備份
+## HW8：群組訊息 → 行動看板
 
 | 項目 | 內容 |
 |---|---|
 | 週次 | 8 |
-| 主題 | XenForo 論壇（RPG Maker Web）關站前公開內容備份 |
-| 技術 | Python 3.11+ 標準庫、SQLite、HTML 解析、Docker |
-| 進入點 | `python -m xfrescue`（在 HW8 資料夾執行） |
-| 測試 | 27 個 unittest，全部使用本機 mock server |
+| 主題 | 把高頻混雜的群組訊息轉成低負擔、可遠距閱讀的行動看板 |
+| 技術 | Python 3.10+ 標準庫、SQLite、原生 HTML／CSS／JavaScript、localStorage |
+| 進入點 | `python -m msgboard`（在 HW8 資料夾執行）、`demo/site/index.html` |
+| 測試 | `bash test.sh`：22 個 unittest 通過（含規則、SQLite、CLI 與示範資料同步） |
 | 原始文件 | [HW08/README.md](../HW08/README.md) |
 
-### 專案簡介
+### 動機與定位
 
-`xfrescue` 是一套用 Python 標準庫寫成的 XenForo 論壇備份工具，
-目標是保存 RPG Maker Web 論壇（`forums.rpgmakerweb.com`）在唯讀與關站前的公開內容。
-它會抓取討論串、文章、作者、時間、原始 HTML、附件與外部檔案，
-最後產生可離線瀏覽的靜態網站。所有進度都存在 SQLite，中斷後重跑同一道命令即可續傳。
+一般聊天室把每則訊息都當成同等重要，任務、排班與交接容易被貼圖、早安和「收到」洗到很上面；若每個通知都響、都用跑馬燈，反而讓人把通知全部關掉。HW8 不是再做一個聊天室，而是替「沒有力氣一直盯著畫面」的人留下真正需要處理的事。
 
-官方論壇的 `robots.txt` 對一般爬蟲全面 `Disallow: /`，因此工具預設 `--robots respect`
-會拒絕下載被 disallow 的 URL；此限制沒有被繞過。HW8 改用混合來源：
-
-1. 社群 archive API（`rpgmakerchat.com`）取得文章文字、作者、時間與 asset URL。
-2. 官方論壇 live HTML（可選）取得原始頁面與 archive API 未收錄的內容。
-3. 下載器負責附件、圖片、壓縮檔、GitHub raw 等檔案，含 rate limit、重試、
-   SHA-256 去重與續傳。
-4. 靜態網站產生器把資料變成離線 HTML。
+目標是把群組訊息分成少量主卡、必須人工確認的紅標快訊，以及不占版面的每日摘要。這是介面與流程的臨時輔助方案，不是醫療治療，不要求使用者揭露身體狀況；差異只在是否需要大字、高對比、語音或鎖定，而不是把人貼上標籤。
 
 ### 核心功能
 
-- **討論串與文章**：記錄作者、樓層、時間、原始 HTML、純文字與 URL。
-- **附件與外部檔案**：XenForo 附件優先，GitHub `blob` 自動改寫成 `raw`；
-  區分「檔案主機頁」與 CDN 直連檔，避免把 HTML 存成假 ZIP。
-- **續傳**：所有進度存在 SQLite，中斷後重跑同一道命令即可接續。
-- **去重與驗證**：同一份內容只存一次（SHA-256），`verify` 可檢查檔案雜湊。
-- **離線網站**：重建討論串分頁（50 篇/頁）、forum 頁、素材 CSV 與 manifest。
-- **全文搜尋**：`search.json` 同時索引 thread 與 post，post 結果直接跳到 `#post-ID`。
-- **Docker**：內建 `Dockerfile` 與 `docker-compose.yml`。
+- **三區行動看板**：桌面版以 CSS Grid `56fr 24fr 20fr` 呈現主卡、紅標與今日待辦；窄於 1050px 改為單欄。
+- **主卡輪播**：一次只顯示一張，每張停留 15 秒整卡淡入切換；可前後切換、暫停，滑入或鍵盤聚焦時也會暫停，可用「完成這項」移出。
+- **紅標人工確認**：取消、改時間、停水、停電、電梯故障、缺貨等異動以高對比紅框呈現；保留原文時間與「新／已修改」狀態，必須按「我知道了」，不自動消失或降級。
+- **今日待辦**：列出目前所有待辦與完成進度，閒聊只顯示「N 則閒聊／貼圖已過濾」，不顯示聊天內容。
+- **低負擔與防誤觸**：高對比淺色／深色模式、大字與粗邊框、鍵盤操作、全螢幕備援及「鎖定操作」；鎖定後只保留紅標確認與解除鎖定。
+- **提示音與語音預設關閉**：只有主動開啟後，才在「新緊急／異動」或「10 分鐘內到期」時提示；一般輪播、一般任務與閒聊不會響。另附「模擬新快訊」按鈕驗證紅標與提示。
+- **隱私**：看板卡片的 Python 回傳值不包含原始 `body`；電話、市話、Email、LINE ID 與身分證格式會遮罩成 `[電話已隱藏]` 等標記，完整原文只留在 SQLite 的 `messages` 表。
+- **透明分流規則**：集中在 `msgboard/classify.py`，不用外部模型或網路；清除貼圖／emoji 後依緊急或異動 → 任務交代 → 純回覆／閒聊的優先序分類，並抽出「誰、什麼時候前、要做什麼、對象」。
+
+### 示範訊息與成果
+
+`msgboard/seed.py` 內建 15 則分佈在 08:05–12:25 的訊息，基準時間為 2026-12-27 12:30：
+
+- 15 則訊息 → **6 張主卡、5 則紅標、4 則閒聊／貼圖過濾**；`demo/site/data.js` 由 `tools/build_demo.py` 產生 11 張看板卡。
+- 紅標包含「緊急，明天集合地點改到 A 棟 3 樓」、下午停水、電梯故障與便當取消／改量；其中「下午 2 點會議改到 3 點」為 11:08 修改，顯示「已修改」與新時間。
+- 主卡包含「帶識別證」「盤點表交給主任」「便當 12:40 前回覆」等；12:40 的待辦在 12:30 基準下位於 10 分鐘內，必須先開啟提示設定才會觸發提示。
+- 最後一則「請阿明回電 0912-345-678」進入主卡，但畫面只出現 `[電話已隱藏]`，不洩漏原始電話。
 
 ### 快速開始
 
 在 `homework/HW08` 資料夾執行：
 
 ```bash
-python -m xfrescue --out archive init
-python -m xfrescue --out archive discover --thread 183984
-python -m xfrescue --out archive download --kind attachment
-python -m xfrescue --out archive build
+bash test.sh
+python tools/build_demo.py
+python -m msgboard demo --json
 ```
 
-開啟 `archive/site/index.html`。
+`test.sh` 會先重建 `demo/site/data.js` 再跑 22 個測試。示範頁可直接開 `demo/site/index.html`，或從 HW11 執行 `python server.py` 後開 `http://127.0.0.1:8011/works/hw08.html`，框內會載入 `../demos/hw08/`。
 
-備份插件與資源 forum：
-
-```bash
-python -m xfrescue --out archive discover --preset plugins --with-posts
-python -m xfrescue --out archive --robots warn download
-python -m xfrescue --out archive build
-```
-
-Docker：
-
-```bash
-docker build -t xfrescue .
-docker run --rm -v "%cd%/archive:/data" xfrescue --out /data/archive init
-```
-
-### 指令一覽
-
-| 指令 | 用途 |
-|---|---|
-| `init` | 建立 archive 目錄與 SQLite |
-| `list-forums` | 列出已知 forum；`--refresh` 重新抓取 |
-| `discover` | 探索 thread/forum、文章與 asset URL |
-| `download` | 下載 pending asset；可限 kind/host/數量 |
-| `build` | 產生離線靜態網站 |
-| `status` | 顯示 counts、bytes、錯誤 |
-| `verify` | 檢查檔案 hash；`--fix` 把壞檔重設為 pending |
-| `export` | 匯出 forums/threads/posts/assets 為 JSONL 或 CSV |
-
-### 已完成範例
-
-`demo/` 是目標公告串的實際備份：
-
-- 273 posts，全部進入離線全文搜尋索引
-- 18/26 assets 已下載（1.8 MB）
-- 7 個外部圖片仍為 pending
-- 1 個 link-only 外部頁面
-- 已產生 `demo/site/index.html` 與討論串頁面
-
-另以 forum 28（General Resources）實測：3 個討論串、817 篇文章、260 個 asset 參照，
-成功下載 2 個論壇附件與 2 個 Flickr 圖片，SHA-256 驗證 4/4 通過。
+示範頁可操作：完成主卡或待辦、按紅標「我知道了」、切換前後卡與暫停、開關提示音／語音後模擬新快訊、切換深色高對比、全螢幕、鎖定操作與重設示範（顯示與提示設定會保留）。
 
 ### 專案結構
 
 ```text
-xfrescue/
-  cli.py          # argparse 入口
-  db.py           # SQLite schema 與 Store
-  net.py          # HTTP、rate limit、robots、重試
-  classify.py     # URL/asset 分類、GitHub blob -> raw
-  archive_api.py  # rpgmakerchat API
-  live.py         # XenForo HTML parser
-  download.py     # 下載、hash、去重、verify
-  build.py        # 靜態網站產生器
-  extract.py      # HTML link/asset 抽取與改寫
-  tests/          # unittest + mock server
-  Dockerfile
-  docker-compose.yml
+homework/HW08/
+├─ msgboard/
+│  ├─ classify.py       # 規則分流、期限／對象抽取、個資遮罩
+│  ├─ store.py          # SQLite schema、訊息寫入、看板組裝、人工確認
+│  ├─ seed.py           # 15 則示範訊息與 demo payload
+│  └─ cli.py            # python -m msgboard
+├─ tools/build_demo.py  # 重建 demo/site/data.js
+├─ tests/test_msgboard.py
+└─ demo/site/           # index.html、styles.css、app.js、data.js
 ```
 
 ### 測試與成果
@@ -886,38 +870,20 @@ xfrescue/
 在 `homework/HW08` 執行：
 
 ```bash
-python -m unittest discover -s tests -v
+bash test.sh
 ```
 
-目前 27 個測試，涵蓋分類、HTML parser、archive API、下載、robots 阻擋、
-SQLite、builder 與全文搜尋索引，全部使用本機 mock server，不需要網路。
-
-驗證已下載檔案：
-
-```bash
-python -m xfrescue --out archive verify
-python -m xfrescue --out archive verify --fix
-```
-
-### 與 HW3 的差異
-
-| 面向 | HW3 ForumKeep | HW8 xfrescue |
-|---|---|---|
-| 入口 | 任意 seed URL，沿站內連結 BFS | forum/thread ID、preset（plugins/resources/assets/everything） |
-| 主要來源 | live HTML 爬取 | 社群 archive JSON API；live XenForo HTML 可選 |
-| 資料單位 | page / queue / link / alias | forum / thread / post |
-| 資源判定 | 通用副檔名＋CSS 依賴 | XenForo 附件優先、GitHub blob→raw、檔案主機頁 vs CDN 直連 |
-| 離線輸出 | 重寫原始頁面 | 重建討論串分頁、forum 頁、素材 CSV |
-| 搜尋 | 頁面級 | thread＋post 級，直接跳到 `#post-ID` |
-| 交付 | mini_forum＋test.sh E2E | 真實 273 篇 demo＋forum 28 實測＋Docker |
+目前 22 個 unittest 全部通過，涵蓋規則分類、日期與期限抽取、個資遮罩、SQLite 看板三區與計數、修改狀態、人工確認限制、修改後重開確認、24 小時時間窗、示範站控制與資料同步；示範頁的版面與互動（輪播、確認、鎖定、深色與重設）也已用 Chrome 實際檢查。
 
 ### 限制與備註
 
-- Live HTML parser 只針對目前 XenForo 版型，站方改版可能需要更新 selector。
-- JS-only 嵌入（例如部分 itch.io/YouTube 預覽）只保留連結，不保證可離線播放。
-- 不是 WARC；這是「可閱讀的靜態備份」，不是像素級完整 replay。
-- 需要登入才看得到的附件不會被下載；這是刻意設計。
-- 全站 crawl 規模很大，建議先從 `--preset plugins` 或單一 forum 開始。
+- 分類是透明規則，不是語意模型；反諷、否定句、專業代號或未收進清單的稱呼可能誤判，需靠現場驗證微調。
+- 示範資料採固定基準時間 2026-12-27 12:30；正式使用時應由後端以目前時間寫入並定期重建看板。
+- 示範頁狀態存在瀏覽器 localStorage，只在同一瀏覽器保留；共用工作站離開前可按「重設示範」。
+- 提示音依賴 Web Audio、語音依賴 `speechSynthesis`；受瀏覽器自動播放、靜音設定或 iframe 權限影響，且不應作為緊急通報的唯一管道。
+- 全螢幕在部分 iframe 會被拒絕，示範頁會退回頁面內全螢幕；正式部署需加上 fullscreen 權限。
+- 未包含帳號驗證、推播伺服器或雲端同步；接上真實群組前必須先做存取控制、資料保留期限與個資審查。
+- README 的 15 分鐘規則驗證、20 分鐘高對比測試與一週漏看紀錄是導入流程，不能用示範頁截圖或自動測試代替真實場域與照明環境。
 
 [回目錄](#toc) ｜ [完整內容](../HW08/README.md)
 
@@ -931,6 +897,7 @@ python -m xfrescue --out archive verify --fix
 | 週次 | 9 |
 | 主題 | 把 HW7 的小恐龍搬到 Cloudflare，排行榜上雲 |
 | 技術 | Cloudflare Workers、Static Assets、D1、Wrangler、JavaScript |
+| Cloudflare 網址 | <https://hw9-dino-run.deciduous-device.workers.dev> |
 | 進入點 | `homework/HW09/`（`npm run dev`） |
 | 測試 | 22 個測試（7 unit + 15 API/整合），PASS=22 FAIL=0 |
 | 原始文件 | [HW09/README.md](../HW09/README.md) |
@@ -946,6 +913,8 @@ HW9 延續 HW7 的 DINO RUN，把「Python `ThreadingHTTPServer` + 本機 SQLite
   同一份全球排行榜。
 - **保持 API 相容**：`/api/health`、`/api/scores`、`/api/stats` 與 HW7 格式一致。
 - **增加分享方式**：除 Cloudflare 完整版，還能產生單檔 HTML 放到 GitHub Pages。
+- **Cloudflare 線上版**：<https://hw9-dino-run.deciduous-device.workers.dev>
+  （Wrangler temporary preview 帳號；長期展示請照「部署到自己的 Cloudflare 帳號」重新部署）。
 
 ### 系統架構
 
@@ -1112,7 +1081,7 @@ ALL CHECKS PASSED
 - **完整功能開法**：本頁排行榜 API 測試台由本機 `server.py` 提供 Workers 契約；在 `homework/HW11`
   執行 `python server.py` 後開 `http://127.0.0.1:8011/works/hw09.html`（線上靜態頁只保留遊戲）。
 
-[回目錄](#toc) ｜ [完整內容](../HW09/README.md) ｜ [GitHub Pages 單檔版](https://yi-ning-huang.github.io/_se/homework/HW09/)
+[回目錄](#toc) ｜ [完整內容](../HW09/README.md) ｜ [Cloudflare 線上版](https://hw9-dino-run.deciduous-device.workers.dev) ｜ [GitHub Pages 單檔版](https://yi-ning-huang.github.io/_se/homework/HW09/)
 
 ---
 
@@ -1394,10 +1363,10 @@ python -m cafeteria_sim run --json --seed 42
 |---|---|---|
 | 程式語言 | Python、JavaScript、Rust、SQL、Bash | HW1–HW10 |
 | 後端 | Python 標準庫、Flask、Node.js、Axum、Cloudflare Workers | HW2、HW6、HW7、HW9 |
-| 前端 | HTML/CSS/JavaScript、Canvas、PWA、Service Worker | HW1、HW2、HW7、HW9 |
+| 前端 | HTML/CSS/JavaScript、Canvas、PWA、Service Worker | HW1、HW2、HW7、HW8、HW9 |
 | 資料庫 | SQLite、PostgreSQL、Cloudflare D1 | HW2、HW3、HW6、HW7、HW8、HW9 |
 | 容器與部署 | Docker、Docker Compose、nginx、Wrangler | HW6、HW9 |
-| 測試 | unittest、Playwright、Bash `test.sh` | HW1、HW2、HW3、HW7、HW10 |
+| 測試 | unittest、Playwright、Bash `test.sh` | HW1、HW2、HW3、HW7、HW8、HW10 |
 | 套件與發佈 | `pyproject.toml`、`build`、`twine`、PyPI | HW10、HW11 |
 | 版本控制 | Git、GitHub Flow、Pull Request | 全部作業 |
 
@@ -1411,8 +1380,8 @@ python -m cafeteria_sim run --json --seed 42
 | HW4 | [HW04/README.md](../HW04/README.md) | [PR #1](https://github.com/YI-NING-HUANG/se_example/pull/1) |
 | HW6 | [HW06/README.md](../HW06/README.md) | 本機 <http://localhost:8080/> |
 | HW7 | [HW07/README.md](../HW07/README.md) | 本機 <http://127.0.0.1:8787/> |
-| HW8 | [HW08/README.md](../HW08/README.md) | 本機 `archive/site/index.html` |
-| HW9 | [HW09/README.md](../HW09/README.md) | [GitHub Pages 單檔版](https://yi-ning-huang.github.io/_se/homework/HW09/) |
+| HW8 | [HW08/README.md](../HW08/README.md) | [本機展示](../HW08/demo/site/index.html) |
+| HW9 | [HW09/README.md](../HW09/README.md) | [Cloudflare 線上版](https://hw9-dino-run.deciduous-device.workers.dev) ／ [GitHub Pages 單檔版](https://yi-ning-huang.github.io/_se/homework/HW09/) |
 | HW10 | [HW10/README.md](../HW10/README.md) | [PyPI](https://pypi.org/project/cafeteria-sim/) |
 | HW11 | [本頁](README.md) | — |
 
@@ -1420,4 +1389,4 @@ python -m cafeteria_sim run --json --seed 42
 
 各作業的授權依其資料夾內的 `LICENSE` 或 README 說明為準。
 論壇文章、圖片、插件與其他檔案的著作權屬於原作者；
-HW3 與 HW8 只協助保存公開內容，不改變原授權，也不應被用來大量再散布他人的作品。
+HW3 只協助保存公開論壇內容，不改變原授權，也不應被用來大量再散布他人的作品；HW8 的示範訊息全為虛構資料，正式接上群組前仍需取得同意並做好個資保護。

@@ -4,10 +4,19 @@ PASS: python 可執行
 sqlite3 ok
 PASS: sqlite3 內建可用
 === [2] app.py 基本指令 ===
-nqu-school-app3 1.2.0 (python stdlib only)
+nqu-school-app3 1.3.0 (python stdlib only)
 PASS: app.py --version
 PASS: app.py --help
 === [3] 單元測試 (不需開 server, 不需外網) ===
+test_add_request_review (test_features.ExtensionTest.test_add_request_review) ... ok
+test_announcements_and_service_requests (test_features.ExtensionTest.test_announcements_and_service_requests) ... ok
+test_attendance_leave_life (test_features.ExtensionTest.test_attendance_leave_life) ... ok
+test_dashboards (test_features.ExtensionTest.test_dashboards) ... ok
+test_dorm_parking_bills_loans_scholarships (test_features.ExtensionTest.test_dorm_parking_bills_loans_scholarships) ... ok
+test_lms_materials_assignments (test_features.ExtensionTest.test_lms_materials_assignments) ... ok
+test_rank_and_graduation_audit (test_features.ExtensionTest.test_rank_and_graduation_audit) ... ok
+test_syllabus_and_evaluations (test_features.ExtensionTest.test_syllabus_and_evaluations) ... ok
+test_teacher_account_and_profiles (test_features.ExtensionTest.test_teacher_account_and_profiles) ... ok
 test_add_course (test_school.SchoolTest.test_add_course) ... ok
 test_dept_filter (test_school.SchoolTest.test_dept_filter) ... ok
 test_drop (test_school.SchoolTest.test_drop) ... ok
@@ -25,14 +34,14 @@ test_set_score (test_school.SchoolTest.test_set_score) ... ok
 test_teacher_courses_roster (test_school.SchoolTest.test_teacher_courses_roster) ... ok
 
 ----------------------------------------------------------------------
-Ran 15 tests in 1.840s
+Ran 24 tests in 10.383s
 
 OK
 PASS: unittest 全過
 === [4] 重建資料庫 + 種子資料 ===
 已重建 C:\Users\EleenH_user\Desktop\_se\homework\HW02\app3\school.db
 PASS: --initdb 重建成功
-courses: 15
+courses: 16
 PASS: 種子課程 >=10 筆
 === [5] 產生 index.html 展示頁 (老師免跑 server 也能看) ===
 已產生 homework/HW02/app3/index.html
@@ -40,8 +49,8 @@ PASS: index.html 產生成功
 PASS: index.html 內容正確
 === [6] 實機 smoke: 啟動 server + 查頁面與 API (只用本機 127.0.0.1) ===
 login page ok
-PASS: /login 有登入表單
-api courses: 15
+PASS: /login 有登入表單與帳號手選
+api courses: 16
 PASS: /api/courses >=10 筆
 dept filter ok: 1
 PASS: 科系過濾 API 正常
@@ -49,6 +58,8 @@ PASS: 科系過濾 API 正常
 已重建 C:\Users\EleenH_user\Desktop\_se\homework\HW02\app3\school.db
 e2e ok
 PASS: HTTP 端到端全過 (選課/衝堂/退選)
+v1.3 e2e ok
+PASS: HTTP v1.3 六大領域/角色手選端到端全過
 ------------------------------
-結果: PASS=13 FAIL=0
+結果: PASS=14 FAIL=0
 ALL CHECKS PASSED

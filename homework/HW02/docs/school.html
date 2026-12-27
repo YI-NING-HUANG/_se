@@ -1,19 +1,27 @@
-<!doctype html><html lang='zh-Hant'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>school.py</title><style>body{font-family:sans-serif;max-width:960px;margin:24px auto;padding:0 16px;line-height:1.7}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:6px 8px;font-size:14px}th{background:#f2f2f2}pre{background:#f6f6f6;padding:12px;overflow:auto}nav a{margin-right:12px}</style></head><body><nav><a href='index.html'>展示首頁</a><a href='school.html'>school.py 原始碼</a><a href='app.html'>app.py 原始碼</a></nav><hr><h1>school.py (202 行)</h1><pre>&quot;&quot;&quot;HW2 app1: 校務系統選課核心邏輯 (純標準函式庫 + sqlite3).
+<!doctype html><html lang='zh-Hant'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>school.py</title><style>body{font-family:sans-serif;max-width:960px;margin:24px auto;padding:0 16px;line-height:1.7}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:6px 8px;font-size:14px;vertical-align:top}th{background:#f2f2f2}pre{background:#f6f6f6;padding:12px;overflow:auto}nav a{margin-right:12px}code{background:#f2f2f2;padding:1px 4px}</style></head><body><nav><a href='index.html'>展示首頁</a><a href='school.html'>school.py 原始碼</a><a href='app.html'>app.py 原始碼</a></nav><hr><h1>school.py (2152 行)</h1><pre>&quot;&quot;&quot;HW2 app3: 校務系統 v1.3 (學生 + 老師 + 管理員期末擴充).
 
 被 app.py (網頁) 與 tests/test_school.py (單元測試) 共用,
 不含任何 HTTP 程式碼, 方便測試.
 &quot;&quot;&quot;
 import os
+import re
 import sqlite3
+from datetime import datetime
 
 MAX_CREDITS = 25
+GRADUATION_CREDITS = 128
 SCHEMA_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), &quot;schema.sql&quot;)
 
 SEED_USERS = [
-    # 以下皆為虛構人物, 與現實無關 (展示用假帳號, 密碼皆 1234)
+    # 以下皆為虛構人物, 與現實無關 (展示用假帳號)
+    # 學生密碼皆 1234；老師 t001/t002/t003 密碼 1234；管理員 admin123
     (&quot;s001&quot;, &quot;金小奕&quot;, &quot;1234&quot;, &quot;student&quot;),
     (&quot;s002&quot;, &quot;門小寧&quot;, &quot;1234&quot;, &quot;student&quot;),
     (&quot;s003&quot;, &quot;沙小安&quot;, &quot;1234&quot;, &quot;student&quot;),
+    (&quot;t001&quot;, &quot;高志遠&quot;, &quot;1234&quot;, &quot;teacher&quot;),  # 任教 CS101/CS201/CS203
+    (&quot;t002&quot;, &quot;韓美玲&quot;, &quot;1234&quot;, &quot;teacher&quot;),  # 任教 BA201
+    (&quot;t003&quot;, &quot;許明哲&quot;, &quot;1234&quot;, &quot;teacher&quot;),  # 任教 CS302 (期末新增老師端帳號)
+    (&quot;admin&quot;, &quot;系統管理員&quot;, &quot;admin123&quot;, &quot;admin&quot;),
 ]
 
 SEED_COURSES = [
@@ -24,6 +32,7 @@ SEED_COURSES = [
     (&quot;CS102&quot;, &quot;資訊工程系&quot;, &quot;計算機概論&quot;, &quot;林曉峰&quot;, 3, 30, &quot;二12&quot;),
     (&quot;CS201&quot;, &quot;資訊工程系&quot;, &quot;資料結構&quot;, &quot;高志遠&quot;, 3, 30, &quot;一34&quot;),  # 與 CS101 衝堂
     (&quot;CS202&quot;, &quot;資訊工程系&quot;, &quot;離散數學&quot;, &quot;趙文琪&quot;, 3, 30, &quot;三34&quot;),
+    (&quot;CS203&quot;, &quot;資訊工程系&quot;, &quot;Web 程式設計&quot;, &quot;高志遠&quot;, 3, 30, &quot;四56&quot;),
     (&quot;CS301&quot;, &quot;資訊工程系&quot;, &quot;作業系統&quot;, &quot;蔡佩君&quot;, 3, 30, &quot;五34&quot;),
     (&quot;CS302&quot;, &quot;資訊工程系&quot;, &quot;資料庫系統&quot;, &quot;許明哲&quot;, 3, 30, &quot;二34&quot;),
     (&quot;EE201&quot;, &quot;電機工程系&quot;, &quot;電路學&quot;, &quot;謝宗翰&quot;, 3, 35, &quot;一12&quot;),
@@ -36,6 +45,24 @@ SEED_COURSES = [
     (&quot;PE101&quot;, &quot;體育室&quot;, &quot;體育(一)&quot;, &quot;黃俊傑&quot;, 1, 40, &quot;四34&quot;),
     (&quot;EN101&quot;, &quot;語文中心&quot;, &quot;英文(一)&quot;, &quot;劉怡君&quot;, 2, 40, &quot;五56&quot;),
 ]
+
+ATTENDANCE_STATUSES = (&quot;present&quot;, &quot;absent&quot;, &quot;late&quot;, &quot;leave&quot;)
+LIFE_KINDS = (&quot;reward&quot;, &quot;penalty&quot;)
+REQUEST_STATUSES = (&quot;pending&quot;, &quot;in_progress&quot;, &quot;completed&quot;, &quot;rejected&quot;)
+
+
+def now_iso():
+    return datetime.now().isoformat(timespec=&quot;seconds&quot;)
+
+
+def today_str():
+    return datetime.now().strftime(&quot;%Y-%m-%d&quot;)
+
+
+def _is_true(value):
+    return value is True or str(value).strip().lower() in (
+        &quot;1&quot;, &quot;true&quot;, &quot;yes&quot;, &quot;on&quot;, &quot;approve&quot;, &quot;approved&quot;, &quot;核准&quot;,
+    )
 
 
 def connect(db_path):
@@ -70,6 +97,302 @@ def seed_db(db_path):
             &quot; VALUES(?,?,?,?,?,?,?)&quot;,
             SEED_COURSES,
         )
+        # 展示用已登分紀錄：三個帳號都有，登入任一個都能用成績功能.
+        # 注意：避開一34 (CS101/CS201 衝堂測試用) 與 CS102/CS202 (學分測試用)，
+        # 否則 tests/ 的選課測試會被擋下.
+        con.executemany(
+            &quot;INSERT INTO enrollments(student_id,course_id,score)&quot;
+            &quot; VALUES(?,?,?)&quot;,
+            [(&quot;s001&quot;, &quot;GE101&quot;, 88),
+             (&quot;s001&quot;, &quot;EN101&quot;, 76),
+             (&quot;s002&quot;, &quot;BA201&quot;, 85),
+             (&quot;s002&quot;, &quot;PE101&quot;, 90),
+             (&quot;s002&quot;, &quot;CS203&quot;, None),
+             (&quot;s003&quot;, &quot;GE101&quot;, 88),
+             (&quot;s003&quot;, &quot;PE101&quot;, 92),
+             (&quot;s003&quot;, &quot;EN101&quot;, 76)],
+        )
+        con.executemany(
+            &quot;INSERT INTO user_profiles(user_id,email,phone,address,class_name,&quot;
+            &quot;department,enrollment_year,updated_at) VALUES(?,?,?,?,?,?,?,?)&quot;,
+            [
+                (&quot;s001&quot;, &quot;s001@student.nqu.test&quot;, &quot;0912-000-001&quot;,
+                 &quot;金門縣金寧鄉大學路1號&quot;, &quot;資工一甲&quot;, &quot;資訊工程系&quot;, 115, now_iso()),
+                (&quot;s002&quot;, &quot;s002@student.nqu.test&quot;, &quot;0912-000-002&quot;,
+                 &quot;金門縣金寧鄉大學路1號&quot;, &quot;企管一甲&quot;, &quot;企業管理系&quot;, 115, now_iso()),
+                (&quot;s003&quot;, &quot;s003@student.nqu.test&quot;, &quot;0912-000-003&quot;,
+                 &quot;金門縣金寧鄉大學路1號&quot;, &quot;資工一甲&quot;, &quot;資訊工程系&quot;, 115, now_iso()),
+                (&quot;t001&quot;, &quot;t001@teacher.nqu.test&quot;, &quot;082-000-101&quot;,
+                 &quot;金門縣金寧鄉大學路1號&quot;, &quot;&quot;, &quot;資訊工程系&quot;, None, now_iso()),
+                (&quot;t002&quot;, &quot;t002@teacher.nqu.test&quot;, &quot;082-000-102&quot;,
+                 &quot;金門縣金寧鄉大學路1號&quot;, &quot;&quot;, &quot;企業管理系&quot;, None, now_iso()),
+                (&quot;t003&quot;, &quot;t003@teacher.nqu.test&quot;, &quot;082-000-103&quot;,
+                 &quot;金門縣金寧鄉大學路1號&quot;, &quot;&quot;, &quot;資訊工程系&quot;, None, now_iso()),
+                (&quot;admin&quot;, &quot;admin@nqu.test&quot;, &quot;082-000-100&quot;,
+                 &quot;金門縣金寧鄉大學路1號&quot;, &quot;&quot;, &quot;教務處&quot;, None, now_iso()),
+            ],
+        )
+        con.executemany(
+            &quot;INSERT INTO syllabi(course_id,description,objectives,grading,&quot;
+            &quot;schedule,materials,updated_by,updated_at)&quot;
+            &quot; VALUES(?,?,?,?,?,?,?,?)&quot;,
+            [
+                (&quot;CS101&quot;, &quot;以 Python 建立程式設計基礎，從變數、控制結構到函式與檔案處理。&quot;,
+                 &quot;能讀寫基礎程式、拆解問題並通過線上與紙筆測驗。&quot;,
+                 &quot;作業 30%、期中 30%、期末 40%&quot;,
+                 &quot;第1-16週：Python 基礎、流程控制、函式、檔案、例外處理、專題。&quot;,
+                 &quot;Python 官方教學、課程講義、每週範例程式。&quot;, &quot;高志遠&quot;, now_iso()),
+                (&quot;CS302&quot;, &quot;關聯式資料庫設計、SQL 查詢、正規化與交易基礎。&quot;,
+                 &quot;能設計小型資料庫並撰寫正確的 SQL 查詢。&quot;,
+                 &quot;作業 35%、專題 30%、期末 35%&quot;,
+                 &quot;第1-16週：ER 模型、SQL、正規化、索引、交易與備份。&quot;,
+                 &quot;SQLite 文件、範例資料庫、課堂投影片。&quot;, &quot;許明哲&quot;, now_iso()),
+                (&quot;BA201&quot;, &quot;介紹企業管理的基本概念與個案分析。&quot;,
+                 &quot;能運用管理職能分析日常企業個案。&quot;,
+                 &quot;個案 40%、期中 30%、期末 30%&quot;,
+                 &quot;第1-16週：管理理論、規劃、組織、領導、控制。&quot;,
+                 &quot;個案講義、課堂活動單。&quot;, &quot;韓美玲&quot;, now_iso()),
+                (&quot;CS201&quot;, &quot;介紹線性資料結構、樹與圖形及其時間複雜度分析。&quot;,
+                 &quot;能以 Python 實作常見資料結構並分析操作效能。&quot;,
+                 &quot;程式作業 40%、期中 30%、期末 30%&quot;,
+                 &quot;第1-16週：陣列、鏈結串列、堆疊、佇列、樹、圖形與複雜度。&quot;,
+                 &quot;課程講義、鏈結串列範例程式、Big-O 對照表。&quot;, &quot;高志遠&quot;, now_iso()),
+                (&quot;CS203&quot;, &quot;從 HTML、CSS、JavaScript 到 Flask 建立小型動態網站。&quot;,
+                 &quot;能完成具前端互動與後端資料存取的小型 Web 專案。&quot;,
+                 &quot;個人首頁 25%、作業 35%、期末專題 40%&quot;,
+                 &quot;第1-16週：HTML/CSS、JavaScript、表單、Flask 路由、資料庫與部署。&quot;,
+                 &quot;MDN 文件、範例程式碼、每週練習檔案。&quot;, &quot;高志遠&quot;, now_iso()),
+                (&quot;GE101&quot;, &quot;認識金門的地理、歷史、聚落、飲食與社會變遷。&quot;,
+                 &quot;能從在地觀點觀察並說明金門的文化特色與永續議題。&quot;,
+                 &quot;課堂參與 30%、觀察報告 40%、期末測驗 30%&quot;,
+                 &quot;第1-16週：地理環境、歷史發展、聚落建築、僑鄉文化、永續發展。&quot;,
+                 &quot;課程閱讀選輯、聚落觀察指引。&quot;, &quot;鄭雅婷&quot;, now_iso()),
+                (&quot;PE101&quot;, &quot;建立基本體適能知識並學習常見球類與運動安全。&quot;,
+                 &quot;能完成體適能檢測並規劃個人運動習慣。&quot;,
+                 &quot;出席與參與 60%、體適能檢測 20%、課堂報告 20%&quot;,
+                 &quot;第1-16週：體適能、田徑、球類活動、運動傷害預防與健康管理。&quot;,
+                 &quot;體育館器材使用說明、體適能紀錄表。&quot;, &quot;黃俊傑&quot;, now_iso()),
+                (&quot;EN101&quot;, &quot;培養日常英文聽、說、讀、寫基礎與課堂溝通能力。&quot;,
+                 &quot;能完成簡單自我介紹、日常對話及短篇閱讀理解。&quot;,
+                 &quot;作業 30%、口說 20%、期中 25%、期末 25%&quot;,
+                 &quot;第1-16週：發音、基本句型、自我介紹、校園生活、短文閱讀。&quot;,
+                 &quot;課程講義、基礎文法複習表、口說練習音檔。&quot;, &quot;劉怡君&quot;, now_iso()),
+            ],
+        )
+        con.executemany(
+            &quot;INSERT INTO evaluations(student_id,course_id,rating,comment,&quot;
+            &quot;submitted_at) VALUES(?,?,?,?,?)&quot;,
+            [
+                (&quot;s002&quot;, &quot;CS101&quot;, 5, &quot;範例清楚，作業量適中。&quot;, now_iso()),
+                (&quot;s002&quot;, &quot;CS203&quot;, 5, &quot;Web 範例循序漸進，對期末專題有幫助。&quot;, now_iso()),
+                (&quot;s003&quot;, &quot;CS302&quot;, 4, &quot;SQL 範例實用，希望多一點索引實作。&quot;, now_iso()),
+            ],
+        )
+        con.executemany(
+            &quot;INSERT INTO attendance(student_id,course_id,date,status,note,recorded_by)&quot;
+            &quot; VALUES(?,?,?,?,?,?)&quot;,
+            [
+                (&quot;s001&quot;, &quot;GE101&quot;, &quot;2026-12-01&quot;, &quot;present&quot;, &quot;&quot;, &quot;鄭雅婷&quot;),
+                (&quot;s001&quot;, &quot;GE101&quot;, &quot;2026-12-08&quot;, &quot;present&quot;, &quot;&quot;, &quot;鄭雅婷&quot;),
+                (&quot;s002&quot;, &quot;BA201&quot;, &quot;2026-12-02&quot;, &quot;present&quot;, &quot;&quot;, &quot;韓美玲&quot;),
+                (&quot;s002&quot;, &quot;BA201&quot;, &quot;2026-12-09&quot;, &quot;late&quot;, &quot;遲到 5 分鐘&quot;, &quot;韓美玲&quot;),
+                (&quot;s002&quot;, &quot;CS203&quot;, &quot;2026-12-03&quot;, &quot;present&quot;, &quot;&quot;, &quot;高志遠&quot;),
+                (&quot;s003&quot;, &quot;GE101&quot;, &quot;2026-12-01&quot;, &quot;present&quot;, &quot;&quot;, &quot;鄭雅婷&quot;),
+            ],
+        )
+        con.executemany(
+            &quot;INSERT INTO leave_requests(student_id,course_id,date,reason,status,&quot;
+            &quot;reviewed_by,review_note,created_at,reviewed_at) VALUES(?,?,?,?,?,?,?,?,?)&quot;,
+            [
+                (&quot;s002&quot;, &quot;BA201&quot;, &quot;2026-12-16&quot;, &quot;感冒就醫&quot;, &quot;pending&quot;, &quot;&quot;, &quot;&quot;,
+                 now_iso(), &quot;&quot;),
+                (&quot;s002&quot;, &quot;CS203&quot;, &quot;2026-12-17&quot;, &quot;參加校外專題說明會&quot;, &quot;pending&quot;, &quot;&quot;, &quot;&quot;,
+                 now_iso(), &quot;&quot;),
+                (&quot;s001&quot;, &quot;GE101&quot;, &quot;2026-12-15&quot;, &quot;返鄉參加家庭活動&quot;, &quot;approved&quot;,
+                 &quot;鄭雅婷&quot;, &quot;準假&quot;, now_iso(), now_iso()),
+            ],
+        )
+        con.executemany(
+            &quot;INSERT INTO life_records(student_id,kind,title,detail,points,date,&quot;
+            &quot;recorded_by) VALUES(?,?,?,?,?,?,?)&quot;,
+            [
+                (&quot;s001&quot;, &quot;reward&quot;, &quot;校內程式競賽佳作&quot;, &quot;代表班級參加程式設計競賽獲佳作。&quot;,
+                 2, &quot;2026-11-20&quot;, &quot;系統管理員&quot;),
+                (&quot;s002&quot;, &quot;reward&quot;, &quot;擔任班級幹部&quot;, &quot;協助班級事務運作。&quot;,
+                 1, &quot;2026-11-15&quot;, &quot;系統管理員&quot;),
+                (&quot;s003&quot;, &quot;penalty&quot;, &quot;逾期歸還圖書&quot;, &quot;提醒後已歸還。&quot;,
+                 -1, &quot;2026-10-30&quot;, &quot;系統管理員&quot;),
+            ],
+        )
+        con.executemany(
+            &quot;INSERT INTO dorm_applications(student_id,semester,building,reason,status,&quot;
+            &quot;created_at,reviewed_by,review_note) VALUES(?,?,?,?,?,?,?,?)&quot;,
+            [
+                (&quot;s001&quot;, &quot;114-2&quot;, &quot;男生宿舍 A 棟&quot;, &quot;新學期住宿申請&quot;, &quot;pending&quot;,
+                 now_iso(), &quot;&quot;, &quot;&quot;),
+                (&quot;s002&quot;, &quot;114-1&quot;, &quot;女生宿舍 B 棟&quot;, &quot;既有床位&quot;, &quot;approved&quot;,
+                 now_iso(), &quot;系統管理員&quot;, &quot;已配床&quot;),
+            ],
+        )
+        con.executemany(
+            &quot;INSERT INTO parking_applications(student_id,vehicle_type,plate,status,&quot;
+            &quot;created_at,reviewed_by,review_note) VALUES(?,?,?,?,?,?,?)&quot;,
+            [
+                (&quot;s001&quot;, &quot;機車&quot;, &quot;123-ABC&quot;, &quot;pending&quot;, now_iso(), &quot;&quot;, &quot;&quot;),
+                (&quot;s003&quot;, &quot;汽車&quot;, &quot;ABC-1234&quot;, &quot;approved&quot;, now_iso(), &quot;系統管理員&quot;, &quot;已核發&quot;),
+            ],
+        )
+        con.executemany(
+            &quot;INSERT INTO bills(student_id,semester,item,amount,due_date,status,&quot;
+            &quot;paid_at) VALUES(?,?,?,?,?,?,?)&quot;,
+            [
+                (&quot;s001&quot;, &quot;114-2&quot;, &quot;學雜費&quot;, 28500, &quot;2027-01-05&quot;, &quot;unpaid&quot;, &quot;&quot;),
+                (&quot;s001&quot;, &quot;114-1&quot;, &quot;平安保險費&quot;, 500, &quot;2026-09-20&quot;, &quot;paid&quot;, &quot;2026-09-12&quot;),
+                (&quot;s002&quot;, &quot;114-2&quot;, &quot;學雜費&quot;, 28500, &quot;2027-01-05&quot;, &quot;paid&quot;, &quot;2026-12-20&quot;),
+                (&quot;s002&quot;, &quot;114-2&quot;, &quot;住宿費&quot;, 12000, &quot;2027-01-08&quot;, &quot;unpaid&quot;, &quot;&quot;),
+                (&quot;s003&quot;, &quot;114-2&quot;, &quot;學雜費&quot;, 28500, &quot;2027-01-05&quot;, &quot;unpaid&quot;, &quot;&quot;),
+            ],
+        )
+        con.execute(
+            &quot;INSERT INTO loans(student_id,semester,amount,status,note,created_at)&quot;
+            &quot; VALUES(?,?,?,?,?,?)&quot;,
+            (&quot;s002&quot;, &quot;114-2&quot;, 30000, &quot;pending&quot;, &quot;課業與生活支出&quot;, now_iso()),
+        )
+        con.executemany(
+            &quot;INSERT INTO scholarships(id,name,amount,deadline,description,requirement)&quot;
+            &quot; VALUES(?,?,?,?,?,?)&quot;,
+            [
+                (&quot;SCH-1141&quot;, &quot;清寒獎助學金&quot;, 20000, &quot;2027-01-15&quot;,
+                 &quot;提供經濟不利學生生活與學習協助。&quot;, &quot;附相關證明文件與自述。&quot;),
+                (&quot;SCH-1142&quot;, &quot;學業優良獎學金&quot;, 10000, &quot;2027-01-10&quot;,
+                 &quot;鼓勵學業表現優良學生。&quot;, &quot;前一學期成績達 80 分以上。&quot;),
+                (&quot;SCH-1143&quot;, &quot;服務學習獎學金&quot;, 5000, &quot;2027-01-20&quot;,
+                 &quot;鼓勵積極參與校內外服務學習。&quot;, &quot;服務時數 20 小時以上。&quot;),
+            ],
+        )
+        con.executemany(
+            &quot;INSERT INTO scholarship_apps(student_id,scholarship_id,statement,status,&quot;
+            &quot;reviewed_by,review_note,created_at,reviewed_at) VALUES(?,?,?,?,?,?,?,?)&quot;,
+            [
+                (&quot;s001&quot;, &quot;SCH-1141&quot;, &quot;家庭近期有醫療支出，希望減輕負擔。&quot;, &quot;pending&quot;,
+                 &quot;&quot;, &quot;&quot;, now_iso(), &quot;&quot;),
+                (&quot;s002&quot;, &quot;SCH-1142&quot;, &quot;上學期成績平均 88 分，請老師協助推薦。&quot;, &quot;pending&quot;,
+                 &quot;&quot;, &quot;&quot;, now_iso(), &quot;&quot;),
+            ],
+        )
+        con.executemany(
+            &quot;INSERT INTO lms_materials(course_id,title,kind,content,uploaded_by,&quot;
+            &quot;created_at) VALUES(?,?,?,?,?,?)&quot;,
+            [
+                (&quot;CS101&quot;, &quot;Python 環境安裝與第一支程式&quot;, &quot;講義&quot;,
+                 &quot;安裝 Python 3.11，完成 hello.py 並執行。&quot;, &quot;高志遠&quot;, now_iso()),
+                (&quot;CS101&quot;, &quot;第一週課程公告&quot;, &quot;公告&quot;,
+                 &quot;請先加入課程討論區，記得帶筆電。&quot;, &quot;高志遠&quot;, now_iso()),
+                (&quot;CS302&quot;, &quot;SQLite 範例資料庫&quot;, &quot;檔案&quot;,
+                 &quot;課堂示範用 school.sqlite，包含學生與選課資料表。&quot;, &quot;許明哲&quot;, now_iso()),
+                (&quot;BA201&quot;, &quot;企業個案分析模板&quot;, &quot;講義&quot;,
+                 &quot;包含問題界定、分析架構與建議格式。&quot;, &quot;韓美玲&quot;, now_iso()),
+                (&quot;CS201&quot;, &quot;資料結構與複雜度整理&quot;, &quot;講義&quot;,
+                 &quot;陣列、鏈結串列、堆疊、佇列與樹狀結構的 Big-O 對照。&quot;, &quot;高志遠&quot;, now_iso()),
+                (&quot;CS203&quot;, &quot;Web 程式設計環境與範例&quot;, &quot;講義&quot;,
+                 &quot;HTML、CSS、JavaScript 與 Flask 的最小範例專案。&quot;, &quot;高志遠&quot;, now_iso()),
+                (&quot;GE101&quot;, &quot;金門學導讀與課程說明&quot;, &quot;講義&quot;,
+                 &quot;從金門的地理、歷史與社會變遷建立課程脈絡。&quot;, &quot;鄭雅婷&quot;, now_iso()),
+                (&quot;PE101&quot;, &quot;體育館使用與體適能檢測說明&quot;, &quot;公告&quot;,
+                 &quot;上課請穿著運動服裝，並於期末前完成體適能檢測。&quot;, &quot;黃俊傑&quot;, now_iso()),
+                (&quot;EN101&quot;, &quot;Basic English Grammar Review&quot;, &quot;講義&quot;,
+                 &quot;Review present simple, past simple, and common classroom expressions.&quot;, &quot;劉怡君&quot;, now_iso()),
+            ],
+        )
+        con.executemany(
+            &quot;INSERT INTO lms_assignments(course_id,title,description,due_date,&quot;
+            &quot;created_by,created_at) VALUES(?,?,?,?,?,?)&quot;,
+            [
+                (&quot;CS101&quot;, &quot;作業一：流程圖與基礎語法&quot;, &quot;畫出一個生活中的決策流程，並完成十題基礎語法練習。&quot;,
+                 &quot;2027-01-05&quot;, &quot;高志遠&quot;, now_iso()),
+                (&quot;CS302&quot;, &quot;SQL 查詢練習&quot;, &quot;依照題目完成 JOIN、GROUP BY 與子查詢。&quot;,
+                 &quot;2027-01-07&quot;, &quot;許明哲&quot;, now_iso()),
+                (&quot;BA201&quot;, &quot;個案分析報告&quot;, &quot;選擇一家熟悉的企業，套用五項管理職能分析。&quot;,
+                 &quot;2027-01-09&quot;, &quot;韓美玲&quot;, now_iso()),
+                (&quot;BA201&quot;, &quot;課堂討論回應&quot;, &quot;針對責任中心制個案寫下 200 字回應。&quot;,
+                 &quot;2026-12-12&quot;, &quot;韓美玲&quot;, now_iso()),
+                (&quot;GE101&quot;, &quot;金門聚落觀察小記&quot;, &quot;選擇一處金門聚落，記錄建築特色與生活紋理（300 字）。&quot;,
+                 &quot;2027-01-12&quot;, &quot;鄭雅婷&quot;, now_iso()),
+                (&quot;EN101&quot;, &quot;英文自我介紹錄音&quot;, &quot;錄製 1 分鐘英文自我介紹並繳交逐字稿。&quot;,
+                 &quot;2027-01-14&quot;, &quot;劉怡君&quot;, now_iso()),
+                (&quot;CS201&quot;, &quot;鏈結串列實作&quot;, &quot;以 Python 實作單向鏈結串列的新增、刪除與反轉。&quot;,
+                 &quot;2027-01-11&quot;, &quot;高志遠&quot;, now_iso()),
+                (&quot;CS203&quot;, &quot;個人首頁設計&quot;, &quot;使用 HTML、CSS 與 JavaScript 完成個人首頁。&quot;,
+                 &quot;2027-01-16&quot;, &quot;高志遠&quot;, now_iso()),
+                (&quot;PE101&quot;, &quot;體適能活動紀錄&quot;, &quot;記錄兩週運動內容與自我檢測結果。&quot;,
+                 &quot;2027-01-08&quot;, &quot;黃俊傑&quot;, now_iso()),
+            ],
+        )
+        con.executemany(
+            &quot;INSERT INTO lms_submissions(assignment_id,student_id,content,submitted_at,&quot;
+            &quot;score,feedback,graded_by) VALUES(?,?,?,?,?,?,?)&quot;,
+            [
+                (4, &quot;s002&quot;, &quot;我認為責任中心應依可控成本分攤，並定期檢視績效。&quot;,
+                 &quot;2026-12-10&quot;, 88, &quot;分析有條理，可再補充具體數據。&quot;, &quot;韓美玲&quot;),
+            ],
+        )
+        con.execute(
+            &quot;INSERT INTO lms_submissions(assignment_id,student_id,content,submitted_at,&quot;
+            &quot;score,feedback,graded_by)&quot;
+            &quot; SELECT id,?,?,?,?,?,? FROM lms_assignments WHERE course_id=? AND title=?&quot;,
+            (&quot;s001&quot;, &quot;我觀察莒光樓周邊聚落，發現洋樓與閩南建築交錯，街巷尺度親近。&quot;,
+             &quot;2026-12-18&quot;, 90, &quot;觀察具體，能補上訪談或照片會更完整。&quot;, &quot;鄭雅婷&quot;,
+             &quot;GE101&quot;, &quot;金門聚落觀察小記&quot;),
+        )
+        con.execute(
+            &quot;INSERT INTO lms_submissions(assignment_id,student_id,content,submitted_at,&quot;
+            &quot;score,feedback,graded_by)&quot;
+            &quot; SELECT id,?,?,?,?,?,? FROM lms_assignments WHERE course_id=? AND title=?&quot;,
+            (&quot;s003&quot;, &quot;我以山后民俗文化村為例，整理閩南建築燕尾脊與巷弄配置。&quot;,
+             &quot;2026-12-19&quot;, None, &quot;&quot;, &quot;&quot;, &quot;GE101&quot;, &quot;金門聚落觀察小記&quot;),
+        )
+        con.execute(
+            &quot;INSERT INTO lms_submissions(assignment_id,student_id,content,submitted_at,&quot;
+            &quot;score,feedback,graded_by)&quot;
+            &quot; SELECT id,?,?,?,?,?,? FROM lms_assignments WHERE course_id=? AND title=?&quot;,
+            (&quot;s002&quot;, &quot;已完成個人首頁草稿，包含自我介紹、課程表與聯絡表單。&quot;,
+             &quot;2026-12-22&quot;, None, &quot;&quot;, &quot;&quot;, &quot;CS203&quot;, &quot;個人首頁設計&quot;),
+        )
+        con.executemany(
+            &quot;INSERT INTO announcements(title,content,audience,author,created_at)&quot;
+            &quot; VALUES(?,?,?,?,?)&quot;,
+            [
+                (&quot;114學年度第2學期選課時程&quot;, &quot;初選即日起至 2027-01-03，加退選至 2027-01-15。&quot;,
+                 &quot;all&quot;, &quot;系統管理員&quot;, now_iso()),
+                (&quot;期末教學評量開放中&quot;, &quot;請學生於 2027-01-10 前完成各科教學評量。&quot;,
+                 &quot;student&quot;, &quot;系統管理員&quot;, now_iso()),
+                (&quot;期末成績登錄提醒&quot;, &quot;教師請於 2027-01-18 前完成成績登錄。&quot;,
+                 &quot;teacher&quot;, &quot;系統管理員&quot;, now_iso()),
+            ],
+        )
+        con.executemany(
+            &quot;INSERT INTO service_requests(user_id,role,request_type,detail,status,&quot;
+            &quot;reply,handled_by,created_at,handled_at) VALUES(?,?,?,?,?,?,?,?,?)&quot;,
+            [
+                (&quot;s001&quot;, &quot;student&quot;, &quot;在學證明&quot;, &quot;申請2份在學證明。&quot;, &quot;pending&quot;,
+                 &quot;&quot;, &quot;&quot;, now_iso(), &quot;&quot;),
+                (&quot;s002&quot;, &quot;student&quot;, &quot;成績單&quot;, &quot;申請中文成績單1份。&quot;, &quot;completed&quot;,
+                 &quot;已可至教務處領取。&quot;, &quot;系統管理員&quot;, now_iso(), now_iso()),
+                (&quot;t001&quot;, &quot;teacher&quot;, &quot;教室設備&quot;, &quot;申請借用單槍投影機一次。&quot;, &quot;pending&quot;,
+                 &quot;&quot;, &quot;&quot;, now_iso(), &quot;&quot;),
+            ],
+        )
+        con.executemany(
+            &quot;INSERT INTO add_requests(student_id,course_id,reason,status,&quot;
+            &quot;reviewed_by,review_note,created_at,reviewed_at)&quot;
+            &quot; VALUES(?,?,?,?,?,?,?,?)&quot;,
+            [
+                (&quot;s003&quot;, &quot;CS302&quot;, &quot;這學期專題需要資料庫實作能力，希望能加簽此課。&quot;,
+                 &quot;pending&quot;, &quot;&quot;, &quot;&quot;, now_iso(), &quot;&quot;),
+                (&quot;s003&quot;, &quot;CS201&quot;, &quot;想補強資料結構基礎，請老師協助加簽。&quot;,
+                 &quot;pending&quot;, &quot;&quot;, &quot;&quot;, now_iso(), &quot;&quot;),
+            ],
+        )
         con.commit()
     finally:
         con.close()
@@ -82,6 +405,15 @@ def verify_user(db_path, uid, password):
         if row and row[&quot;password&quot;] == password:
             return dict(row)
         return None
+    finally:
+        con.close()
+
+
+def get_user(db_path, uid):
+    con = connect(db_path)
+    try:
+        row = con.execute(&quot;SELECT * FROM users WHERE id=?&quot;, (uid,)).fetchone()
+        return dict(row) if row else None
     finally:
         con.close()
 
@@ -200,4 +532,1622 @@ def drop_course(db_path, student_id, course_id):
         return False, &quot;原本就沒選此課程&quot;
     finally:
         con.close()
+
+
+def score_to_point(score):
+    if score is None:
+        return None
+    if score &gt;= 90:
+        return 4.0
+    if score &gt;= 80:
+        return 3.0
+    if score &gt;= 70:
+        return 2.0
+    if score &gt;= 60:
+        return 1.0
+    return 0.0
+
+
+def teacher_courses(db_path, teacher_name):
+    con = connect(db_path)
+    try:
+        rows = con.execute(
+            &quot;SELECT c.*, (SELECT COUNT(*) FROM enrollments e&quot;
+            &quot; WHERE e.course_id=c.id) AS enrolled&quot;
+            &quot; FROM courses c WHERE c.teacher=? ORDER BY c.id&quot;,
+            (teacher_name,),
+        ).fetchall()
+        return [dict(r) for r in rows]
+    finally:
+        con.close()
+
+
+def course_roster(db_path, course_id):
+    con = connect(db_path)
+    try:
+        rows = con.execute(
+            &quot;SELECT u.id AS student_id, u.name AS student_name, e.score&quot;
+            &quot; FROM enrollments e JOIN users u ON u.id=e.student_id&quot;
+            &quot; WHERE e.course_id=? ORDER BY u.id&quot;,
+            (course_id,),
+        ).fetchall()
+        return [dict(r) for r in rows]
+    finally:
+        con.close()
+
+
+def set_score(db_path, course_id, student_id, score):
+    &quot;&quot;&quot;老師登分/改分. 回傳 (ok, msg).&quot;&quot;&quot;
+    try:
+        score = int(score)
+    except (TypeError, ValueError):
+        return False, &quot;分數須為 0~100 的整數&quot;
+    if not 0 &lt;= score &lt;= 100:
+        return False, &quot;分數須為 0~100 的整數&quot;
+    con = connect(db_path)
+    try:
+        hit = con.execute(
+            &quot;SELECT 1 FROM enrollments WHERE student_id=? AND course_id=?&quot;,
+            (student_id, course_id),
+        ).fetchone()
+        if not hit:
+            return False, &quot;該學生未選此課程&quot;
+        con.execute(
+            &quot;UPDATE enrollments SET score=? WHERE student_id=? AND course_id=?&quot;,
+            (score, student_id, course_id),
+        )
+        con.commit()
+        return True, &quot;登分成功&quot;
+    finally:
+        con.close()
+
+
+def add_course(db_path, cid, dept, name, teacher, credits, capacity,
+               time_slot):
+    &quot;&quot;&quot;管理員開課. 回傳 (ok, msg).&quot;&quot;&quot;
+    if not all([cid, dept, name, teacher, time_slot]):
+        return False, &quot;課號/科系/課名/老師/時間不可空白&quot;
+    try:
+        credits, capacity = int(credits), int(capacity)
+    except (TypeError, ValueError):
+        return False, &quot;學分與上限須為正整數&quot;
+    if credits &lt;= 0 or capacity &lt;= 0:
+        return False, &quot;學分與上限須為正整數&quot;
+    con = connect(db_path)
+    try:
+        dup = con.execute(&quot;SELECT 1 FROM courses WHERE id=?&quot;,
+                          (cid,)).fetchone()
+        if dup:
+            return False, &quot;課號已存在&quot;
+        con.execute(
+            &quot;INSERT INTO courses(id,dept,name,teacher,credits,capacity,&quot;
+            &quot;time_slot) VALUES(?,?,?,?,?,?,?)&quot;,
+            (cid, dept, name, teacher, credits, capacity, time_slot),
+        )
+        con.commit()
+        return True, &quot;開課成功&quot;
+    finally:
+        con.close()
+
+
+def get_grades(db_path, student_id):
+    &quot;&quot;&quot;已選課程含分數 (score 為 None 表尚未登分).&quot;&quot;&quot;
+    con = connect(db_path)
+    try:
+        rows = con.execute(
+            &quot;SELECT c.id, c.dept, c.name, c.credits, e.score&quot;
+            &quot; FROM courses c JOIN enrollments e ON e.course_id=c.id&quot;
+            &quot; WHERE e.student_id=? ORDER BY c.id&quot;,
+            (student_id,),
+        ).fetchall()
+        return [dict(r) for r in rows]
+    finally:
+        con.close()
+
+
+def calc_gpa(db_path, student_id):
+    &quot;&quot;&quot;回傳 (avg百分制, gpa, n_graded). 只計已登分課程, 依學分加權.&quot;&quot;&quot;
+    rows = [r for r in get_grades(db_path, student_id)
+            if r[&quot;score&quot;] is not None]
+    if not rows:
+        return None, None, 0
+    tot_cr = sum(r[&quot;credits&quot;] for r in rows)
+    avg = sum(r[&quot;score&quot;] * r[&quot;credits&quot;] for r in rows) / tot_cr
+    gpa = sum(score_to_point(r[&quot;score&quot;]) * r[&quot;credits&quot;] for r in rows) / tot_cr
+    return round(avg, 2), round(gpa, 2), len(rows)
+
+
+# ---------------------------------------------------------------------------
+# 個人資料與學籍
+# ---------------------------------------------------------------------------
+
+
+def get_profile(db_path, uid):
+    con = connect(db_path)
+    try:
+        row = con.execute(
+            &quot;SELECT u.id, u.name, u.role,&quot;
+            &quot; COALESCE(p.email,&#x27;&#x27;) AS email,&quot;
+            &quot; COALESCE(p.phone,&#x27;&#x27;) AS phone,&quot;
+            &quot; COALESCE(p.address,&#x27;&#x27;) AS address,&quot;
+            &quot; COALESCE(p.class_name,&#x27;&#x27;) AS class_name,&quot;
+            &quot; COALESCE(p.department,&#x27;&#x27;) AS department,&quot;
+            &quot; p.enrollment_year AS enrollment_year,&quot;
+            &quot; COALESCE(p.updated_at,&#x27;&#x27;) AS updated_at&quot;
+            &quot; FROM users u LEFT JOIN user_profiles p ON p.user_id=u.id&quot;
+            &quot; WHERE u.id=?&quot;,
+            (uid,),
+        ).fetchone()
+        return dict(row) if row else None
+    finally:
+        con.close()
+
+
+def update_profile(db_path, uid, email=&quot;&quot;, phone=&quot;&quot;, address=&quot;&quot;):
+    con = connect(db_path)
+    try:
+        user = con.execute(&quot;SELECT * FROM users WHERE id=?&quot;, (uid,)).fetchone()
+        if not user:
+            return False, &quot;查無此帳號&quot;
+        cur = get_profile(db_path, uid)
+        email = str(email if email is not None else cur[&quot;email&quot;]).strip()
+        phone = str(phone if phone is not None else cur[&quot;phone&quot;]).strip()
+        address = str(address if address is not None else cur[&quot;address&quot;]).strip()
+        if len(email) &gt; 120 or (email and (&quot;@&quot; not in email or &quot;.&quot; not in email)):
+            return False, &quot;電子郵件格式不正確&quot;
+        if len(phone) &gt; 40 or len(address) &gt; 200:
+            return False, &quot;電話或地址過長&quot;
+        con.execute(
+            &quot;INSERT INTO user_profiles(user_id,email,phone,address,class_name,&quot;
+            &quot;department,enrollment_year,updated_at) VALUES(?,?,?,?,?,?,?,?)&quot;
+            &quot; ON CONFLICT(user_id) DO UPDATE SET email=excluded.email,&quot;
+            &quot; phone=excluded.phone, address=excluded.address,&quot;
+            &quot; updated_at=excluded.updated_at&quot;,
+            (uid, email, phone, address, cur[&quot;class_name&quot;], cur[&quot;department&quot;],
+             cur[&quot;enrollment_year&quot;], now_iso()),
+        )
+        con.commit()
+        return True, &quot;個人資料已更新&quot;
+    finally:
+        con.close()
+
+
+def get_class_rank(db_path, student_id):
+    con = connect(db_path)
+    try:
+        rows = con.execute(
+            &quot;SELECT id FROM users WHERE role=&#x27;student&#x27; ORDER BY id&quot;).fetchall()
+    finally:
+        con.close()
+    stats = []
+    for r in rows:
+        avg, gpa, n = calc_gpa(db_path, r[&quot;id&quot;])
+        if n:
+            stats.append((r[&quot;id&quot;], gpa, avg))
+    stats.sort(key=lambda x: (-x[1], -x[2], x[0]))
+    total = len(rows)
+    for idx, (sid, gpa, avg) in enumerate(stats, 1):
+        if sid == student_id:
+            return {&quot;rank&quot;: idx, &quot;total&quot;: total, &quot;gpa&quot;: gpa, &quot;avg&quot;: avg}
+    return {&quot;rank&quot;: None, &quot;total&quot;: total, &quot;gpa&quot;: None, &quot;avg&quot;: None}
+
+
+def graduation_audit(db_path, student_id):
+    rows = get_grades(db_path, student_id)
+    passed = sum(r[&quot;credits&quot;] for r in rows
+                 if r[&quot;score&quot;] is not None and r[&quot;score&quot;] &gt;= 60)
+    in_progress = sum(r[&quot;credits&quot;] for r in rows if r[&quot;score&quot;] is None)
+    failed = sum(r[&quot;credits&quot;] for r in rows
+                 if r[&quot;score&quot;] is not None and r[&quot;score&quot;] &lt; 60)
+    remaining = max(0, GRADUATION_CREDITS - passed)
+    return {
+        &quot;required&quot;: GRADUATION_CREDITS,
+        &quot;passed&quot;: passed,
+        &quot;in_progress&quot;: in_progress,
+        &quot;failed&quot;: failed,
+        &quot;remaining&quot;: remaining,
+        &quot;rate&quot;: round(passed / GRADUATION_CREDITS * 100, 1),
+    }
+
+
+# ---------------------------------------------------------------------------
+# 課綱與教學評量
+# ---------------------------------------------------------------------------
+
+
+def get_syllabus(db_path, course_id):
+    con = connect(db_path)
+    try:
+        row = con.execute(
+            &quot;SELECT s.*, c.name AS course_name FROM syllabi s&quot;
+            &quot; LEFT JOIN courses c ON c.id=s.course_id WHERE s.course_id=?&quot;,
+            (course_id,),
+        ).fetchone()
+        return dict(row) if row else None
+    finally:
+        con.close()
+
+
+def upload_syllabus(db_path, teacher_id, course_id, description,
+                    objectives=&quot;&quot;, grading=&quot;&quot;, schedule=&quot;&quot;, materials=&quot;&quot;):
+    con = connect(db_path)
+    try:
+        user = con.execute(&quot;SELECT * FROM users WHERE id=?&quot;,
+                           (teacher_id,)).fetchone()
+        if not user or user[&quot;role&quot;] != &quot;teacher&quot;:
+            return False, &quot;只有教師可以上傳課綱&quot;
+        course = con.execute(&quot;SELECT * FROM courses WHERE id=?&quot;,
+                             (course_id,)).fetchone()
+        if not course:
+            return False, &quot;查無此課程&quot;
+        if course[&quot;teacher&quot;] != user[&quot;name&quot;]:
+            return False, &quot;只能上傳自己課程的課綱&quot;
+        description = str(description or &quot;&quot;).strip()
+        if not description:
+            return False, &quot;課程簡介不可空白&quot;
+        if len(description) &gt; 2000:
+            return False, &quot;課程簡介過長&quot;
+        con.execute(
+            &quot;INSERT INTO syllabi(course_id,description,objectives,grading,&quot;
+            &quot;schedule,materials,updated_by,updated_at) VALUES(?,?,?,?,?,?,?,?)&quot;
+            &quot; ON CONFLICT(course_id) DO UPDATE SET description=excluded.description,&quot;
+            &quot; objectives=excluded.objectives, grading=excluded.grading,&quot;
+            &quot; schedule=excluded.schedule, materials=excluded.materials,&quot;
+            &quot; updated_by=excluded.updated_by, updated_at=excluded.updated_at&quot;,
+            (course_id, description, str(objectives or &quot;&quot;).strip(),
+             str(grading or &quot;&quot;).strip(), str(schedule or &quot;&quot;).strip(),
+             str(materials or &quot;&quot;).strip(), user[&quot;name&quot;], now_iso()),
+        )
+        con.commit()
+        return True, &quot;課綱已儲存&quot;
+    finally:
+        con.close()
+
+
+def submit_evaluation(db_path, student_id, course_id, rating, comment=&quot;&quot;):
+    try:
+        rating = int(rating)
+    except (TypeError, ValueError):
+        return False, &quot;評分需為 1~5 的整數&quot;
+    if not 1 &lt;= rating &lt;= 5:
+        return False, &quot;評分需為 1~5 的整數&quot;
+    comment = str(comment or &quot;&quot;).strip()
+    if len(comment) &gt; 1000:
+        return False, &quot;評語過長（最多 1000 字）&quot;
+    con = connect(db_path)
+    try:
+        user = con.execute(&quot;SELECT * FROM users WHERE id=?&quot;,
+                           (student_id,)).fetchone()
+        if not user or user[&quot;role&quot;] != &quot;student&quot;:
+            return False, &quot;只有學生可以填寫教學評量&quot;
+        enrolled = con.execute(
+            &quot;SELECT 1 FROM enrollments WHERE student_id=? AND course_id=?&quot;,
+            (student_id, course_id),
+        ).fetchone()
+        if not enrolled:
+            return False, &quot;未修習此課程，無法填寫評量&quot;
+        con.execute(
+            &quot;INSERT INTO evaluations(student_id,course_id,rating,comment,&quot;
+            &quot;submitted_at) VALUES(?,?,?,?,?)&quot;
+            &quot; ON CONFLICT(student_id,course_id) DO UPDATE SET&quot;
+            &quot; rating=excluded.rating, comment=excluded.comment,&quot;
+            &quot; submitted_at=excluded.submitted_at&quot;,
+            (student_id, course_id, rating, comment, now_iso()),
+        )
+        con.commit()
+        return True, &quot;教學評量已送出&quot;
+    finally:
+        con.close()
+
+
+def list_evaluations(db_path, course_id=None, student_id=None):
+    con = connect(db_path)
+    try:
+        conds, args = [], []
+        if course_id:
+            conds.append(&quot;e.course_id=?&quot;)
+            args.append(course_id)
+        if student_id:
+            conds.append(&quot;e.student_id=?&quot;)
+            args.append(student_id)
+        where = (&quot; WHERE &quot; + &quot; AND &quot;.join(conds)) if conds else &quot;&quot;
+        rows = con.execute(
+            &quot;SELECT e.*, u.name AS student_name, c.name AS course_name,&quot;
+            &quot; c.teacher FROM evaluations e&quot;
+            &quot; LEFT JOIN users u ON u.id=e.student_id&quot;
+            &quot; LEFT JOIN courses c ON c.id=e.course_id&quot; + where +
+            &quot; ORDER BY e.id DESC&quot;,
+            args,
+        ).fetchall()
+        return [dict(r) for r in rows]
+    finally:
+        con.close()
+
+
+def evaluation_summary(db_path, course_id):
+    rows = list_evaluations(db_path, course_id=course_id)
+    if not rows:
+        return {&quot;count&quot;: 0, &quot;avg&quot;: None}
+    return {
+        &quot;count&quot;: len(rows),
+        &quot;avg&quot;: round(sum(r[&quot;rating&quot;] for r in rows) / len(rows), 2),
+    }
+
+
+# ---------------------------------------------------------------------------
+# 加簽申請
+# ---------------------------------------------------------------------------
+
+
+def request_add_course(db_path, student_id, course_id, reason=&quot;&quot;):
+    reason = str(reason or &quot;&quot;).strip()
+    if len(reason) &gt; 500:
+        return False, &quot;加簽理由過長&quot;
+    con = connect(db_path)
+    try:
+        user = con.execute(&quot;SELECT * FROM users WHERE id=?&quot;,
+                           (student_id,)).fetchone()
+        if not user or user[&quot;role&quot;] != &quot;student&quot;:
+            return False, &quot;只有學生可以申請加簽&quot;
+        course = con.execute(&quot;SELECT 1 FROM courses WHERE id=?&quot;,
+                             (course_id,)).fetchone()
+        if not course:
+            return False, &quot;查無此課程&quot;
+        if con.execute(
+            &quot;SELECT 1 FROM enrollments WHERE student_id=? AND course_id=?&quot;,
+            (student_id, course_id),
+        ).fetchone():
+            return False, &quot;已選過此課程&quot;
+        if con.execute(
+            &quot;SELECT 1 FROM add_requests WHERE student_id=? AND course_id=?&quot;
+            &quot; AND status=&#x27;pending&#x27;&quot;,
+            (student_id, course_id),
+        ).fetchone():
+            return False, &quot;已有待審核的加簽申請&quot;
+        con.execute(
+            &quot;INSERT INTO add_requests(student_id,course_id,reason,status,&quot;
+            &quot;created_at) VALUES(?,?,?,&#x27;pending&#x27;,?)&quot;,
+            (student_id, course_id, reason, now_iso()),
+        )
+        con.commit()
+        return True, &quot;加簽申請已送出&quot;
+    finally:
+        con.close()
+
+
+def _enrollment_block(con, student_id, course_id):
+    course = con.execute(&quot;SELECT * FROM courses WHERE id=?&quot;,
+                         (course_id,)).fetchone()
+    if not course:
+        return &quot;查無此課程&quot;
+    if con.execute(
+        &quot;SELECT 1 FROM enrollments WHERE student_id=? AND course_id=?&quot;,
+        (student_id, course_id),
+    ).fetchone():
+        return &quot;已選過此課程&quot;
+    mine = con.execute(
+        &quot;SELECT c.time_slot, c.credits FROM courses c&quot;
+        &quot; JOIN enrollments e ON e.course_id=c.id WHERE e.student_id=?&quot;,
+        (student_id,),
+    ).fetchall()
+    for m in mine:
+        if time_conflict(m[&quot;time_slot&quot;], course[&quot;time_slot&quot;]):
+            return &quot;衝堂: 與已選課程時間重疊&quot;
+    total = sum(m[&quot;credits&quot;] for m in mine) + course[&quot;credits&quot;]
+    if total &gt; MAX_CREDITS:
+        return &quot;超過學分上限(%d)&quot; % MAX_CREDITS
+    return &quot;&quot;
+
+
+def review_add_request(db_path, teacher_id, req_id, approve, note=&quot;&quot;):
+    con = connect(db_path)
+    try:
+        user = con.execute(&quot;SELECT * FROM users WHERE id=?&quot;,
+                           (teacher_id,)).fetchone()
+        if not user or user[&quot;role&quot;] != &quot;teacher&quot;:
+            return False, &quot;只有教師可以審核加簽&quot;
+        try:
+            rid = int(req_id)
+        except (TypeError, ValueError):
+            return False, &quot;申請編號不正確&quot;
+        req = con.execute(
+            &quot;SELECT r.*, c.teacher FROM add_requests r&quot;
+            &quot; JOIN courses c ON c.id=r.course_id WHERE r.id=?&quot;,
+            (rid,),
+        ).fetchone()
+        if not req:
+            return False, &quot;查無此加簽申請&quot;
+        if req[&quot;teacher&quot;] != user[&quot;name&quot;]:
+            return False, &quot;只能審核自己課程的加簽&quot;
+        if req[&quot;status&quot;] != &quot;pending&quot;:
+            return False, &quot;此申請已處理&quot;
+        approved = _is_true(approve)
+        if approved:
+            block = _enrollment_block(con, req[&quot;student_id&quot;], req[&quot;course_id&quot;])
+            if block:
+                return False, block
+            con.execute(
+                &quot;INSERT INTO enrollments(student_id,course_id) VALUES(?,?)&quot;,
+                (req[&quot;student_id&quot;], req[&quot;course_id&quot;]),
+            )
+            new_status, msg = &quot;approved&quot;, &quot;已核准加簽&quot;
+        else:
+            new_status, msg = &quot;rejected&quot;, &quot;已駁回加簽&quot;
+        con.execute(
+            &quot;UPDATE add_requests SET status=?, reviewed_by=?, review_note=?,&quot;
+            &quot; reviewed_at=? WHERE id=?&quot;,
+            (new_status, user[&quot;name&quot;], str(note or &quot;&quot;).strip(), now_iso(), rid),
+        )
+        con.commit()
+        return True, msg
+    finally:
+        con.close()
+
+
+def list_add_requests(db_path, teacher_id=None, student_id=None, status=None):
+    con = connect(db_path)
+    try:
+        conds, args = [], []
+        if teacher_id:
+            t = con.execute(&quot;SELECT * FROM users WHERE id=?&quot;,
+                            (teacher_id,)).fetchone()
+            if not t or t[&quot;role&quot;] != &quot;teacher&quot;:
+                return []
+            conds.append(&quot;c.teacher=?&quot;)
+            args.append(t[&quot;name&quot;])
+        if student_id:
+            conds.append(&quot;r.student_id=?&quot;)
+            args.append(student_id)
+        if status:
+            conds.append(&quot;r.status=?&quot;)
+            args.append(status)
+        where = (&quot; WHERE &quot; + &quot; AND &quot;.join(conds)) if conds else &quot;&quot;
+        rows = con.execute(
+            &quot;SELECT r.*, u.name AS student_name, c.name AS course_name,&quot;
+            &quot; c.teacher FROM add_requests r&quot;
+            &quot; LEFT JOIN users u ON u.id=r.student_id&quot;
+            &quot; JOIN courses c ON c.id=r.course_id&quot; + where +
+            &quot; ORDER BY r.id DESC&quot;,
+            args,
+        ).fetchall()
+        return [dict(r) for r in rows]
+    finally:
+        con.close()
+
+
+# ---------------------------------------------------------------------------
+# 出缺席與生活
+# ---------------------------------------------------------------------------
+
+
+def _valid_date(value):
+    return bool(re.fullmatch(r&quot;\d{4}-\d{2}-\d{2}&quot;, str(value or &quot;&quot;)))
+
+
+def record_attendance(db_path, teacher_id, course_id, student_id, date,
+                      status, note=&quot;&quot;):
+    if not _valid_date(date):
+        return False, &quot;日期格式需為 YYYY-MM-DD&quot;
+    if status not in ATTENDANCE_STATUSES:
+        return False, &quot;出缺席狀態不正確&quot;
+    con = connect(db_path)
+    try:
+        user = con.execute(&quot;SELECT * FROM users WHERE id=?&quot;,
+                           (teacher_id,)).fetchone()
+        if not user or user[&quot;role&quot;] != &quot;teacher&quot;:
+            return False, &quot;只有教師可以登記出缺席&quot;
+        course = con.execute(&quot;SELECT * FROM courses WHERE id=?&quot;,
+                             (course_id,)).fetchone()
+        if not course:
+            return False, &quot;查無此課程&quot;
+        if course[&quot;teacher&quot;] != user[&quot;name&quot;]:
+            return False, &quot;只能登記自己課程的出缺席&quot;
+        enrolled = con.execute(
+            &quot;SELECT 1 FROM enrollments WHERE student_id=? AND course_id=?&quot;,
+            (student_id, course_id),
+        ).fetchone()
+        if not enrolled:
+            return False, &quot;該學生未選此課程&quot;
+        con.execute(
+            &quot;INSERT INTO attendance(student_id,course_id,date,status,note,&quot;
+            &quot;recorded_by) VALUES(?,?,?,?,?,?)&quot;
+            &quot; ON CONFLICT(student_id,course_id,date) DO UPDATE SET&quot;
+            &quot; status=excluded.status, note=excluded.note,&quot;
+            &quot; recorded_by=excluded.recorded_by&quot;,
+            (student_id, course_id, date, status, str(note or &quot;&quot;).strip(),
+             user[&quot;name&quot;]),
+        )
+        con.commit()
+        return True, &quot;出缺席已登記&quot;
+    finally:
+        con.close()
+
+
+def get_attendance(db_path, student_id):
+    con = connect(db_path)
+    try:
+        rows = con.execute(
+            &quot;SELECT a.*, c.name AS course_name, c.teacher&quot;
+            &quot; FROM attendance a LEFT JOIN courses c ON c.id=a.course_id&quot;
+            &quot; WHERE a.student_id=? ORDER BY a.date DESC, a.id DESC&quot;,
+            (student_id,),
+        ).fetchall()
+        return [dict(r) for r in rows]
+    finally:
+        con.close()
+
+
+def attendance_summary(db_path, student_id):
+    rows = get_attendance(db_path, student_id)
+    counts = {s: 0 for s in ATTENDANCE_STATUSES}
+    for r in rows:
+        if r[&quot;status&quot;] in counts:
+            counts[r[&quot;status&quot;]] += 1
+    total = len(rows)
+    counts[&quot;total&quot;] = total
+    counts[&quot;present_rate&quot;] = (
+        round((counts[&quot;present&quot;] + counts[&quot;late&quot;]) / total * 100, 1)
+        if total else None
+    )
+    return counts
+
+
+def list_teacher_attendance(db_path, teacher_id):
+    con = connect(db_path)
+    try:
+        user = con.execute(&quot;SELECT * FROM users WHERE id=?&quot;,
+                           (teacher_id,)).fetchone()
+        if not user or user[&quot;role&quot;] != &quot;teacher&quot;:
+            return []
+        rows = con.execute(
+            &quot;SELECT a.*, u.name AS student_name, c.name AS course_name&quot;
+            &quot; FROM attendance a JOIN courses c ON c.id=a.course_id&quot;
+            &quot; LEFT JOIN users u ON u.id=a.student_id&quot;
+            &quot; WHERE c.teacher=? ORDER BY a.date DESC, a.id DESC&quot;,
+            (user[&quot;name&quot;],),
+        ).fetchall()
+        return [dict(r) for r in rows]
+    finally:
+        con.close()
+
+
+def apply_leave(db_path, student_id, course_id, date, reason):
+    if not _valid_date(date):
+        return False, &quot;日期格式需為 YYYY-MM-DD&quot;
+    reason = str(reason or &quot;&quot;).strip()
+    if not reason:
+        return False, &quot;請假原因不可空白&quot;
+    if len(reason) &gt; 500:
+        return False, &quot;請假原因過長&quot;
+    con = connect(db_path)
+    try:
+        user = con.execute(&quot;SELECT * FROM users WHERE id=?&quot;,
+                           (student_id,)).fetchone()
+        if not user or user[&quot;role&quot;] != &quot;student&quot;:
+            return False, &quot;只有學生可以申請請假&quot;
+        if not con.execute(
+            &quot;SELECT 1 FROM enrollments WHERE student_id=? AND course_id=?&quot;,
+            (student_id, course_id),
+        ).fetchone():
+            return False, &quot;未修習此課程，無法請假&quot;
+        if con.execute(
+            &quot;SELECT 1 FROM leave_requests WHERE student_id=? AND course_id=?&quot;
+            &quot; AND date=? AND status=&#x27;pending&#x27;&quot;,
+            (student_id, course_id, date),
+        ).fetchone():
+            return False, &quot;同一天已有待審核的請假申請&quot;
+        con.execute(
+            &quot;INSERT INTO leave_requests(student_id,course_id,date,reason,&quot;
+            &quot;status,created_at) VALUES(?,?,?,?,&#x27;pending&#x27;,?)&quot;,
+            (student_id, course_id, date, reason, now_iso()),
+        )
+        con.commit()
+        return True, &quot;請假申請已送出&quot;
+    finally:
+        con.close()
+
+
+def review_leave(db_path, teacher_id, leave_id, approve, note=&quot;&quot;):
+    con = connect(db_path)
+    try:
+        user = con.execute(&quot;SELECT * FROM users WHERE id=?&quot;,
+                           (teacher_id,)).fetchone()
+        if not user or user[&quot;role&quot;] != &quot;teacher&quot;:
+            return False, &quot;只有教師可以審核請假&quot;
+        try:
+            lid = int(leave_id)
+        except (TypeError, ValueError):
+            return False, &quot;請假編號不正確&quot;
+        req = con.execute(
+            &quot;SELECT l.*, c.teacher FROM leave_requests l&quot;
+            &quot; JOIN courses c ON c.id=l.course_id WHERE l.id=?&quot;,
+            (lid,),
+        ).fetchone()
+        if not req:
+            return False, &quot;查無此請假申請&quot;
+        if req[&quot;teacher&quot;] != user[&quot;name&quot;]:
+            return False, &quot;只能審核自己課程的請假&quot;
+        if req[&quot;status&quot;] != &quot;pending&quot;:
+            return False, &quot;此申請已處理&quot;
+        approved = _is_true(approve)
+        status = &quot;approved&quot; if approved else &quot;rejected&quot;
+        note = str(note or &quot;&quot;).strip()
+        con.execute(
+            &quot;UPDATE leave_requests SET status=?, reviewed_by=?, review_note=?,&quot;
+            &quot; reviewed_at=? WHERE id=?&quot;,
+            (status, user[&quot;name&quot;], note, now_iso(), lid),
+        )
+        if approved:
+            con.execute(
+                &quot;INSERT INTO attendance(student_id,course_id,date,status,note,&quot;
+                &quot;recorded_by) VALUES(?,?,?,&#x27;leave&#x27;,?,?)&quot;
+                &quot; ON CONFLICT(student_id,course_id,date) DO UPDATE SET&quot;
+                &quot; status=&#x27;leave&#x27;, note=excluded.note,&quot;
+                &quot; recorded_by=excluded.recorded_by&quot;,
+                (req[&quot;student_id&quot;], req[&quot;course_id&quot;], req[&quot;date&quot;],
+                 note or req[&quot;reason&quot;], user[&quot;name&quot;]),
+            )
+        con.commit()
+        return True, &quot;已核准請假&quot; if approved else &quot;已駁回請假&quot;
+    finally:
+        con.close()
+
+
+def list_leave_requests(db_path, teacher_id=None, student_id=None, status=None):
+    con = connect(db_path)
+    try:
+        conds, args = [], []
+        if teacher_id:
+            t = con.execute(&quot;SELECT * FROM users WHERE id=?&quot;,
+                            (teacher_id,)).fetchone()
+            if not t or t[&quot;role&quot;] != &quot;teacher&quot;:
+                return []
+            conds.append(&quot;c.teacher=?&quot;)
+            args.append(t[&quot;name&quot;])
+        if student_id:
+            conds.append(&quot;l.student_id=?&quot;)
+            args.append(student_id)
+        if status:
+            conds.append(&quot;l.status=?&quot;)
+            args.append(status)
+        where = (&quot; WHERE &quot; + &quot; AND &quot;.join(conds)) if conds else &quot;&quot;
+        rows = con.execute(
+            &quot;SELECT l.*, u.name AS student_name, c.name AS course_name,&quot;
+            &quot; c.teacher FROM leave_requests l&quot;
+            &quot; LEFT JOIN users u ON u.id=l.student_id&quot;
+            &quot; JOIN courses c ON c.id=l.course_id&quot; + where +
+            &quot; ORDER BY l.id DESC&quot;,
+            args,
+        ).fetchall()
+        return [dict(r) for r in rows]
+    finally:
+        con.close()
+
+
+def add_life_record(db_path, recorder_id, student_id, kind, title, detail=&quot;&quot;,
+                    points=0, date=&quot;&quot;):
+    if kind not in LIFE_KINDS:
+        return False, &quot;紀錄類型需為獎勵或懲處&quot;
+    title = str(title or &quot;&quot;).strip()
+    if not title:
+        return False, &quot;紀錄標題不可空白&quot;
+    try:
+        points = int(points or 0)
+    except (TypeError, ValueError):
+        return False, &quot;加減分需為整數&quot;
+    if not -100 &lt;= points &lt;= 100:
+        return False, &quot;加減分需在 -100~100 之間&quot;
+    date = str(date or &quot;&quot;).strip() or today_str()
+    if not _valid_date(date):
+        return False, &quot;日期格式需為 YYYY-MM-DD&quot;
+    con = connect(db_path)
+    try:
+        recorder = con.execute(&quot;SELECT * FROM users WHERE id=?&quot;,
+                               (recorder_id,)).fetchone()
+        if not recorder or recorder[&quot;role&quot;] not in (&quot;teacher&quot;, &quot;admin&quot;):
+            return False, &quot;只有教師或管理員可以登錄生活紀錄&quot;
+        student = con.execute(&quot;SELECT * FROM users WHERE id=?&quot;,
+                              (student_id,)).fetchone()
+        if not student or student[&quot;role&quot;] != &quot;student&quot;:
+            return False, &quot;查無此學生&quot;
+        con.execute(
+            &quot;INSERT INTO life_records(student_id,kind,title,detail,points,date,&quot;
+            &quot;recorded_by) VALUES(?,?,?,?,?,?,?)&quot;,
+            (student_id, kind, title, str(detail or &quot;&quot;).strip(), points, date,
+             recorder[&quot;name&quot;]),
+        )
+        con.commit()
+        return True, &quot;生活紀錄已新增&quot;
+    finally:
+        con.close()
+
+
+def list_life_records(db_path, student_id):
+    con = connect(db_path)
+    try:
+        rows = con.execute(
+            &quot;SELECT * FROM life_records WHERE student_id=?&quot;
+            &quot; ORDER BY date DESC, id DESC&quot;,
+            (student_id,),
+        ).fetchall()
+        return [dict(r) for r in rows]
+    finally:
+        con.close()
+
+
+def apply_dorm(db_path, student_id, semester, building, reason=&quot;&quot;):
+    semester = str(semester or &quot;&quot;).strip()
+    building = str(building or &quot;&quot;).strip()
+    if not semester or not building:
+        return False, &quot;學期與宿舍棟別不可空白&quot;
+    con = connect(db_path)
+    try:
+        user = con.execute(&quot;SELECT * FROM users WHERE id=?&quot;,
+                           (student_id,)).fetchone()
+        if not user or user[&quot;role&quot;] != &quot;student&quot;:
+            return False, &quot;只有學生可以申請住宿&quot;
+        if con.execute(
+            &quot;SELECT 1 FROM dorm_applications WHERE student_id=? AND semester=?&quot;
+            &quot; AND status=&#x27;pending&#x27;&quot;,
+            (student_id, semester),
+        ).fetchone():
+            return False, &quot;此學期已有待審核的住宿申請&quot;
+        con.execute(
+            &quot;INSERT INTO dorm_applications(student_id,semester,building,reason,&quot;
+            &quot;status,created_at) VALUES(?,?,?,?,&#x27;pending&#x27;,?)&quot;,
+            (student_id, semester, building, str(reason or &quot;&quot;).strip(),
+             now_iso()),
+        )
+        con.commit()
+        return True, &quot;住宿申請已送出&quot;
+    finally:
+        con.close()
+
+
+def list_dorm_applications(db_path, student_id=None):
+    con = connect(db_path)
+    try:
+        where, args = &quot;&quot;, []
+        if student_id:
+            where, args = &quot; WHERE d.student_id=?&quot;, [student_id]
+        rows = con.execute(
+            &quot;SELECT d.*, u.name AS student_name FROM dorm_applications d&quot;
+            &quot; LEFT JOIN users u ON u.id=d.student_id&quot; + where +
+            &quot; ORDER BY d.id DESC&quot;,
+            args,
+        ).fetchall()
+        return [dict(r) for r in rows]
+    finally:
+        con.close()
+
+
+def review_dorm(db_path, reviewer_id, app_id, approve, note=&quot;&quot;):
+    return _review_application(
+        db_path, reviewer_id, app_id, approve, note,
+        table=&quot;dorm_applications&quot;, key=&quot;id&quot;, status_col=&quot;status&quot;,
+        reviewer_cols=(&quot;reviewed_by&quot;, &quot;review_note&quot;),
+        ok_msg=&quot;已核准住宿申請&quot;, no_msg=&quot;已駁回住宿申請&quot;,
+        label=&quot;住宿申請&quot;,
+    )
+
+
+def apply_parking(db_path, student_id, vehicle_type=&quot;機車&quot;, plate=&quot;&quot;):
+    vehicle_type = str(vehicle_type or &quot;機車&quot;).strip()
+    plate = str(plate or &quot;&quot;).strip().upper()
+    if not plate:
+        return False, &quot;車牌不可空白&quot;
+    if len(plate) &gt; 20:
+        return False, &quot;車牌過長&quot;
+    con = connect(db_path)
+    try:
+        user = con.execute(&quot;SELECT * FROM users WHERE id=?&quot;,
+                           (student_id,)).fetchone()
+        if not user or user[&quot;role&quot;] != &quot;student&quot;:
+            return False, &quot;只有學生可以申請停車證&quot;
+        if con.execute(
+            &quot;SELECT 1 FROM parking_applications WHERE student_id=? AND plate=?&quot;
+            &quot; AND status=&#x27;pending&#x27;&quot;,
+            (student_id, plate),
+        ).fetchone():
+            return False, &quot;同一車牌已有待審核申請&quot;
+        con.execute(
+            &quot;INSERT INTO parking_applications(student_id,vehicle_type,plate,&quot;
+            &quot;status,created_at) VALUES(?,?,?,&#x27;pending&#x27;,?)&quot;,
+            (student_id, vehicle_type, plate, now_iso()),
+        )
+        con.commit()
+        return True, &quot;停車證申請已送出&quot;
+    finally:
+        con.close()
+
+
+def list_parking_applications(db_path, student_id=None):
+    con = connect(db_path)
+    try:
+        where, args = &quot;&quot;, []
+        if student_id:
+            where, args = &quot; WHERE p.student_id=?&quot;, [student_id]
+        rows = con.execute(
+            &quot;SELECT p.*, u.name AS student_name FROM parking_applications p&quot;
+            &quot; LEFT JOIN users u ON u.id=p.student_id&quot; + where +
+            &quot; ORDER BY p.id DESC&quot;,
+            args,
+        ).fetchall()
+        return [dict(r) for r in rows]
+    finally:
+        con.close()
+
+
+def review_parking(db_path, reviewer_id, app_id, approve, note=&quot;&quot;):
+    return _review_application(
+        db_path, reviewer_id, app_id, approve, note,
+        table=&quot;parking_applications&quot;, key=&quot;id&quot;, status_col=&quot;status&quot;,
+        reviewer_cols=(&quot;reviewed_by&quot;, &quot;review_note&quot;),
+        ok_msg=&quot;已核准停車證申請&quot;, no_msg=&quot;已駁回停車證申請&quot;,
+        label=&quot;停車證申請&quot;,
+    )
+
+
+def _review_application(db_path, reviewer_id, app_id, approve, note,
+                        *, table, key, status_col, reviewer_cols,
+                        ok_msg, no_msg, label):
+    con = connect(db_path)
+    try:
+        reviewer = con.execute(&quot;SELECT * FROM users WHERE id=?&quot;,
+                               (reviewer_id,)).fetchone()
+        if not reviewer or reviewer[&quot;role&quot;] not in (&quot;teacher&quot;, &quot;admin&quot;):
+            return False, &quot;只有教師或管理員可以審核&quot; + label
+        try:
+            rid = int(app_id)
+        except (TypeError, ValueError):
+            return False, &quot;申請編號不正確&quot;
+        row = con.execute(
+            &quot;SELECT * FROM %s WHERE %s=?&quot; % (table, key), (rid,)
+        ).fetchone()
+        if not row:
+            return False, &quot;查無此&quot; + label
+        if row[status_col] != &quot;pending&quot;:
+            return False, &quot;此申請已處理&quot;
+        approved = _is_true(approve)
+        status = &quot;approved&quot; if approved else &quot;rejected&quot;
+        con.execute(
+            &quot;UPDATE %s SET status=?, %s=?, %s=? WHERE %s=?&quot; % (
+                table, reviewer_cols[0], reviewer_cols[1], key),
+            (status, reviewer[&quot;name&quot;], str(note or &quot;&quot;).strip(), rid),
+        )
+        con.commit()
+        return True, ok_msg if approved else no_msg
+    finally:
+        con.close()
+
+
+# ---------------------------------------------------------------------------
+# 財務與補助
+# ---------------------------------------------------------------------------
+
+
+def list_scholarships(db_path):
+    con = connect(db_path)
+    try:
+        rows = con.execute(
+            &quot;SELECT * FROM scholarships ORDER BY deadline, id&quot;).fetchall()
+        return [dict(r) for r in rows]
+    finally:
+        con.close()
+
+
+def list_bills(db_path, student_id):
+    con = connect(db_path)
+    try:
+        rows = con.execute(
+            &quot;SELECT * FROM bills WHERE student_id=?&quot;
+            &quot; ORDER BY CASE status WHEN &#x27;unpaid&#x27; THEN 0 ELSE 1 END, due_date, id&quot;,
+            (student_id,),
+        ).fetchall()
+        return [dict(r) for r in rows]
+    finally:
+        con.close()
+
+
+def pay_bill(db_path, student_id, bill_id):
+    con = connect(db_path)
+    try:
+        try:
+            bid = int(bill_id)
+        except (TypeError, ValueError):
+            return False, &quot;繳費單編號不正確&quot;
+        row = con.execute(
+            &quot;SELECT * FROM bills WHERE id=? AND student_id=?&quot;,
+            (bid, student_id),
+        ).fetchone()
+        if not row:
+            return False, &quot;查無此繳費單&quot;
+        if row[&quot;status&quot;] == &quot;paid&quot;:
+            return False, &quot;此繳費單已繳清&quot;
+        con.execute(
+            &quot;UPDATE bills SET status=&#x27;paid&#x27;, paid_at=? WHERE id=?&quot;,
+            (now_iso(), bid),
+        )
+        con.commit()
+        return True, &quot;繳費完成&quot;
+    finally:
+        con.close()
+
+
+def apply_loan(db_path, student_id, semester, amount, note=&quot;&quot;):
+    semester = str(semester or &quot;&quot;).strip()
+    if not semester:
+        return False, &quot;學期不可空白&quot;
+    try:
+        amount = int(amount)
+    except (TypeError, ValueError):
+        return False, &quot;貸款金額需為正整數&quot;
+    if not 1 &lt;= amount &lt;= 2000000:
+        return False, &quot;貸款金額需在 1~2000000 元之間&quot;
+    con = connect(db_path)
+    try:
+        user = con.execute(&quot;SELECT * FROM users WHERE id=?&quot;,
+                           (student_id,)).fetchone()
+        if not user or user[&quot;role&quot;] != &quot;student&quot;:
+            return False, &quot;只有學生可以申請助學貸款&quot;
+        con.execute(
+            &quot;INSERT INTO loans(student_id,semester,amount,status,note,&quot;
+            &quot;created_at) VALUES(?,?,?,&#x27;pending&#x27;,?,?)&quot;,
+            (student_id, semester, amount, str(note or &quot;&quot;).strip(), now_iso()),
+        )
+        con.commit()
+        return True, &quot;助學貸款申請已送出&quot;
+    finally:
+        con.close()
+
+
+def list_loans(db_path, student_id=None):
+    con = connect(db_path)
+    try:
+        where, args = &quot;&quot;, []
+        if student_id:
+            where, args = &quot; WHERE l.student_id=?&quot;, [student_id]
+        rows = con.execute(
+            &quot;SELECT l.*, u.name AS student_name FROM loans l&quot;
+            &quot; LEFT JOIN users u ON u.id=l.student_id&quot; + where +
+            &quot; ORDER BY l.id DESC&quot;,
+            args,
+        ).fetchall()
+        return [dict(r) for r in rows]
+    finally:
+        con.close()
+
+
+def review_loan(db_path, reviewer_id, loan_id, approve, note=&quot;&quot;):
+    return _review_application(
+        db_path, reviewer_id, loan_id, approve, note,
+        table=&quot;loans&quot;, key=&quot;id&quot;, status_col=&quot;status&quot;,
+        reviewer_cols=(&quot;reviewed_by&quot;, &quot;review_note&quot;),
+        ok_msg=&quot;已核准助學貸款&quot;, no_msg=&quot;已駁回助學貸款&quot;,
+        label=&quot;助學貸款申請&quot;,
+    )
+
+
+def apply_scholarship(db_path, student_id, scholarship_id, statement=&quot;&quot;):
+    statement = str(statement or &quot;&quot;).strip()
+    if len(statement) &gt; 1000:
+        return False, &quot;申請自述過長（最多 1000 字）&quot;
+    con = connect(db_path)
+    try:
+        user = con.execute(&quot;SELECT * FROM users WHERE id=?&quot;,
+                           (student_id,)).fetchone()
+        if not user or user[&quot;role&quot;] != &quot;student&quot;:
+            return False, &quot;只有學生可以申請獎助學金&quot;
+        sch = con.execute(&quot;SELECT * FROM scholarships WHERE id=?&quot;,
+                          (scholarship_id,)).fetchone()
+        if not sch:
+            return False, &quot;查無此獎助學金&quot;
+        if sch[&quot;deadline&quot;] and sch[&quot;deadline&quot;] &lt; today_str():
+            return False, &quot;此獎助學金已過申請期限&quot;
+        if con.execute(
+            &quot;SELECT 1 FROM scholarship_apps WHERE student_id=?&quot;
+            &quot; AND scholarship_id=? AND status IN (&#x27;pending&#x27;,&#x27;approved&#x27;)&quot;,
+            (student_id, scholarship_id),
+        ).fetchone():
+            return False, &quot;已申請過此獎助學金&quot;
+        con.execute(
+            &quot;INSERT INTO scholarship_apps(student_id,scholarship_id,statement,&quot;
+            &quot;status,created_at) VALUES(?,?,?,&#x27;pending&#x27;,?)&quot;,
+            (student_id, scholarship_id, statement, now_iso()),
+        )
+        con.commit()
+        return True, &quot;獎助學金申請已送出&quot;
+    finally:
+        con.close()
+
+
+def list_scholarship_apps(db_path, reviewer_id=None, student_id=None):
+    con = connect(db_path)
+    try:
+        if reviewer_id:
+            reviewer = con.execute(&quot;SELECT * FROM users WHERE id=?&quot;,
+                                   (reviewer_id,)).fetchone()
+            if not reviewer or reviewer[&quot;role&quot;] not in (&quot;teacher&quot;, &quot;admin&quot;):
+                return []
+        conds, args = [], []
+        if student_id:
+            conds.append(&quot;a.student_id=?&quot;)
+            args.append(student_id)
+        where = (&quot; WHERE &quot; + &quot; AND &quot;.join(conds)) if conds else &quot;&quot;
+        rows = con.execute(
+            &quot;SELECT a.*, u.name AS student_name, s.name AS scholarship_name,&quot;
+            &quot; s.amount, s.deadline FROM scholarship_apps a&quot;
+            &quot; LEFT JOIN users u ON u.id=a.student_id&quot;
+            &quot; JOIN scholarships s ON s.id=a.scholarship_id&quot; + where +
+            &quot; ORDER BY a.id DESC&quot;,
+            args,
+        ).fetchall()
+        return [dict(r) for r in rows]
+    finally:
+        con.close()
+
+
+def review_scholarship(db_path, reviewer_id, app_id, approve, note=&quot;&quot;):
+    con = connect(db_path)
+    try:
+        reviewer = con.execute(&quot;SELECT * FROM users WHERE id=?&quot;,
+                               (reviewer_id,)).fetchone()
+        if not reviewer or reviewer[&quot;role&quot;] not in (&quot;teacher&quot;, &quot;admin&quot;):
+            return False, &quot;只有教師或管理員可以審核獎助學金&quot;
+        try:
+            aid = int(app_id)
+        except (TypeError, ValueError):
+            return False, &quot;申請編號不正確&quot;
+        row = con.execute(&quot;SELECT * FROM scholarship_apps WHERE id=?&quot;,
+                          (aid,)).fetchone()
+        if not row:
+            return False, &quot;查無此獎助學金申請&quot;
+        if row[&quot;status&quot;] != &quot;pending&quot;:
+            return False, &quot;此申請已處理&quot;
+        approved = _is_true(approve)
+        status = &quot;approved&quot; if approved else &quot;rejected&quot;
+        con.execute(
+            &quot;UPDATE scholarship_apps SET status=?, reviewed_by=?, review_note=?,&quot;
+            &quot; reviewed_at=? WHERE id=?&quot;,
+            (status, reviewer[&quot;name&quot;], str(note or &quot;&quot;).strip(), now_iso(), aid),
+        )
+        con.commit()
+        return True, &quot;已核准獎助學金&quot; if approved else &quot;已駁回獎助學金&quot;
+    finally:
+        con.close()
+
+
+# ---------------------------------------------------------------------------
+# 數位學習 LMS
+# ---------------------------------------------------------------------------
+
+
+def _owned_course(db_path, teacher_id, course_id):
+    con = connect(db_path)
+    try:
+        user = con.execute(&quot;SELECT * FROM users WHERE id=?&quot;,
+                           (teacher_id,)).fetchone()
+        if not user or user[&quot;role&quot;] != &quot;teacher&quot;:
+            return False, &quot;只有教師可以執行此操作&quot;
+        course = con.execute(&quot;SELECT * FROM courses WHERE id=?&quot;,
+                             (course_id,)).fetchone()
+        if not course:
+            return False, &quot;查無此課程&quot;
+        if course[&quot;teacher&quot;] != user[&quot;name&quot;]:
+            return False, &quot;只能操作自己課程的內容&quot;
+        return dict(user), None
+    finally:
+        con.close()
+
+
+def add_material(db_path, uploader_id, course_id, title, kind=&quot;文件&quot;,
+                 content=&quot;&quot;):
+    title = str(title or &quot;&quot;).strip()
+    if not title:
+        return False, &quot;教材標題不可空白&quot;
+    if len(title) &gt; 120:
+        return False, &quot;教材標題過長&quot;
+    kind = str(kind or &quot;文件&quot;).strip()[:20] or &quot;文件&quot;
+    con = connect(db_path)
+    try:
+        user = con.execute(&quot;SELECT * FROM users WHERE id=?&quot;,
+                           (uploader_id,)).fetchone()
+        if not user or user[&quot;role&quot;] not in (&quot;teacher&quot;, &quot;admin&quot;):
+            return False, &quot;只有教師或管理員可以新增教材&quot;
+        course = con.execute(&quot;SELECT * FROM courses WHERE id=?&quot;,
+                             (course_id,)).fetchone()
+        if not course:
+            return False, &quot;查無此課程&quot;
+        if user[&quot;role&quot;] == &quot;teacher&quot; and course[&quot;teacher&quot;] != user[&quot;name&quot;]:
+            return False, &quot;只能新增自己課程的教材&quot;
+        con.execute(
+            &quot;INSERT INTO lms_materials(course_id,title,kind,content,&quot;
+            &quot;uploaded_by,created_at) VALUES(?,?,?,?,?,?)&quot;,
+            (course_id, title, kind, str(content or &quot;&quot;).strip(),
+             user[&quot;name&quot;], now_iso()),
+        )
+        con.commit()
+        return True, &quot;教材已上傳&quot;
+    finally:
+        con.close()
+
+
+def list_materials(db_path, course_id=None, course_ids=None):
+    if course_ids is not None and not course_ids:
+        return []
+    con = connect(db_path)
+    try:
+        conds, args = [], []
+        if course_id:
+            conds.append(&quot;m.course_id=?&quot;)
+            args.append(course_id)
+        if course_ids is not None:
+            marks = &quot;,&quot;.join(&quot;?&quot; for _ in course_ids)
+            conds.append(&quot;m.course_id IN (%s)&quot; % marks)
+            args.extend(list(course_ids))
+        where = (&quot; WHERE &quot; + &quot; AND &quot;.join(conds)) if conds else &quot;&quot;
+        rows = con.execute(
+            &quot;SELECT m.*, c.name AS course_name, c.teacher&quot;
+            &quot; FROM lms_materials m LEFT JOIN courses c ON c.id=m.course_id&quot; +
+            where + &quot; ORDER BY m.id DESC&quot;,
+            args,
+        ).fetchall()
+        return [dict(r) for r in rows]
+    finally:
+        con.close()
+
+
+def create_assignment(db_path, creator_id, course_id, title, description=&quot;&quot;,
+                      due_date=&quot;&quot;):
+    title = str(title or &quot;&quot;).strip()
+    if not title:
+        return False, &quot;作業標題不可空白&quot;
+    if len(title) &gt; 120:
+        return False, &quot;作業標題過長&quot;
+    con = connect(db_path)
+    try:
+        user = con.execute(&quot;SELECT * FROM users WHERE id=?&quot;,
+                           (creator_id,)).fetchone()
+        if not user or user[&quot;role&quot;] not in (&quot;teacher&quot;, &quot;admin&quot;):
+            return False, &quot;只有教師或管理員可以建立作業&quot;
+        course = con.execute(&quot;SELECT * FROM courses WHERE id=?&quot;,
+                             (course_id,)).fetchone()
+        if not course:
+            return False, &quot;查無此課程&quot;
+        if user[&quot;role&quot;] == &quot;teacher&quot; and course[&quot;teacher&quot;] != user[&quot;name&quot;]:
+            return False, &quot;只能為自己課程建立作業&quot;
+        con.execute(
+            &quot;INSERT INTO lms_assignments(course_id,title,description,due_date,&quot;
+            &quot;created_by,created_at) VALUES(?,?,?,?,?,?)&quot;,
+            (course_id, title, str(description or &quot;&quot;).strip(),
+             str(due_date or &quot;&quot;).strip(), user[&quot;name&quot;], now_iso()),
+        )
+        con.commit()
+        return True, &quot;作業已建立&quot;
+    finally:
+        con.close()
+
+
+def list_assignments(db_path, course_id=None, course_ids=None):
+    if course_ids is not None and not course_ids:
+        return []
+    con = connect(db_path)
+    try:
+        conds, args = [], []
+        if course_id:
+            conds.append(&quot;a.course_id=?&quot;)
+            args.append(course_id)
+        if course_ids is not None:
+            marks = &quot;,&quot;.join(&quot;?&quot; for _ in course_ids)
+            conds.append(&quot;a.course_id IN (%s)&quot; % marks)
+            args.extend(list(course_ids))
+        where = (&quot; WHERE &quot; + &quot; AND &quot;.join(conds)) if conds else &quot;&quot;
+        rows = con.execute(
+            &quot;SELECT a.*, c.name AS course_name, c.teacher,&quot;
+            &quot; (SELECT COUNT(*) FROM lms_submissions s&quot;
+            &quot; WHERE s.assignment_id=a.id) AS submission_count&quot;
+            &quot; FROM lms_assignments a LEFT JOIN courses c ON c.id=a.course_id&quot; +
+            where + &quot; ORDER BY a.id DESC&quot;,
+            args,
+        ).fetchall()
+        return [dict(r) for r in rows]
+    finally:
+        con.close()
+
+
+def submit_assignment(db_path, student_id, assignment_id, content):
+    content = str(content or &quot;&quot;).strip()
+    if not content:
+        return False, &quot;作業內容不可空白&quot;
+    if len(content) &gt; 5000:
+        return False, &quot;作業內容過長（最多 5000 字）&quot;
+    con = connect(db_path)
+    try:
+        user = con.execute(&quot;SELECT * FROM users WHERE id=?&quot;,
+                           (student_id,)).fetchone()
+        if not user or user[&quot;role&quot;] != &quot;student&quot;:
+            return False, &quot;只有學生可以繳交作業&quot;
+        try:
+            aid = int(assignment_id)
+        except (TypeError, ValueError):
+            return False, &quot;作業編號不正確&quot;
+        assignment = con.execute(
+            &quot;SELECT * FROM lms_assignments WHERE id=?&quot;, (aid,)).fetchone()
+        if not assignment:
+            return False, &quot;查無此作業&quot;
+        enrolled = con.execute(
+            &quot;SELECT 1 FROM enrollments WHERE student_id=? AND course_id=?&quot;,
+            (student_id, assignment[&quot;course_id&quot;]),
+        ).fetchone()
+        if not enrolled:
+            return False, &quot;未修習此課程，無法繳交作業&quot;
+        con.execute(
+            &quot;INSERT INTO lms_submissions(assignment_id,student_id,content,&quot;
+            &quot;submitted_at,score,feedback,graded_by) VALUES(?,?,?,?,NULL,&#x27;&#x27;,&#x27;&#x27;)&quot;
+            &quot; ON CONFLICT(assignment_id,student_id) DO UPDATE SET&quot;
+            &quot; content=excluded.content, submitted_at=excluded.submitted_at,&quot;
+            &quot; score=NULL, feedback=&#x27;&#x27;, graded_by=&#x27;&#x27;&quot;,
+            (aid, student_id, content, now_iso()),
+        )
+        con.commit()
+        return True, &quot;作業已繳交&quot;
+    finally:
+        con.close()
+
+
+def list_submissions(db_path, teacher_id=None, assignment_id=None):
+    con = connect(db_path)
+    try:
+        conds, args = [], []
+        if teacher_id:
+            t = con.execute(&quot;SELECT * FROM users WHERE id=?&quot;,
+                            (teacher_id,)).fetchone()
+            if not t or t[&quot;role&quot;] != &quot;teacher&quot;:
+                return []
+            conds.append(&quot;c.teacher=?&quot;)
+            args.append(t[&quot;name&quot;])
+        if assignment_id:
+            conds.append(&quot;s.assignment_id=?&quot;)
+            args.append(assignment_id)
+        where = (&quot; WHERE &quot; + &quot; AND &quot;.join(conds)) if conds else &quot;&quot;
+        rows = con.execute(
+            &quot;SELECT s.*, u.name AS student_name, a.title AS assignment_title,&quot;
+            &quot; a.course_id, c.name AS course_name, c.teacher&quot;
+            &quot; FROM lms_submissions s&quot;
+            &quot; JOIN lms_assignments a ON a.id=s.assignment_id&quot;
+            &quot; LEFT JOIN courses c ON c.id=a.course_id&quot;
+            &quot; LEFT JOIN users u ON u.id=s.student_id&quot; + where +
+            &quot; ORDER BY s.id DESC&quot;,
+            args,
+        ).fetchall()
+        return [dict(r) for r in rows]
+    finally:
+        con.close()
+
+
+def grade_submission(db_path, teacher_id, submission_id, score, feedback=&quot;&quot;):
+    try:
+        score = int(score)
+    except (TypeError, ValueError):
+        return False, &quot;分數須為 0~100 的整數&quot;
+    if not 0 &lt;= score &lt;= 100:
+        return False, &quot;分數須為 0~100 的整數&quot;
+    con = connect(db_path)
+    try:
+        user = con.execute(&quot;SELECT * FROM users WHERE id=?&quot;,
+                           (teacher_id,)).fetchone()
+        if not user or user[&quot;role&quot;] != &quot;teacher&quot;:
+            return False, &quot;只有教師可以批改作業&quot;
+        try:
+            sid = int(submission_id)
+        except (TypeError, ValueError):
+            return False, &quot;繳交編號不正確&quot;
+        row = con.execute(
+            &quot;SELECT s.*, a.course_id, c.teacher FROM lms_submissions s&quot;
+            &quot; JOIN lms_assignments a ON a.id=s.assignment_id&quot;
+            &quot; JOIN courses c ON c.id=a.course_id WHERE s.id=?&quot;,
+            (sid,),
+        ).fetchone()
+        if not row:
+            return False, &quot;查無此作業繳交紀錄&quot;
+        if row[&quot;teacher&quot;] != user[&quot;name&quot;]:
+            return False, &quot;只能批改自己課程的作業&quot;
+        con.execute(
+            &quot;UPDATE lms_submissions SET score=?, feedback=?, graded_by=?&quot;
+            &quot; WHERE id=?&quot;,
+            (score, str(feedback or &quot;&quot;).strip(), user[&quot;name&quot;], sid),
+        )
+        con.commit()
+        return True, &quot;作業已批改&quot;
+    finally:
+        con.close()
+
+
+def student_assignments(db_path, student_id):
+    con = connect(db_path)
+    try:
+        rows = con.execute(
+            &quot;SELECT a.id AS assignment_id, a.course_id, c.name AS course_name,&quot;
+            &quot; a.title, a.description, a.due_date, a.created_by,&quot;
+            &quot; s.id AS submission_id, s.content AS submission_content,&quot;
+            &quot; s.submitted_at, s.score, s.feedback&quot;
+            &quot; FROM lms_assignments a&quot;
+            &quot; JOIN courses c ON c.id=a.course_id&quot;
+            &quot; JOIN enrollments e ON e.course_id=c.id AND e.student_id=?&quot;
+            &quot; LEFT JOIN lms_submissions s ON s.assignment_id=a.id&quot;
+            &quot; AND s.student_id=?&quot;
+            &quot; ORDER BY CASE WHEN s.id IS NULL THEN 0 ELSE 1 END, a.due_date, a.id&quot;,
+            (student_id, student_id),
+        ).fetchall()
+        return [dict(r) for r in rows]
+    finally:
+        con.close()
+
+
+def student_materials(db_path, student_id):
+    con = connect(db_path)
+    try:
+        rows = con.execute(
+            &quot;SELECT m.*, c.name AS course_name, c.teacher&quot;
+            &quot; FROM lms_materials m JOIN courses c ON c.id=m.course_id&quot;
+            &quot; JOIN enrollments e ON e.course_id=c.id AND e.student_id=?&quot;
+            &quot; ORDER BY m.id DESC&quot;,
+            (student_id,),
+        ).fetchall()
+        return [dict(r) for r in rows]
+    finally:
+        con.close()
+
+
+# ---------------------------------------------------------------------------
+# 公告與一般行政
+# ---------------------------------------------------------------------------
+
+
+def add_announcement(db_path, author_id, title, content, audience=&quot;all&quot;):
+    title = str(title or &quot;&quot;).strip()
+    content = str(content or &quot;&quot;).strip()
+    if not title or not content:
+        return False, &quot;公告標題與內容不可空白&quot;
+    if len(title) &gt; 120 or len(content) &gt; 2000:
+        return False, &quot;公告過長&quot;
+    if audience not in (&quot;all&quot;, &quot;student&quot;, &quot;teacher&quot;):
+        audience = &quot;all&quot;
+    con = connect(db_path)
+    try:
+        author = con.execute(&quot;SELECT * FROM users WHERE id=?&quot;,
+                             (author_id,)).fetchone()
+        if not author or author[&quot;role&quot;] not in (&quot;teacher&quot;, &quot;admin&quot;):
+            return False, &quot;只有教師或管理員可以發布公告&quot;
+        con.execute(
+            &quot;INSERT INTO announcements(title,content,audience,author,created_at)&quot;
+            &quot; VALUES(?,?,?,?,?)&quot;,
+            (title, content, audience, author[&quot;name&quot;], now_iso()),
+        )
+        con.commit()
+        return True, &quot;公告已發布&quot;
+    finally:
+        con.close()
+
+
+def list_announcements(db_path, role=None):
+    con = connect(db_path)
+    try:
+        if role in (&quot;student&quot;, &quot;teacher&quot;):
+            rows = con.execute(
+                &quot;SELECT * FROM announcements WHERE audience IN (&#x27;all&#x27;,?)&quot;
+                &quot; ORDER BY id DESC&quot;, (role,)
+            ).fetchall()
+        else:
+            rows = con.execute(
+                &quot;SELECT * FROM announcements ORDER BY id DESC&quot;).fetchall()
+        return [dict(r) for r in rows]
+    finally:
+        con.close()
+
+
+def submit_service_request(db_path, user_id, request_type, detail=&quot;&quot;):
+    request_type = str(request_type or &quot;&quot;).strip()
+    if not request_type:
+        return False, &quot;申請項目不可空白&quot;
+    if len(request_type) &gt; 60:
+        return False, &quot;申請項目過長&quot;
+    if len(str(detail or &quot;&quot;)) &gt; 1000:
+        return False, &quot;申請說明過長&quot;
+    con = connect(db_path)
+    try:
+        user = con.execute(&quot;SELECT * FROM users WHERE id=?&quot;,
+                           (user_id,)).fetchone()
+        if not user:
+            return False, &quot;查無此帳號&quot;
+        con.execute(
+            &quot;INSERT INTO service_requests(user_id,role,request_type,detail,&quot;
+            &quot;status,created_at) VALUES(?,?,?,?,&#x27;pending&#x27;,?)&quot;,
+            (user_id, user[&quot;role&quot;], request_type,
+             str(detail or &quot;&quot;).strip(), now_iso()),
+        )
+        con.commit()
+        return True, &quot;申請已送出&quot;
+    finally:
+        con.close()
+
+
+def list_service_requests(db_path, user_id=None, status=None):
+    con = connect(db_path)
+    try:
+        conds, args = [], []
+        if user_id:
+            conds.append(&quot;r.user_id=?&quot;)
+            args.append(user_id)
+        if status:
+            conds.append(&quot;r.status=?&quot;)
+            args.append(status)
+        where = (&quot; WHERE &quot; + &quot; AND &quot;.join(conds)) if conds else &quot;&quot;
+        rows = con.execute(
+            &quot;SELECT r.*, u.name AS user_name FROM service_requests r&quot;
+            &quot; LEFT JOIN users u ON u.id=r.user_id&quot; + where +
+            &quot; ORDER BY r.id DESC&quot;,
+            args,
+        ).fetchall()
+        return [dict(r) for r in rows]
+    finally:
+        con.close()
+
+
+def reply_service_request(db_path, handler_id, req_id, reply=&quot;&quot;,
+                          status=&quot;completed&quot;):
+    if status not in REQUEST_STATUSES:
+        return False, &quot;狀態不正確&quot;
+    con = connect(db_path)
+    try:
+        handler = con.execute(&quot;SELECT * FROM users WHERE id=?&quot;,
+                              (handler_id,)).fetchone()
+        if not handler or handler[&quot;role&quot;] not in (&quot;teacher&quot;, &quot;admin&quot;):
+            return False, &quot;只有教師或管理員可以回覆申請&quot;
+        try:
+            rid = int(req_id)
+        except (TypeError, ValueError):
+            return False, &quot;申請編號不正確&quot;
+        row = con.execute(&quot;SELECT * FROM service_requests WHERE id=?&quot;,
+                          (rid,)).fetchone()
+        if not row:
+            return False, &quot;查無此申請&quot;
+        con.execute(
+            &quot;UPDATE service_requests SET status=?, reply=?, handled_by=?,&quot;
+            &quot; handled_at=? WHERE id=?&quot;,
+            (status, str(reply or &quot;&quot;).strip(), handler[&quot;name&quot;], now_iso(), rid),
+        )
+        con.commit()
+        return True, &quot;申請已回覆&quot;
+    finally:
+        con.close()
+
+
+# ---------------------------------------------------------------------------
+# 角色儀表板彙整
+# ---------------------------------------------------------------------------
+
+
+def _decorate_scholarships(db_path, student_id):
+    scholarships = list_scholarships(db_path)
+    apps = list_scholarship_apps(db_path, student_id=student_id)
+    by_sch = {}
+    for app in apps:
+        by_sch.setdefault(app[&quot;scholarship_id&quot;], app)
+    for sch in scholarships:
+        app = by_sch.get(sch[&quot;id&quot;])
+        sch[&quot;application_status&quot;] = app[&quot;status&quot;] if app else None
+        sch[&quot;application_id&quot;] = app[&quot;id&quot;] if app else None
+        sch[&quot;application_note&quot;] = app[&quot;review_note&quot;] if app else &quot;&quot;
+    return scholarships
+
+
+def student_dashboard(db_path, student_id):
+    user = get_user(db_path, student_id)
+    if not user or user[&quot;role&quot;] != &quot;student&quot;:
+        return None
+    schedule = get_schedule(db_path, student_id)
+    grades = get_grades(db_path, student_id)
+    avg, gpa, graded = calc_gpa(db_path, student_id)
+    syllabi = [syl for syl in (
+        get_syllabus(db_path, c[&quot;id&quot;]) for c in schedule
+    ) if syl]
+    return {
+        &quot;user&quot;: {&quot;id&quot;: user[&quot;id&quot;], &quot;name&quot;: user[&quot;name&quot;]},
+        &quot;profile&quot;: get_profile(db_path, student_id),
+        &quot;schedule&quot;: schedule,
+        &quot;syllabi&quot;: syllabi,
+        &quot;credits&quot;: sum(c[&quot;credits&quot;] for c in schedule),
+        &quot;max_credits&quot;: MAX_CREDITS,
+        &quot;grades&quot;: grades,
+        &quot;avg&quot;: avg,
+        &quot;gpa&quot;: gpa,
+        &quot;graded&quot;: graded,
+        &quot;rank&quot;: get_class_rank(db_path, student_id),
+        &quot;graduation&quot;: graduation_audit(db_path, student_id),
+        &quot;attendance&quot;: get_attendance(db_path, student_id),
+        &quot;attendance_summary&quot;: attendance_summary(db_path, student_id),
+        &quot;leave_requests&quot;: list_leave_requests(db_path, student_id=student_id),
+        &quot;life_records&quot;: list_life_records(db_path, student_id),
+        &quot;dorm_applications&quot;: list_dorm_applications(db_path, student_id),
+        &quot;parking_applications&quot;: list_parking_applications(db_path, student_id),
+        &quot;bills&quot;: list_bills(db_path, student_id),
+        &quot;loans&quot;: list_loans(db_path, student_id),
+        &quot;scholarships&quot;: _decorate_scholarships(db_path, student_id),
+        &quot;scholarship_apps&quot;: list_scholarship_apps(db_path, student_id=student_id),
+        &quot;materials&quot;: student_materials(db_path, student_id),
+        &quot;assignments&quot;: student_assignments(db_path, student_id),
+        &quot;evaluations&quot;: list_evaluations(db_path, student_id=student_id),
+        &quot;announcements&quot;: list_announcements(db_path, role=&quot;student&quot;),
+        &quot;service_requests&quot;: list_service_requests(db_path, user_id=student_id),
+        &quot;add_requests&quot;: list_add_requests(db_path, student_id=student_id),
+    }
+
+
+def teacher_dashboard(db_path, teacher_id):
+    user = get_user(db_path, teacher_id)
+    if not user or user[&quot;role&quot;] != &quot;teacher&quot;:
+        return None
+    courses = teacher_courses(db_path, user[&quot;name&quot;])
+    course_ids = [c[&quot;id&quot;] for c in courses]
+    syllabi = []
+    course_stats = []
+    evaluations = []
+    for c in courses:
+        syl = get_syllabus(db_path, c[&quot;id&quot;])
+        if syl:
+            syllabi.append(syl)
+        roster = course_roster(db_path, c[&quot;id&quot;])
+        scored = [r[&quot;score&quot;] for r in roster if r[&quot;score&quot;] is not None]
+        ev = list_evaluations(db_path, course_id=c[&quot;id&quot;])
+        evaluations.extend(ev)
+        course_stats.append({
+            &quot;course_id&quot;: c[&quot;id&quot;],
+            &quot;course_name&quot;: c[&quot;name&quot;],
+            &quot;roster_count&quot;: len(roster),
+            &quot;graded_count&quot;: len(scored),
+            &quot;avg_score&quot;: round(sum(scored) / len(scored), 2) if scored else None,
+            &quot;max_score&quot;: max(scored) if scored else None,
+            &quot;min_score&quot;: min(scored) if scored else None,
+            &quot;pass_count&quot;: sum(1 for s in scored if s &gt;= 60),
+            &quot;evaluation_count&quot;: len(ev),
+            &quot;evaluation_avg&quot;: (
+                round(sum(e[&quot;rating&quot;] for e in ev) / len(ev), 2) if ev else None
+            ),
+        })
+    return {
+        &quot;user&quot;: {&quot;id&quot;: user[&quot;id&quot;], &quot;name&quot;: user[&quot;name&quot;]},
+        &quot;profile&quot;: get_profile(db_path, teacher_id),
+        &quot;courses&quot;: courses,
+        &quot;syllabi&quot;: syllabi,
+        &quot;course_stats&quot;: course_stats,
+        &quot;add_requests&quot;: list_add_requests(db_path, teacher_id=teacher_id),
+        &quot;leave_requests&quot;: list_leave_requests(db_path, teacher_id=teacher_id),
+        &quot;attendance_records&quot;: list_teacher_attendance(db_path, teacher_id),
+        &quot;evaluations&quot;: evaluations,
+        &quot;scholarship_apps&quot;: list_scholarship_apps(db_path, reviewer_id=teacher_id),
+        &quot;loans&quot;: list_loans(db_path),
+        &quot;materials&quot;: list_materials(db_path, course_ids=course_ids),
+        &quot;assignments&quot;: list_assignments(db_path, course_ids=course_ids),
+        &quot;submissions&quot;: list_submissions(db_path, teacher_id=teacher_id),
+        &quot;announcements&quot;: list_announcements(db_path),
+        &quot;service_requests&quot;: list_service_requests(db_path, user_id=teacher_id),
+    }
+
+
+def admin_dashboard(db_path, admin_id):
+    user = get_user(db_path, admin_id)
+    if not user or user[&quot;role&quot;] != &quot;admin&quot;:
+        return None
+    return {
+        &quot;user&quot;: {&quot;id&quot;: user[&quot;id&quot;], &quot;name&quot;: user[&quot;name&quot;]},
+        &quot;profile&quot;: get_profile(db_path, admin_id),
+        &quot;courses&quot;: list_courses(db_path),
+        &quot;service_requests&quot;: list_service_requests(db_path),
+        &quot;scholarship_apps&quot;: list_scholarship_apps(db_path, reviewer_id=admin_id),
+        &quot;dorm_applications&quot;: list_dorm_applications(db_path),
+        &quot;parking_applications&quot;: list_parking_applications(db_path),
+        &quot;loans&quot;: list_loans(db_path),
+        &quot;announcements&quot;: list_announcements(db_path),
+    }
 </pre></body></html>
