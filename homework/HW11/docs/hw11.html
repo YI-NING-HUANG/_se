@@ -391,6 +391,7 @@ curl -X POST http://127.0.0.1:8787/api/scores \
 <p>結果：</p>
 <ul><li>單元測試：<strong>18 passed</strong></li><li>系統測試：<strong>19 passed</strong></li><li>E2E 測試：<strong>6 passed</strong></li><li>JavaScript 語法檢查：<strong>OK</strong></li><li>總結：<strong>ALL CHECKS PASSED</strong>（合計 43 個測試通過）</li></ul>
 <p>測試隔離方式：單元測試使用暫存 DB；系統測試使用暫存目錄與隨機埠；E2E 使用 <code>.tmp/e2e.db</code>，不影響正式資料。</p>
+<p>三層測試視覺化總覽：<a href="https://yi-ning-huang.github.io/_se/homework/HW07/tests/test-dashboard.html" target="_blank" rel="noopener">線上版</a>（原始檔 <code>homework/HW07/tests/test-dashboard.html</code>；本機啟動 <code>server.py</code> 時可開<code>http://127.0.0.1:8011/source/HW07/tests/test-dashboard.html</code>）。</p>
 <h3 id="doc-限制與備註-5">限制與備註</h3>
 <ul><li>排行榜需要後端；只把 <code>static/</code> 放到 GitHub Pages 時只有遊戲與離線功能。</li><li><strong>完整功能開法</strong>：要送出分數與使用排行榜 API，請在 <code>homework/HW11</code> 執行 <code>python server.py</code>，開 <code>http://127.0.0.1:8011/works/hw07.html</code>；線上靜態頁只保留遊戲本身與說明。</li><li>沒有帳號系統，名字可重複，排行榜是公開的。</li><li>音效受瀏覽器自動播放政策限制，需要先有使用者互動才會發聲。</li><li>E2E 目前只使用系統 Chrome，尚未涵蓋 Firefox、Safari 或跨作業系統矩陣。</li></ul>
 <p><a href="#toc">回目錄</a> ｜ <a href="hw07.html">完整內容</a></p>

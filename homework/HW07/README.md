@@ -324,6 +324,8 @@ python -m unittest discover -s tests/system -t . -v
 
 ### 3. E2E 測試（無頭瀏覽器，Playwright）
 
+**測試可視化頁面**：<https://yi-ning-huang.github.io/_se/homework/HW07/tests/test-dashboard.html>
+
 **位置**：`tests/e2e/game.spec.js`｜**數量**：6 個測試｜**工具**：Playwright + 系統已安裝的 Chrome（`channel: "chrome"`），以無頭模式執行
 
 E2E 測試會實際開啟瀏覽器、載入頁面、按鍵盤、點擊按鈕、讀取 Canvas 遊戲狀態，並驗證 Service Worker 離線行為。這是三層測試中最接近真實使用者的一層。

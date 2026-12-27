@@ -1394,6 +1394,7 @@ def demo_lab_hw07() -> str:
       <iframe class="demo-frame demo-frame-game" src="../demos/hw07/" data-default-src="../demos/hw07/" title="HW07 DINO RUN 小恐龍遊戲" loading="lazy"></iframe>
       {game_meta("HW07 · Python + SQLite 後端")}
       <p class="frame-note">操作：按 <strong>空白鍵 / ↑ / W</strong> 跳躍，<strong>↓ / S</strong> 蹲下閃避翼龍（手機可用畫面上的 JUMP / DUCK 按鈕與點擊跳躍）。遊戲結束後輸入名字送出，分數會立刻列入框內排行榜與下方 API 測試台；若 Service Worker 已註冊，重新整理後離線也能玩。原始靜態檔位於 <code>homework/HW07/static/</code>。</p>
+      <p class="frame-note"><strong>三層測試證據（43 passed）</strong>：<a href="https://yi-ning-huang.github.io/_se/homework/HW07/tests/test-dashboard.html" target="_blank" rel="noopener">開啟視覺化測試總覽 ↗</a>，可看 18 單元 + 19 系統 + 6 E2E 的範圍、流程重播與原始報告；本機啟動 <code>server.py</code> 時，同一份頁面位於 <code>http://127.0.0.1:8011/source/HW07/tests/test-dashboard.html</code>。</p>
     </div>
 """
     return lab_shell(
@@ -2163,7 +2164,8 @@ WEEK_SUPPLEMENTS: dict[int, str] = {
 
 - **原始題目重點（依 HW07/README.md）**：純原生 Canvas 無限跑酷 PWA；Server 以 Python 標準庫 + SQLite 提供排行榜 API，並有 Server 單元測試、Web API 系統測試與 Playwright E2E 測試。
 - **本頁已呈現**：上方 iframe 直接跑 HW07 原始遊戲，含跳躍／蹲下、翼龍、日夜變化、音效與 PWA；排行榜 API 測試台可送出／查詢真的 SQLite 分數。
-- **未直接呈現**：完整測試（Server 單元測試、Web API、Playwright E2E）與 Service Worker 離線切換需在原始碼環境執行；測試範圍與結果見原始 README 與測試報告。""",
+- **三層測試視覺化**：18 單元 + 19 系統 + 6 E2E 的測試範圍、流程重播與原始報告整理在 `HW07/tests/test-dashboard.html`；可開[線上視覺化總覽](https://yi-ning-huang.github.io/_se/homework/HW07/tests/test-dashboard.html)，本機則開 `http://127.0.0.1:8011/source/HW07/tests/test-dashboard.html`。
+- **未直接呈現**：實際重跑完整測試與 Service Worker 離線切換仍需在原始碼環境執行；測試範圍與結果見原始 README、測試報告與上述視覺化總覽。""",
     8: """### 補充：原始題目對照與展示邊界
 
 - **原始題目重點（依 HW08/README.md）**：把高頻混雜的群組訊息轉成低認知負擔行動看板：主卡／紅標／待辦約 56%／24%／20%，主卡一次一張並於 15 秒後整卡淡入切換；紅標需人工按「我知道了」才移除；過濾貼圖、純回覆與閒聊；高對比大字、鎖定誤觸、提示音／語音預設關閉與個資遮罩。

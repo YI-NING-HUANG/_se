@@ -173,6 +173,7 @@ curl -X POST http://127.0.0.1:8787/api/scores \
 <p>執行方式：</p>
 <div class="code-block"><div class="code-head"><span>bash</span><button class="copy-btn" type="button" data-copy="" data-copy-target="#doc-code-13" data-copy-msg="已複製 bash 程式碼">複製</button></div><pre><code id="doc-code-13">python -m unittest discover -s tests/system -t . -v</code></pre></div>
 <h3 id="doc-3-e2e-測試無頭瀏覽器playwright">3. E2E 測試（無頭瀏覽器，Playwright）</h3>
+<p><strong>測試可視化頁面</strong>：<a href="https://yi-ning-huang.github.io/_se/homework/HW07/tests/test-dashboard.html" target="_blank" rel="noopener">https://yi-ning-huang.github.io/_se/homework/HW07/tests/test-dashboard.html</a></p>
 <p><strong>位置</strong>：<code>tests/e2e/game.spec.js</code>｜<strong>數量</strong>：6 個測試｜<strong>工具</strong>：Playwright + 系統已安裝的 Chrome（<code>channel: &quot;chrome&quot;</code>），以無頭模式執行</p>
 <p>E2E 測試會實際開啟瀏覽器、載入頁面、按鍵盤、點擊按鈕、讀取 Canvas 遊戲狀態，並驗證 Service Worker 離線行為。這是三層測試中最接近真實使用者的一層。</p>
 <p>Playwright 設定（<code>playwright.config.js</code>）：</p>

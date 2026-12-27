@@ -786,6 +786,10 @@ bash test.sh
 測試隔離方式：單元測試使用暫存 DB；系統測試使用暫存目錄與隨機埠；
 E2E 使用 `.tmp/e2e.db`，不影響正式資料。
 
+三層測試視覺化總覽：[線上版](https://yi-ning-huang.github.io/_se/homework/HW07/tests/test-dashboard.html)
+（原始檔 `homework/HW07/tests/test-dashboard.html`；本機啟動 `server.py` 時可開
+`http://127.0.0.1:8011/source/HW07/tests/test-dashboard.html`）。
+
 ### 限制與備註
 
 - 排行榜需要後端；只把 `static/` 放到 GitHub Pages 時只有遊戲與離線功能。
